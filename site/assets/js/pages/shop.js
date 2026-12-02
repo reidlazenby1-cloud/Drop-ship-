@@ -7,12 +7,13 @@
   var params = new URLSearchParams(location.search);
   function list(k) { var v = params.get(k); return v ? v.split(',').filter(Boolean) : []; }
   var state = {
+    brand: list('brand'),
     collection: list('collection'),
     status: list('status'),
+    style: list('style'),
     metal: list('metal'),
     dial: list('dial'),
-    size: list('size').map(Number),
-    cat: list('cat'),
+    size: list('size'),
     tag: params.get('tag') || '',
     q: params.get('q') || '',
     min: params.get('min') ? +params.get('min') : null,
@@ -22,20 +23,23 @@
   var shown = PAGE;
 
   var GROUPS = [
-    { key: 'collection', label: 'Collection', options: C.collections.map(function (c) { return [c.slug, c.name]; }), get: function (w) { return w.collection; } },
+    { key: 'brand', label: 'Brand', options: C.brands.map(function (b) { return [b.slug, b.name]; }), get: function (w) { return w.brand; } },
+    { key: 'collection', label: 'Collection', grouped: true, options: C.collections.map(function (c) { return [c.slug, c.name, c.brand]; }), get: function (w) { return w.collection; } },
     { key: 'status', label: 'Availability', options: [['current', 'Current production'], ['discontinued', 'Discontinued'], ['vintage', 'Vintage']], get: function (w) { return w.status; } },
-    { key: 'cat', label: 'Category', options: [['Professional', 'Professional'], ['Classic', 'Classic']], get: function (w) { return (C.collection(w.collection) || {}).cat; }, closed: true },
-    { key: 'metal', label: 'Material', options: Object.keys(C.materialLabels).map(function (k) { return [k, C.materialLabels[k]]; }), get: function (w) { return w.metalKey; } },
+    { key: 'style', label: 'Style', options: Object.keys(C.styleLabels).map(function (k) { return [k, C.styleLabels[k]]; }), get: function (w) { return w.style; } },
+    { key: 'metal', label: 'Material', options: Object.keys(C.materialLabels).map(function (k) { return [k, C.materialLabels[k]]; }), get: function (w) { return w.family; } },
     { key: 'dial', label: 'Dial colour', type: 'swatch', options: Object.keys(C.dialLabels).map(function (k) { return [k, C.dialLabels[k]]; }), get: function (w) { return w.dialKey; } },
-    { key: 'size', label: 'Case size', type: 'chip', options: uniqueSizes().map(function (s) { return [s, s + ' mm']; }), get: function (w) { return w.size; } }
+    { key: 'size', label: 'Case size', type: 'chip', options: C.sizeBuckets.map(function (b) { return [b[0], b[1]]; }), get: function (w) { return w.sizeKey; } }
   ];
-  function uniqueSizes() {
-    var s = {};
-    C.all.forEach(function (w) { s[w.size] = 1; });
-    return Object.keys(s).map(Number).sort(function (a, b) { return a - b; });
-  }
+  var CLOSED = { style: 1, dial: 1 };
 
   /* ---------------- filtering ---------------- */
+  var qCache = {};
+  function qHit(w) {
+    if (!state.q) return true;
+    if (!qCache[state.q]) { qCache[state.q] = {}; A.search(state.q).forEach(function (x) { qCache[state.q][x.id] = 1; }); }
+    return !!qCache[state.q][w.id];
+  }
   function pass(w, except) {
     for (var i = 0; i < GROUPS.length; i++) {
       var g = GROUPS[i];
@@ -46,52 +50,61 @@
     if (state.tag && !(w.tags && w.tags.indexOf(state.tag) > -1)) return false;
     if (state.min != null && (w.price == null || w.price < state.min)) return false;
     if (state.max != null && (w.price == null || w.price > state.max)) return false;
-    if (state.q) {
-      var hit = A.search(state.q);
-      if (hit.indexOf(w) === -1) return false;
-    }
-    return true;
+    return qHit(w);
   }
-  var searchCache = {};
-  var origSearch = A.search;
-  A.search = function (q) { return searchCache[q] || (searchCache[q] = origSearch(q)); };
 
   var order = {};
   C.all.forEach(function (w, i) { order[w.id] = i; });
+  var BRAND_MIX = {};
+  C.brands.forEach(function (b, i) { BRAND_MIX[b.slug] = i; });
   function score(w) {
     var t = w.tags || [], s = 0;
     if (t.indexOf('featured') > -1) s += 4;
     if (t.indexOf('bestseller') > -1) s += 3;
     if (t.indexOf('new') > -1) s += 2;
+    if (A.photosOf(w).length) s += 1;
     return s;
   }
+  // featured: best first, interleaving brands so no single house floods the top of the page
+  function featuredSort(list) {
+    var seen = {};
+    return list.slice().sort(function (a, b) { return score(b) - score(a) || order[a.id] - order[b.id]; })
+      .map(function (w) { var n = seen[w.brand] = (seen[w.brand] || 0) + 1; return { w: w, k: n * 10 + BRAND_MIX[w.brand] - score(w) * 3 }; })
+      .sort(function (a, b) { return a.k - b.k; })
+      .map(function (x) { return x.w; });
+  }
   var SORTS = {
-    featured: function (a, b) { return score(b) - score(a) || order[a.id] - order[b.id]; },
     'price-asc': function (a, b) { return (a.price == null ? 1e12 : a.price) - (b.price == null ? 1e12 : b.price); },
-    'price-desc': function (a, b) { return (b.price == null ? 1e12 : b.price) - (a.price == null ? 1e12 : a.price); },
+    'price-desc': function (a, b) { return (b.price == null ? -1 : b.price) - (a.price == null ? -1 : a.price); },
     newest: function (a, b) { return b.year - a.year || order[a.id] - order[b.id]; },
     oldest: function (a, b) { return a.year - b.year || order[a.id] - order[b.id]; },
     ref: function (a, b) { return a.ref.localeCompare(b.ref, 'en', { numeric: true }); }
   };
 
   /* ---------------- filter UI ---------------- */
+  function optionHTML(g, o) {
+    var id = 'f-' + g.key + '-' + String(o[0]).replace(/\W/g, '');
+    var checked = state[g.key].indexOf(o[0]) > -1 ? ' checked' : '';
+    if (g.type === 'swatch') return '<label class="swatch" data-opt="' + esc(o[0]) + '"><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '><i style="background:' + C.dialSwatch[o[0]] + '"></i>' + esc(o[1].split(' / ')[0]) + '</label>';
+    if (g.type === 'chip') return '<label class="chip" data-opt="' + esc(o[0]) + '"><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '>' + esc(o[1]) + '</label>';
+    return '<label class="check" data-opt="' + esc(o[0]) + '"' + (o[2] ? ' data-brand="' + esc(o[2]) + '"' : '') + '><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '>' + esc(o[1]) + '<span class="n"></span></label>';
+  }
   function buildFilters() {
     var html = '<div class="f-head"><h3>Filter</h3><button class="close-x" data-fclose aria-label="Close filters">' + A.I.close + '</button></div>';
     GROUPS.forEach(function (g) {
-      html += '<div class="fgroup' + (g.closed && !state[g.key].length ? ' closed' : '') + '" data-group="' + g.key + '"><button type="button" aria-expanded="' + !(g.closed && !state[g.key].length) + '">' + g.label + A.I.chev + '</button><div class="fbody">';
+      var closed = CLOSED[g.key] && !state[g.key].length;
+      html += '<div class="fgroup' + (closed ? ' closed' : '') + '" data-group="' + g.key + '"><button type="button" aria-expanded="' + !closed + '">' + g.label + A.I.chev + '</button><div class="fbody">';
       if (g.type === 'swatch') html += '<div class="swatches">';
       if (g.type === 'chip') html += '<div class="sizes">';
-      g.options.forEach(function (o) {
-        var id = 'f-' + g.key + '-' + String(o[0]).replace(/\W/g, '');
-        var checked = state[g.key].indexOf(o[0]) > -1 ? ' checked' : '';
-        if (g.type === 'swatch') {
-          html += '<label class="swatch" data-opt="' + esc(o[0]) + '"><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '><i style="background:' + C.dialSwatch[o[0]] + '"></i>' + esc(o[1].split(' / ')[0]) + '</label>';
-        } else if (g.type === 'chip') {
-          html += '<label class="chip" data-opt="' + esc(o[0]) + '"><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '>' + esc(o[1]) + '</label>';
-        } else {
-          html += '<label class="check" data-opt="' + esc(o[0]) + '"><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '>' + esc(o[1]) + '<span class="n"></span></label>';
-        }
-      });
+      if (g.grouped) {
+        C.brands.forEach(function (b) {
+          html += '<div class="fsub" data-brand-block="' + b.slug + '"><span class="fsub-h">' + esc(b.name) + '</span>';
+          g.options.filter(function (o) { return o[2] === b.slug; }).forEach(function (o) { html += optionHTML(g, o); });
+          html += '</div>';
+        });
+      } else {
+        g.options.forEach(function (o) { html += optionHTML(g, o); });
+      }
       if (g.type) html += '</div>';
       html += '</div></div>';
     });
@@ -108,13 +121,16 @@
       var counts = {};
       C.all.forEach(function (w) { if (pass(w, g.key)) { var v = g.get(w); counts[v] = (counts[v] || 0) + 1; } });
       $$('[data-group="' + g.key + '"] [data-opt]').forEach(function (el) {
-        var raw = el.dataset.opt, v = g.key === 'size' ? +raw : raw;
-        var n = counts[v] || 0;
+        var n = counts[el.dataset.opt] || 0;
         var nEl = el.querySelector('.n');
         if (nEl) nEl.textContent = n;
         var checked = el.querySelector('input').checked;
         el.style.opacity = n || checked ? '' : '.4';
       });
+    });
+    // only show the collections of the selected brands
+    $$('[data-brand-block]').forEach(function (blk) {
+      blk.hidden = state.brand.length > 0 && state.brand.indexOf(blk.dataset.brandBlock) === -1 && !$$('input:checked', blk).length;
     });
   }
 
@@ -122,7 +138,8 @@
   var results = [];
   function apply(resetPage) {
     if (resetPage) shown = PAGE;
-    results = C.all.filter(function (w) { return pass(w); }).sort(SORTS[state.sort] || SORTS.featured);
+    results = C.all.filter(function (w) { return pass(w); });
+    results = state.sort === 'featured' || !SORTS[state.sort] ? featuredSort(results) : results.sort(SORTS[state.sort]);
     var grid = $('#grid');
     if (!results.length) {
       grid.innerHTML = '';
@@ -162,34 +179,43 @@
   }
 
   function heading() {
-    var title = 'All watches', eyebrow = 'The complete catalogue', lede = 'Every reference we offer, from current production to the collectable vintage icons. Filter by collection, material, dial or size.';
+    var title = 'All watches', eyebrow = 'Six houses · one catalogue', lede = 'Every reference we offer from Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG Heuer, from current production to collectable vintage. Filter by brand, collection, material, dial or size.';
+    var crumbs = [];
     if (state.collection.length === 1 && !state.q) {
-      var c = C.collection(state.collection[0]);
-      title = c.name; eyebrow = c.cat + ' · since ' + c.since; lede = c.blurb;
+      var c = C.collection(state.collection[0]), b = C.brand(c.brand);
+      title = c.name; eyebrow = b.name + ' · since ' + c.since; lede = c.blurb;
+      crumbs = [[b.name, A.shopUrl({ brand: b.slug })], [c.name]];
+    } else if (state.brand.length === 1 && !state.q) {
+      var br = C.brand(state.brand[0]);
+      title = br.name; eyebrow = 'Since ' + br.since + ' · ' + br.origin; lede = br.blurb;
+      crumbs = [[br.name]];
     } else if (state.status.length === 1 && state.status[0] === 'vintage') {
-      title = 'Vintage'; eyebrow = 'Collectables'; lede = 'Gilt dials, patinated lume and the references that built the legend. Each vintage watch is documented individually; ask our concierge for detailed photographs and provenance.';
+      title = 'Vintage'; eyebrow = 'Collectables'; lede = 'Gilt dials, patinated lume and the references that built the legends, from the Paul Newman Daytona to the first Royal Oak. Each vintage watch is documented individually; ask our concierge for detailed photographs and provenance.';
     } else if (state.status.length === 1 && state.status[0] === 'discontinued') {
-      title = 'Discontinued'; eyebrow = 'Recently retired'; lede = 'References no longer in production, from the Hulk and the Batman on Oyster to the Milgauss and the Le Mans Daytona.';
+      title = 'Discontinued'; eyebrow = 'Recently retired'; lede = 'References no longer in production, from the Hulk and the Jumbo 15202ST to the Milgauss and the Le Mans Daytona.';
     } else if (state.status.length === 1 && state.status[0] === 'current') {
-      title = 'Current catalogue'; eyebrow = 'In production'; lede = 'The current range, unworn and ready to ship.';
+      title = 'Current catalogue'; eyebrow = 'In production'; lede = 'The current ranges of all six houses, unworn and ready to ship.';
     } else if (state.tag === 'new') {
-      title = 'New releases'; eyebrow = 'Novelties 2025 – 2026'; lede = 'The Land-Dweller, the 2026 Yacht-Master II, the 100 Years Oyster Perpetual and the latest dials and materials.';
+      title = 'New releases'; eyebrow = 'Novelties 2025 – 2026'; lede = 'The Rolex Land-Dweller and 2026 novelties, alongside the latest from Omega, Panerai and the other houses.';
+    } else if (state.style.length === 1) {
+      title = C.styleLabels[state.style[0]]; eyebrow = 'Shop by style';
     } else if (state.metal.length === 1) {
       title = C.materialLabels[state.metal[0]]; eyebrow = 'Shop by material';
-    } else if (state.cat.length === 1) {
-      title = state.cat[0] + ' watches'; eyebrow = 'Shop by category';
     }
-    if (state.q) { title = 'Results for “' + state.q + '”'; eyebrow = 'Search'; }
+    if (state.q) { title = 'Results for “' + state.q + '”'; eyebrow = 'Search'; crumbs = []; }
     $('#ph-title').textContent = title;
     $('#ph-eyebrow').textContent = eyebrow;
     $('#ph-lede').textContent = lede;
-    $('#ph-crumb').textContent = title;
+    var cr = '<a href="index.html">Home</a><span aria-hidden="true">/</span><a href="shop.html">Watches</a>';
+    if (crumbs.length) crumbs.forEach(function (c2, i) { cr += '<span aria-hidden="true">/</span>' + (c2[1] && i < crumbs.length - 1 ? '<a href="' + c2[1] + '">' + esc(c2[0]) + '</a>' : '<span>' + esc(c2[0]) + '</span>'); });
+    else if (title !== 'All watches') cr += '<span aria-hidden="true">/</span><span>' + esc(title) + '</span>';
+    $('#crumbs').innerHTML = cr;
     document.title = title + ' | ' + window.SITE.name;
   }
 
   function sync() {
     var p = new URLSearchParams();
-    ['collection', 'status', 'cat', 'metal', 'dial', 'size'].forEach(function (k) { if (state[k].length) p.set(k, state[k].join(',')); });
+    GROUPS.forEach(function (g) { if (state[g.key].length) p.set(g.key, state[g.key].join(',')); });
     if (state.tag) p.set('tag', state.tag);
     if (state.q) p.set('q', state.q);
     if (state.min != null) p.set('min', state.min);
@@ -209,7 +235,12 @@
         var mn = $('#pmin').value, mx = $('#pmax').value;
         state.min = mn === '' ? null : +mn; state.max = mx === '' ? null : +mx;
       } else {
-        state[key] = $$('input:checked', g).map(function (i) { return key === 'size' ? +i.value : i.value; });
+        state[key] = $$('input:checked', g).map(function (i) { return i.value; });
+        if (key === 'brand' && state.brand.length) {
+          // drop collections that no longer belong to a selected brand
+          state.collection = state.collection.filter(function (c) { return state.brand.indexOf(C.collection(c).brand) > -1; });
+          $$('[data-group="collection"] input').forEach(function (i) { i.checked = state.collection.indexOf(i.value) > -1; });
+        }
       }
       apply(true);
     });
@@ -226,7 +257,7 @@
       else if (k === 'tag') state.tag = '';
       else if (k === 'q') { state.q = ''; $('#qs').value = ''; }
       else if (k === 'price') { state.min = state.max = null; }
-      else { var v = k === 'size' ? +b.dataset.v : b.dataset.v; state[k] = state[k].filter(function (x) { return x !== v; }); }
+      else { var v = b.dataset.v; state[k] = state[k].filter(function (x) { return x !== v; }); }
       buildFilters(); apply(true);
     });
     $('#sort').value = state.sort;

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shop all watches | Meridian</title>
-  <meta name="description" content="Browse every Rolex reference we offer. Filter by collection, material, dial colour, case size and price.">
+  <meta name="description" content="Browse every watch we offer from Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG Heuer. Filter by brand, collection, material, dial colour, case size and price.">
   <meta name="theme-color" content="#111112">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -17,7 +17,7 @@
   <main id="main">
     <header class="page-head">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span id="ph-crumb">All watches</span></nav>
+        <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>All watches</span></nav>
         <div style="margin-top:28px"><span class="eyebrow" id="ph-eyebrow">The complete catalogue</span></div>
         <h1 class="display h2" id="ph-title">All watches</h1>
         <p class="lede" id="ph-lede"></p>
@@ -33,7 +33,7 @@
             <span class="count" id="count" aria-live="polite"></span>
           </div>
           <div class="right">
-            <label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="sr-only">Search within results</span><input id="qs" type="search" placeholder="Model, reference or nickname"></label>
+            <label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="sr-only">Search within results</span><input id="qs" type="search" placeholder="Brand, model, reference or nickname"></label>
             <label class="select"><span class="sr-only">Sort by</span>
               <select id="sort">
                 <option value="featured">Featured</option>
@@ -66,7 +66,15 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/render.js"></script>
-  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/catalog/core.js"></script>
+  <script src="assets/js/catalog/rolex.js"></script>
+  <script src="assets/js/catalog/audemars-piguet.js"></script>
+  <script src="assets/js/catalog/richard-mille.js"></script>
+  <script src="assets/js/catalog/omega.js"></script>
+  <script src="assets/js/catalog/panerai.js"></script>
+  <script src="assets/js/catalog/tag-heuer.js"></script>
+  <script src="assets/js/catalog/finalize.js"></script>
+  <script src="assets/js/photos.js"></script>
   <script src="assets/js/app.js"></script>
   <script>App.boot();</script>
   <script src="assets/js/pages/shop.js"></script>

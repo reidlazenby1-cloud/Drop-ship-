@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact | Meridian</title>
-  <meta name="description" content="Speak with our concierge: sourcing, enquiries, selling and trading your watch.">
+  <meta name="description" content="Speak with our concierge about sourcing a watch from Rolex, Audemars Piguet, Richard Mille, Omega, Panerai or TAG Heuer, or selling and trading your own.">
   <meta name="theme-color" content="#111112">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -57,7 +57,15 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/render.js"></script>
-  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/catalog/core.js"></script>
+  <script src="assets/js/catalog/rolex.js"></script>
+  <script src="assets/js/catalog/audemars-piguet.js"></script>
+  <script src="assets/js/catalog/richard-mille.js"></script>
+  <script src="assets/js/catalog/omega.js"></script>
+  <script src="assets/js/catalog/panerai.js"></script>
+  <script src="assets/js/catalog/tag-heuer.js"></script>
+  <script src="assets/js/catalog/finalize.js"></script>
+  <script src="assets/js/photos.js"></script>
   <script src="assets/js/app.js"></script>
   <script>App.boot();</script>
   <script>
@@ -71,9 +79,9 @@
       ['How is my watch shipped?', 'Fully insured, in discreet packaging, with tracking and signature on delivery. Shipping is complimentary. Orders ship once payment has cleared and the final inspection is complete.'],
       ['Can I return a watch?', 'Unworn watches can be returned within ' + S.returnDays + ' days of delivery, in their original condition with all packaging. Contact us first and we arrange insured return shipping.'],
       ['What does the warranty cover?', 'Our ' + S.warrantyMonths + '-month warranty covers mechanical defects of the movement. It excludes accidental damage, water ingress on vintage watches and normal wear.'],
-      ['Why do some watches say \u201cPrice on request\u201d?', 'Exceptionally rare pieces such as the Paul Newman Daytona, gem-set references and allocation-only novelties are priced individually based on the exact example available. Ask the concierge for a quote.'],
-      ['Are the images photographs of the actual watch?', 'The catalogue images are illustrative renderings that show each reference\u2019s configuration. Photographs and video of the exact watch you are buying are available on request before purchase.'],
-      ['Are you an authorised Rolex dealer?', 'No. We are an independent retailer and are not affiliated with Rolex SA. This is why we can offer discontinued and vintage references and many current models without a waiting list.'],
+      ['Why do some watches say \u201cPrice on request\u201d?', 'Exceptionally rare pieces, such as the Paul Newman Daytona, current Richard Mille models, gem-set references and allocation-only novelties, are priced individually based on the exact example available. Ask the concierge for a quote.'],
+      ['Are the images photographs of the actual watch?', 'Where a watch has a photograph, it is a reference photo of the model, credited on the product page and on the image credits page. Other watches are shown as illustrations of their configuration. Photographs and video of the exact watch you are buying are available on request before purchase.'],
+      ['Are you an authorised dealer?', 'No. We are an independent retailer and are not affiliated with Rolex, Audemars Piguet, Richard Mille, Omega, Panerai or TAG Heuer. This is why we can offer discontinued and vintage references and many current models without a waiting list.'],
       ['How do I pay?', 'Once you request an order, our concierge confirms availability and the final price, then arranges payment by bank wire or card through a secure payment link.']
     ];
     A.$('#faq-list').innerHTML = faq.map(function (f, i) { return '<div class="acc' + (i === 0 ? ' open' : '') + '"><button aria-expanded="' + (i === 0) + '">' + A.esc(f[0]) + '<i></i></button><div class="acc-body"><p>' + A.esc(f[1]) + '</p></div></div>'; }).join('');

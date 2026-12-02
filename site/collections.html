@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Collections | Meridian</title>
-  <meta name="description" content="Every Rolex collection: Submariner, Daytona, GMT-Master II, Datejust, Day-Date, Land-Dweller, 1908 and more.">
+  <title>Brands &amp; Collections | Meridian</title>
+  <meta name="description" content="Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG Heuer: every collection we offer, from the Submariner to the Royal Oak.">
   <meta name="theme-color" content="#111112">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -16,45 +16,48 @@
   <main id="main">
     <header class="page-head">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Collections</span></nav>
-        <div style="margin-top:28px"><span class="eyebrow">20 collections &middot; 1931 to today</span></div>
-        <h1 class="display h2" style="margin-top:14px">The collections</h1>
-        <p class="lede">From the tool watches built for divers, pilots and explorers to the classics in gold and platinum. Choose a collection to see every reference we offer within it.</p>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Brands &amp; collections</span></nav>
+        <div style="margin-top:28px"><span class="eyebrow" id="bc-eyebrow">Six houses</span></div>
+        <h1 class="display h2" style="margin-top:14px">Brands &amp; collections</h1>
+        <p class="lede">From the tool watches built for divers, astronauts and racing drivers to haute horlogerie in gold, platinum and carbon. Choose a house or a collection to see every reference we offer.</p>
+        <nav class="brand-jump" id="brand-jump" aria-label="Jump to brand"></nav>
       </div>
     </header>
-    <section class="section tight">
-      <div class="wrap">
-        <div class="section-head"><div><span class="eyebrow">Professional</span><h2 class="display h3" style="margin-top:10px">Built for a purpose</h2></div></div>
-        <div class="coll-list" id="list-pro"></div>
-      </div>
-    </section>
-    <section class="section tight" style="padding-top:0">
-      <div class="wrap">
-        <div class="section-head"><div><span class="eyebrow">Classic</span><h2 class="display h3" style="margin-top:10px">Elegance in every metal</h2></div></div>
-        <div class="coll-list" id="list-classic"></div>
-      </div>
-    </section>
+    <div class="wrap" id="brand-sections" style="padding-bottom:90px"></div>
   </main>
 
   <div id="app-footer"></div>
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/render.js"></script>
-  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/catalog/core.js"></script>
+  <script src="assets/js/catalog/rolex.js"></script>
+  <script src="assets/js/catalog/audemars-piguet.js"></script>
+  <script src="assets/js/catalog/richard-mille.js"></script>
+  <script src="assets/js/catalog/omega.js"></script>
+  <script src="assets/js/catalog/panerai.js"></script>
+  <script src="assets/js/catalog/tag-heuer.js"></script>
+  <script src="assets/js/catalog/finalize.js"></script>
+  <script src="assets/js/photos.js"></script>
   <script src="assets/js/app.js"></script>
   <script>App.boot();</script>
   <script>
   (function () {
-    var A = App, C = Catalog;
-    var hero = { 'submariner': 'submariner-date-126610ln-black', 'cosmograph-daytona': 'cosmograph-daytona-126500ln-white-black-counters', 'gmt-master-ii': 'gmt-master-ii-126710blro-black', 'datejust': 'datejust-41-126334-bright-blue', 'day-date': 'day-date-40-228238-champagne', 'oyster-perpetual': 'oyster-perpetual-41-124300-turquoise-blue', 'sky-dweller': 'sky-dweller-336934-bright-blue', 'yacht-master': 'yacht-master-40-126622-slate', 'explorer-ii': 'explorer-ii-226570-white', 'milgauss': 'milgauss-116400gv-z-blue', 'deepsea': 'deepsea-136660-d-blue', 'land-dweller': 'land-dweller-40-127334-white-honeycomb-motif', '1908': '1908-52506-ice-blue-rice-grain-guilloche' };
+    var A = App, C = Catalog, esc = A.esc;
+    var hero = { 'submariner': '126610LN', 'cosmograph-daytona': '126500LN', 'gmt-master-ii': '126710BLRO', 'datejust': '126334', 'day-date': '228238', 'oyster-perpetual': '124300', 'sky-dweller': '336934', 'yacht-master': '126622', 'explorer-ii': '226570', 'milgauss': '116400GV', 'deepsea': '136660', 'land-dweller': '127334', '1908': '52506', 'royal-oak': '15510ST', 'royal-oak-offshore': '26238ST.OO.2000ST.01', 'speedmaster': '310.30.42.50.01.001', 'luminor': 'PAM01312', 'submersible': 'PAM00968', 'monaco': 'CAW211P.FC6356', 'carrera': 'CBS2212.FC6535', 'rm-sport': 'RM 67-01', 'rm-chronograph': 'RM 011' };
+    A.$('#bc-eyebrow').textContent = C.brands.length + ' houses \u00b7 ' + C.collections.length + ' collections \u00b7 ' + C.all.length + ' watches';
+    A.$('#brand-jump').innerHTML = C.brands.map(function (b) { return '<a href="#' + b.slug + '">' + esc(b.name) + '</a>'; }).join('');
     function row(c) {
-      var w = C.byId[hero[c.slug]] || C.all.filter(function (x) { return x.collection === c.slug && x.status === 'current'; })[0] || C.all.filter(function (x) { return x.collection === c.slug; })[0];
+      var w = (hero[c.slug] && C.find(hero[c.slug])) || C.inCollection(c.slug).filter(function (x) { return x.status === 'current'; })[0] || C.inCollection(c.slug)[0];
       var n = A.countIn(c.slug);
-      return '<a class="coll-row reveal" href="' + A.shopUrl({ collection: c.slug }) + '"><div class="art">' + A.placeholder(w) + '</div><div><span class="eyebrow muted">Since ' + c.since + ' &middot; ' + n + ' watch' + (n === 1 ? '' : 'es') + '</span><h3>' + A.esc(c.name) + '</h3><p>' + A.esc(c.blurb) + '</p><span class="link-arrow">Shop ' + A.esc(c.name) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h17M14 6l6 6-6 6"/></svg></span></div></a>';
+      return '<a class="coll-row reveal" href="' + A.shopUrl({ collection: c.slug }) + '"><div class="art">' + A.placeholder(w) + '</div><div><span class="eyebrow muted">Since ' + c.since + ' &middot; ' + n + ' watch' + (n === 1 ? '' : 'es') + '</span><h3>' + esc(c.name) + '</h3><p>' + esc(c.blurb) + '</p><span class="link-arrow">Shop ' + esc(c.name) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h17M14 6l6 6-6 6"/></svg></span></div></a>';
     }
-    A.$('#list-pro').innerHTML = C.collections.filter(function (c) { return c.cat === 'Professional'; }).map(row).join('');
-    A.$('#list-classic').innerHTML = C.collections.filter(function (c) { return c.cat === 'Classic'; }).map(row).join('');
+    A.$('#brand-sections').innerHTML = C.brands.map(function (b) {
+      return '<section id="' + b.slug + '" class="brand-sec"><div class="brand-head"><div><span class="eyebrow">Since ' + b.since + ' \u00b7 ' + esc(b.origin) + ' \u00b7 ' + A.countBrand(b.slug) + ' watches</span><h2>' + esc(b.name) + '</h2><p>' + esc(b.blurb) + '</p></div><a class="btn outline" href="' + A.shopUrl({ brand: b.slug }) + '">Shop ' + esc(b.name) + '</a></div>' +
+        '<div class="coll-list">' + C.collectionsOf(b.slug).map(row).join('') + '</div></section>';
+    }).join('');
     A.hydrate(document); A.reveal(document);
+    if (location.hash) setTimeout(function () { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }, 60);
   })();
   </script>
 </body>

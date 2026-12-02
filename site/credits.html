@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image credits | Meridian</title>
+  <meta name="description" content="Credits and licences for the photographs used on this site.">
+  <meta name="theme-color" content="#111112">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="credits">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Image credits</span></nav>
+        <div style="margin-top:28px"><span class="eyebrow">Photography</span></div>
+        <h1 class="display h2" style="margin-top:14px">Image credits</h1>
+        <p class="lede">Reference photographs on this site come from Wikimedia Commons and are used under the free licences listed below, which permit commercial use with attribution. They show the model, not the specific watch for sale; photographs of the exact watch are available on request. Watches without a photograph are shown as illustrations.</p>
+      </div>
+    </header>
+    <section class="section tight">
+      <div class="wrap">
+        <p class="form-note" id="credit-count" style="margin:0 0 28px"></p>
+        <div class="credit-grid" id="credit-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/catalog/core.js"></script>
+  <script src="assets/js/catalog/rolex.js"></script>
+  <script src="assets/js/catalog/audemars-piguet.js"></script>
+  <script src="assets/js/catalog/richard-mille.js"></script>
+  <script src="assets/js/catalog/omega.js"></script>
+  <script src="assets/js/catalog/panerai.js"></script>
+  <script src="assets/js/catalog/tag-heuer.js"></script>
+  <script src="assets/js/catalog/finalize.js"></script>
+  <script src="assets/js/photos.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>App.boot();</script>
+  <script>
+  (function () {
+    var A = App, C = Catalog, esc = A.esc, P = window.PHOTOS || {}, byFile = {}, order = [];
+    Object.keys(P).forEach(function (id) {
+      P[id].forEach(function (ph) {
+        if (ph.supplier) return;
+        var k = ph.source || ph.src;
+        if (!byFile[k]) { byFile[k] = { ph: ph, used: [] }; order.push(k); }
+        if (C.byId[id]) byFile[k].used.push(C.byId[id]);
+      });
+    });
+    A.$('#credit-count').textContent = order.length ? order.length + ' licensed photograph' + (order.length === 1 ? '' : 's') + ' in use.' : 'No licensed reference photographs are in use yet: every watch is currently shown as an illustration.';
+    A.$('#credit-grid').innerHTML = order.map(function (k) {
+      var it = byFile[k], ph = it.ph;
+      return '<figure class="credit-card"><img src="' + esc(ph.thumb || ph.src) + '" alt="" loading="lazy"><figcaption><h3>' + esc((ph.title || '').replace(/\.(jpe?g|png|webp)$/i, '')) + '</h3>' +
+        '<p>' + A.credit(ph) + '</p>' +
+        '<p>Used for: ' + it.used.slice(0, 4).map(function (w) { return '<a href="' + A.watchUrl(w) + '">' + esc(A.brandOf(w).name + ' ' + w.ref) + '</a>'; }).join(', ') + (it.used.length > 4 ? ' and ' + (it.used.length - 4) + ' more' : '') + '</p></figcaption></figure>';
+    }).join('');
+  })();
+  </script>
+</body>
+</html>

@@ -1,96 +1,38 @@
 /*
- * Catalog
- * ------------------------------------------------------------------
- * Every watch the store lists. Each entry has display fields (name,
- * reference, specs, price) and a `look` used to draw its illustration.
- *
- * PRICES ARE PLACEHOLDER ESTIMATES of late-2026 secondary-market
- * values in USD. Replace them with your supplier's real numbers before
- * taking orders. `price: null` shows "Price on request".
- *
- * To use a real photo for a watch, add `image: 'assets/img/your.jpg'`.
+ * Rolex: current production, recently discontinued references and vintage.
+ * Edit or add watches with w({...}); set({...}) holds the shared fields for
+ * the lines that follow it. See catalog/core.js for the field list.
  */
-(function (global) {
+(function (B) {
   'use strict';
+  var set = B.set, w = B.w, L = B.L, merge = B.merge, rolesor = B.rolesor, gold = B.gold, C = B.C, GEMS = B.GEMS;
 
-  /* ---------------- collections ---------------- */
-  var COLLECTIONS = [
-    { slug: 'oyster-perpetual', name: 'Oyster Perpetual', cat: 'Classic', since: 1931, tag: 'The essence of the waterproof, self-winding wristwatch.', blurb: 'The purest expression of the Oyster concept: a waterproof case, a self-winding Perpetual movement and nothing superfluous. Offered in five sizes and a palette of lacquer and sunray dials, from silver to the joyful Celebration motif.' },
-    { slug: 'datejust', name: 'Datejust', cat: 'Classic', since: 1945, tag: 'The archetype of the classic watch.', blurb: 'The first self-winding waterproof chronometer wristwatch to display the date in a window, magnified by the Cyclops lens since 1953. A vast range of sizes, metals, dials, bezels and bracelets makes it the most personal of classics.' },
-    { slug: 'day-date', name: 'Day-Date', cat: 'Classic', since: 1956, tag: 'The ultimate watch of prestige.', blurb: 'Crafted exclusively in 18 ct gold or 950 platinum, the Day-Date was the first wristwatch to spell out the day of the week in full. Worn on the President bracelet, it remains the emblem of achievement.' },
-    { slug: 'sky-dweller', name: 'Sky-Dweller', cat: 'Classic', since: 2012, tag: 'The watch for global travellers.', blurb: 'An annual calendar and a second time zone on an off-centre 24-hour disc, set through the rotatable Ring Command bezel. Ingenious, legible and built for life between time zones.' },
-    { slug: 'land-dweller', name: 'Land-Dweller', cat: 'Classic', since: 2025, tag: 'A new chapter in modern watchmaking.', blurb: 'Introduced in 2025, the Land-Dweller pairs a flat, integrated case and Flat Jubilee bracelet with a honeycomb-motif dial and the high-frequency calibre 7135 and its Dynapulse escapement.' },
-    { slug: '1908', name: '1908', cat: 'Classic', since: 2023, tag: 'Classical elegance, reimagined.', blurb: 'A slim, refined dress watch named for the year the brand was registered. A domed and fluted bezel, open-worked calibre 7140 visible through a sapphire caseback and an alligator strap.' },
-    { slug: 'submariner', name: 'Submariner', cat: 'Professional', since: 1953, tag: 'The reference among divers’ watches.', blurb: 'Waterproof to 300 metres with a unidirectional rotatable bezel and Cerachrom insert, the Submariner set the standard for the divers’ watch and became an icon far beyond the sea.' },
-    { slug: 'sea-dweller', name: 'Sea-Dweller', cat: 'Professional', since: 1967, tag: 'Built for saturation diving.', blurb: 'Engineered with a helium escape valve for professional deep-sea divers, the Sea-Dweller is waterproof to 1,220 metres and carries the red name line that recalls the original.' },
-    { slug: 'deepsea', name: 'Deepsea', cat: 'Professional', since: 2008, tag: 'The conquest of the abyss.', blurb: 'The Ringlock system lets the Deepsea withstand pressure at 3,900 metres. The Deepsea Challenge goes to 11,000 metres in a 50 mm RLX titanium case.' },
-    { slug: 'gmt-master-ii', name: 'GMT-Master II', cat: 'Professional', since: 1955, tag: 'The cosmopolitan watch.', blurb: 'Designed for airline pilots, the GMT-Master shows two time zones at once with a 24-hour hand and a two-colour bezel separating day from night. Pepsi, Batman, Sprite and Root Beer are part of watch folklore.' },
-    { slug: 'cosmograph-daytona', name: 'Cosmograph Daytona', cat: 'Professional', since: 1963, tag: 'Born to race.', blurb: 'The chronograph made for endurance racing, with a tachymetric bezel to measure average speeds. The most sought-after chronograph in the world, from the Paul Newman to today’s calibre 4131.' },
-    { slug: 'yacht-master', name: 'Yacht-Master', cat: 'Professional', since: 1992, tag: 'Nautical elegance.', blurb: 'A sailing watch with a bidirectional rotatable bezel, raised numerals and luxurious materials, from Rolesium to Everose gold on the Oysterflex bracelet and lightweight RLX titanium.' },
-    { slug: 'yacht-master-ii', name: 'Yacht-Master II', cat: 'Professional', since: 2007, tag: 'The regatta chronograph.', blurb: 'A programmable countdown built for the start of a regatta. The 2026 generation is redesigned around the new calibre 4162 with a simpler, more legible display.' },
-    { slug: 'explorer', name: 'Explorer', cat: 'Professional', since: 1953, tag: 'Made for the summits.', blurb: 'Born from the first ascent of Everest, the Explorer is defined by its 3, 6 and 9 numerals, robust Oyster case and supreme legibility.' },
-    { slug: 'explorer-ii', name: 'Explorer II', cat: 'Professional', since: 1971, tag: 'For cave explorers and polar expeditions.', blurb: 'A fixed 24-hour bezel and orange 24-hour hand distinguish day from night where there is no daylight. Offered with the white "Polar" dial or black.' },
-    { slug: 'air-king', name: 'Air-King', cat: 'Professional', since: 1945, tag: 'A tribute to the pioneers of flight.', blurb: 'A distinctive black dial combining large 3, 6 and 9 numerals with a prominent minute scale for navigational time readings, honouring the pilots of the Battle of Britain.' },
-    { slug: 'milgauss', name: 'Milgauss', cat: 'Professional', since: 1956, tag: 'For scientists, resisting 1,000 gauss.', blurb: 'Designed for engineers and scientists exposed to magnetic fields, with the iconic lightning-bolt seconds hand and the green-tinted crystal of the GV models. Discontinued in 2023.' },
-    { slug: 'cellini', name: 'Cellini', cat: 'Classic', since: 1968, tag: 'Classical dress watches.', blurb: 'The former dress line, with double bezels, lacquer dials and leather straps. Includes the Moonphase, Time, Date and Dual Time. Discontinued in 2022 and succeeded by the 1908.' },
-    { slug: 'pearlmaster', name: 'Pearlmaster', cat: 'Classic', since: 1992, tag: 'Gem-set jewellery watches.', blurb: 'A jewellery line in precious metals with gem-set bezels, crafted dials and the rounded five-piece Pearlmaster bracelet.' },
-    { slug: 'oysterquartz', name: 'Oysterquartz', cat: 'Classic', since: 1977, tag: 'The quartz era, done the Rolex way.', blurb: 'Angular cases, integrated bracelets and the in-house calibres 5035 and 5055. A cult collectable from the quartz era, produced until 2001.' }
-  ];
+  B.brand({
+    slug: 'rolex', name: 'Rolex', since: 1905, origin: 'Geneva',
+    tagline: 'The benchmark of the luxury watch.',
+    blurb: 'Founded in London in 1905 and based in Geneva since 1919, Rolex pioneered the waterproof Oyster case and the Perpetual self-winding rotor. Its divers\u2019, pilots\u2019 and racing watches, and classics such as the Datejust and Day-Date, remain the reference points of the luxury watch market.'
+  });
 
-  /* ---------------- builder helpers ---------------- */
-  var CATALOG = [];
-  var ctxDefaults = {};
-
-  function isObj(o) { return o && typeof o === 'object' && !Array.isArray(o); }
-  function merge(a, b) {
-    var out = {};
-    var k;
-    for (k in a) out[k] = isObj(a[k]) ? merge(a[k], {}) : a[k];
-    for (k in b) {
-      if (isObj(b[k]) && isObj(out[k])) out[k] = merge(out[k], b[k]);
-      else out[k] = isObj(b[k]) ? merge(b[k], {}) : b[k];
-    }
-    return out;
-  }
-  function slug(s) {
-    return String(s).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  }
-  function set(d) { ctxDefaults = d; }
-  var used = {};
-  function w(o) {
-    var e = merge(ctxDefaults, o);
-    e.look = merge(e.look || {}, {});
-    e.look.size = e.look.size || e.size;
-    var base = slug(e.name + ' ' + e.ref + ' ' + (e.dial || ''));
-    var id = base, n = 2;
-    while (used[id]) id = base + '-' + (n++);
-    used[id] = 1;
-    e.id = id;
-    if (!e.condition) e.condition = e.status === 'current' ? 'Unworn' : (e.status === 'vintage' ? 'Vintage' : 'Pre-owned');
-    CATALOG.push(e);
-  }
-
-  // metal presets for the illustrations
-  function rolesor(g) {
-    return { metal: 'steel', bezelMetal: g, crownMetal: g, markers: { metal: g }, hands: { metal: g }, bracelet: { metal: 'steel', center: g } };
-  }
-  function gold(g) {
-    return { metal: g, bezelMetal: g, crownMetal: g, markers: { metal: g === 'white' || g === 'platinum' ? 'white' : g }, hands: { metal: g === 'white' || g === 'platinum' ? 'white' : g }, bracelet: { metal: g, center: g } };
-  }
-  function L() { // merge any number of look fragments
-    var out = {};
-    for (var i = 0; i < arguments.length; i++) out = merge(out, arguments[i]);
-    return out;
-  }
-
-  // dial colours
-  var C = {
-    black: '#0c0c0d', blue: '#1d3f8f', brightBlue: '#2766c0', green: '#0f5a3a', olive: '#5e6b3c', mint: '#9cc8b8',
-    slate: '#5d6269', champagne: '#cdb07a', silver: '#d6d7d8', white: '#f3f2ee', chocolate: '#4a2a1c', sundust: '#e0b39c',
-    ice: '#cfe4ee', pink: '#e8b3bf', coral: '#d4473c', yellow: '#efc63a', turquoise: '#2ab3b3', aubergine: '#4c2a47',
-    azzurro: '#5b8fd8', lavender: '#b6a5d9', pistachio: '#c5d8a3', beige: '#e2d2b4', grey: '#7a7e84', dblue: '#1c55aa'
-  };
-  var GEMS = ['#c4142f', '#e0472b', '#ef8a24', '#f2c12e', '#8fc33e', '#2f9a52', '#1f8fb0', '#2552b8', '#5a35b0', '#a23aa6', '#d23a7c'];
+  B.collection({ slug: 'oyster-perpetual', name: 'Oyster Perpetual', style: 'sport', since: 1931, tag: 'The essence of the waterproof, self-winding wristwatch.', blurb: 'The purest expression of the Oyster concept: a waterproof case, a self-winding Perpetual movement and nothing superfluous. Offered in five sizes and a palette of lacquer and sunray dials, from silver to the joyful Celebration motif.' });
+  B.collection({ slug: 'datejust', name: 'Datejust', style: 'dress', since: 1945, tag: 'The archetype of the classic watch.', blurb: 'The first self-winding waterproof chronometer wristwatch to display the date in a window, magnified by the Cyclops lens since 1953. A vast range of sizes, metals, dials, bezels and bracelets makes it the most personal of classics.' });
+  B.collection({ slug: 'day-date', name: 'Day-Date', style: 'dress', since: 1956, tag: 'The ultimate watch of prestige.', blurb: 'Crafted exclusively in 18 ct gold or 950 platinum, the Day-Date was the first wristwatch to spell out the day of the week in full. Worn on the President bracelet, it remains the emblem of achievement.' });
+  B.collection({ slug: 'sky-dweller', name: 'Sky-Dweller', style: 'gmt', since: 2012, tag: 'The watch for global travellers.', blurb: 'An annual calendar and a second time zone on an off-centre 24-hour disc, set through the rotatable Ring Command bezel. Ingenious, legible and built for life between time zones.' });
+  B.collection({ slug: 'land-dweller', name: 'Land-Dweller', style: 'sport', since: 2025, tag: 'A new chapter in modern watchmaking.', blurb: 'Introduced in 2025, the Land-Dweller pairs a flat, integrated case and Flat Jubilee bracelet with a honeycomb-motif dial and the high-frequency calibre 7135 and its Dynapulse escapement.' });
+  B.collection({ slug: '1908', name: '1908', style: 'dress', since: 2023, tag: 'Classical elegance, reimagined.', blurb: 'A slim, refined dress watch named for the year the brand was registered. A domed and fluted bezel, open-worked calibre 7140 visible through a sapphire caseback and an alligator strap.' });
+  B.collection({ slug: 'submariner', name: 'Submariner', style: 'diver', since: 1953, tag: 'The reference among divers’ watches.', blurb: 'Waterproof to 300 metres with a unidirectional rotatable bezel and Cerachrom insert, the Submariner set the standard for the divers’ watch and became an icon far beyond the sea.' });
+  B.collection({ slug: 'sea-dweller', name: 'Sea-Dweller', style: 'diver', since: 1967, tag: 'Built for saturation diving.', blurb: 'Engineered with a helium escape valve for professional deep-sea divers, the Sea-Dweller is waterproof to 1,220 metres and carries the red name line that recalls the original.' });
+  B.collection({ slug: 'deepsea', name: 'Deepsea', style: 'diver', since: 2008, tag: 'The conquest of the abyss.', blurb: 'The Ringlock system lets the Deepsea withstand pressure at 3,900 metres. The Deepsea Challenge goes to 11,000 metres in a 50 mm RLX titanium case.' });
+  B.collection({ slug: 'gmt-master-ii', name: 'GMT-Master II', style: 'gmt', since: 1955, tag: 'The cosmopolitan watch.', blurb: 'Designed for airline pilots, the GMT-Master shows two time zones at once with a 24-hour hand and a two-colour bezel separating day from night. Pepsi, Batman, Sprite and Root Beer are part of watch folklore.' });
+  B.collection({ slug: 'cosmograph-daytona', name: 'Cosmograph Daytona', style: 'chronograph', since: 1963, tag: 'Born to race.', blurb: 'The chronograph made for endurance racing, with a tachymetric bezel to measure average speeds. The most sought-after chronograph in the world, from the Paul Newman to today’s calibre 4131.' });
+  B.collection({ slug: 'yacht-master', name: 'Yacht-Master', style: 'sport', since: 1992, tag: 'Nautical elegance.', blurb: 'A sailing watch with a bidirectional rotatable bezel, raised numerals and luxurious materials, from Rolesium to Everose gold on the Oysterflex bracelet and lightweight RLX titanium.' });
+  B.collection({ slug: 'yacht-master-ii', name: 'Yacht-Master II', style: 'chronograph', since: 2007, tag: 'The regatta chronograph.', blurb: 'A programmable countdown built for the start of a regatta. The 2026 generation is redesigned around the new calibre 4162 with a simpler, more legible display.' });
+  B.collection({ slug: 'explorer', name: 'Explorer', style: 'sport', since: 1953, tag: 'Made for the summits.', blurb: 'Born from the first ascent of Everest, the Explorer is defined by its 3, 6 and 9 numerals, robust Oyster case and supreme legibility.' });
+  B.collection({ slug: 'explorer-ii', name: 'Explorer II', style: 'gmt', since: 1971, tag: 'For cave explorers and polar expeditions.', blurb: 'A fixed 24-hour bezel and orange 24-hour hand distinguish day from night where there is no daylight. Offered with the white "Polar" dial or black.' });
+  B.collection({ slug: 'air-king', name: 'Air-King', style: 'sport', since: 1945, tag: 'A tribute to the pioneers of flight.', blurb: 'A distinctive black dial combining large 3, 6 and 9 numerals with a prominent minute scale for navigational time readings, honouring the pilots of the Battle of Britain.' });
+  B.collection({ slug: 'milgauss', name: 'Milgauss', style: 'sport', since: 1956, tag: 'For scientists, resisting 1,000 gauss.', blurb: 'Designed for engineers and scientists exposed to magnetic fields, with the iconic lightning-bolt seconds hand and the green-tinted crystal of the GV models. Discontinued in 2023.' });
+  B.collection({ slug: 'cellini', name: 'Cellini', style: 'dress', since: 1968, tag: 'Classical dress watches.', blurb: 'The former dress line, with double bezels, lacquer dials and leather straps. Includes the Moonphase, Time, Date and Dual Time. Discontinued in 2022 and succeeded by the 1908.' });
+  B.collection({ slug: 'pearlmaster', name: 'Pearlmaster', style: 'dress', since: 1992, tag: 'Gem-set jewellery watches.', blurb: 'A jewellery line in precious metals with gem-set bezels, crafted dials and the rounded five-piece Pearlmaster bracelet.' });
+  B.collection({ slug: 'oysterquartz', name: 'Oysterquartz', style: 'dress', since: 1977, tag: 'The quartz era, done the Rolex way.', blurb: 'Angular cases, integrated bracelets and the in-house calibres 5035 and 5055. A cult collectable from the quartz era, produced until 2001.' });
 
   /* =================================================================
    * OYSTER PERPETUAL
@@ -394,7 +336,7 @@
   w({ dial: 'Ice blue', dialKey: 'ice', price: 146000, tags: ['featured'], note: 'Platinum, ice blue and chestnut brown, now with a sapphire caseback revealing calibre 4131.', look: { dial: { color: C.ice }, chrono: { sub: '#bcd6e3', ring: '#9aa3ad' } } });
   set({ collection: 'cosmograph-daytona', name: 'Cosmograph Daytona', ref: '125602', size: 40, material: 'Rolesium (Oystersteel and platinum)', metalKey: 'steel', bezel: 'Anthracite Cerachrom, monobloc', bracelet: 'Oyster', movement: 'Chronograph calibre', power: 72, wr: 100, year: 2026, status: 'current', look: L(DAY, { metal: 'steel', bezel: { color: '#2e3034' } }) });
   w({ dial: 'White enamel', dialKey: 'white', price: null, tags: ['new', 'featured'], note: 'Watches & Wonders 2026 novelty: a white enamelled dial and anthracite ceramic bezel. Reference as reported at launch.', look: { dial: { color: '#f8f7f3', finish: 'enamel' }, chrono: { sub: '#f8f7f3', ring: '#2e3034' } } });
-  set({ collection: 'cosmograph-daytona', name: 'Cosmograph Daytona Rainbow', ref: '126595RBOW', size: 40, material: '18 ct Everose gold', metalKey: 'everose', bezel: 'Gem-set, 36 baguette sapphires', bracelet: 'Oyster', movement: 'Calibre 4131', power: 72, wr: 100, year: 2023, status: 'current', look: L(DAY, gold('everose'), { bezel: { type: 'baguette', stones: GEMS } }) });
+  set({ collection: 'cosmograph-daytona', name: 'Cosmograph Daytona Rainbow', ref: '126595RBOW', size: 40, material: '18 ct Everose gold', metalKey: 'everose', bezel: 'Set with 36 baguette sapphires', bracelet: 'Oyster', movement: 'Calibre 4131', power: 72, wr: 100, year: 2023, status: 'current', look: L(DAY, gold('everose'), { bezel: { type: 'baguette', stones: GEMS } }) });
   w({ dial: 'Black, sapphire hour markers', dialKey: 'black', nickname: 'Rainbow', price: null, tags: ['featured'], note: 'Graduated rainbow sapphires on the bezel and dial. Sourced to order: enquire for current availability.', look: { dial: { color: C.black }, chrono: { sub: '#121214', ring: '#c98a70' }, markers: { type: 'baguette', stone: '#e0472b' } } });
 
   /* =================================================================
@@ -491,7 +433,7 @@
   w({ dial: 'Chocolate', dialKey: 'brown', price: 38200, look: { dial: { color: C.chocolate }, chrono: { sub: '#3d2217', ring: '#c98a70' } } });
   set(merge(PO, { collection: 'cosmograph-daytona', name: 'Cosmograph Daytona', ref: '126529LN', size: 40, material: '18 ct white gold', metalKey: 'white', bezel: 'Black Cerachrom, red “100”', bracelet: 'Oyster', movement: 'Calibre 4132', power: 72, wr: 100, year: 2023, endYear: 2024, look: L(DAY, gold('white'), { hands: { redTip: true } }) }));
   w({ dial: 'Black, white counters', dialKey: 'black', nickname: 'Le Mans', price: 112000, tags: ['featured'], note: 'Celebrating 100 years of the 24 Hours of Le Mans, with a 24-hour counter. Produced for a single year.', look: { dial: { color: C.black, finish: 'lacquer' }, chrono: { sub: '#f2f2ef', ring: '#0c0c0d' } } });
-  set(merge(PO, { collection: 'cosmograph-daytona', name: 'Cosmograph Daytona Rainbow', ref: '116595RBOW', size: 40, material: '18 ct Everose gold', metalKey: 'everose', bezel: 'Gem-set, 36 baguette sapphires', bracelet: 'Oyster', movement: 'Calibre 4130', power: 72, wr: 100, year: 2018, endYear: 2023, look: L(DAY, gold('everose'), { bezel: { type: 'baguette', stones: GEMS } }) }));
+  set(merge(PO, { collection: 'cosmograph-daytona', name: 'Cosmograph Daytona Rainbow', ref: '116595RBOW', size: 40, material: '18 ct Everose gold', metalKey: 'everose', bezel: 'Set with 36 baguette sapphires', bracelet: 'Oyster', movement: 'Calibre 4130', power: 72, wr: 100, year: 2018, endYear: 2023, look: L(DAY, gold('everose'), { bezel: { type: 'baguette', stones: GEMS } }) }));
   w({ dial: 'Black, sapphire hour markers', dialKey: 'black', nickname: 'Rainbow', price: null, look: { dial: { color: C.black }, chrono: { sub: '#121214', ring: '#c98a70' }, markers: { type: 'baguette', stone: '#e0472b' } } });
 
   // Explorer, Explorer II, Air-King, Milgauss
@@ -644,32 +586,4 @@
   set(merge(V, { collection: 'datejust', name: 'Turn-O-Graph', ref: '6202', size: 36, material: 'Stainless steel', metalKey: 'steel', bezel: 'Steel, rotatable 60-minute', bracelet: 'Riveted Oyster', movement: 'Calibre A296', power: 40, wr: 50, year: 1953, endYear: 1955, look: L(GILT, { metal: 'steel', vintage: true, bezel: { type: 'yacht', color: 'steel', text: '#1a1a1c' }, markers: { type: 'index', lume: true }, hands: { type: 'baton' }, lume: '#e6cd96', dial: { color: '#111112', finish: 'lacquer' }, bracelet: { type: 'rivet' } }) }));
   w({ dial: 'Glossy black, gilt', dialKey: 'black', price: 28600, note: 'The forerunner of the Submariner and GMT-Master, and the first watch with a rotatable bezel in the range.' });
 
-  /* ---------------- derived helpers ---------------- */
-  var byId = {};
-  CATALOG.forEach(function (e) { byId[e.id] = e; });
-
-  var MATERIAL_LABELS = {
-    'steel': 'Oystersteel', 'rolesor-white': 'White Rolesor', 'rolesor-yellow': 'Yellow Rolesor', 'rolesor-everose': 'Everose Rolesor',
-    'yellow': 'Yellow gold', 'everose': 'Everose gold', 'white': 'White gold', 'platinum': 'Platinum', 'titanium': 'RLX titanium'
-  };
-  var DIAL_LABELS = {
-    black: 'Black', blue: 'Blue', green: 'Green', white: 'White', silver: 'Silver', grey: 'Grey / Slate', champagne: 'Champagne / Gold',
-    brown: 'Brown / Chocolate', pink: 'Pink / Sundust', red: 'Red', yellow: 'Yellow', turquoise: 'Turquoise', purple: 'Purple',
-    ice: 'Ice blue', beige: 'Beige / Cream', multi: 'Multicolour'
-  };
-  var DIAL_SWATCH = {
-    black: '#111', blue: '#1d3f8f', green: '#1f6b3d', white: '#f3f2ee', silver: '#cfd1d4', grey: '#5d6269', champagne: '#cdb07a',
-    brown: '#4a2a1c', pink: '#e8b3bf', red: '#d4473c', yellow: '#efc63a', turquoise: '#2ab3b3', purple: '#6b4a8a', ice: '#cfe4ee',
-    beige: '#e2d2b4', multi: 'conic-gradient(#f5d547,#ef8ab5,#d83a3f,#3fae7b,#2d6fd2,#f5d547)'
-  };
-
-  global.Catalog = {
-    all: CATALOG,
-    byId: byId,
-    collections: COLLECTIONS,
-    collection: function (slug) { return COLLECTIONS.filter(function (c) { return c.slug === slug; })[0]; },
-    materialLabels: MATERIAL_LABELS,
-    dialLabels: DIAL_LABELS,
-    dialSwatch: DIAL_SWATCH
-  };
-})(window);
+})(window.CatalogBuilder);

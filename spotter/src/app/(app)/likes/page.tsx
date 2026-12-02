@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getCatalog } from '@/lib/data/catalog'
-import { getViewerSummary } from '@/lib/data/app'
+import { getEntitlements, getViewerSummary } from '@/lib/data/app'
 import { LikesView } from '@/components/likes/likes-view'
 import type { LikeItem } from '@/lib/types'
 
@@ -20,10 +20,11 @@ export default function LikesPage() {
 async function LikesLoader() {
   const viewer = await requireMember('/likes')
   const supabase = await createClient()
-  const [likes, summary, catalog] = await Promise.all([
+  const [likes, summary, catalog, entitlements] = await Promise.all([
     supabase.rpc('get_likes_received', { p_limit: 120 }),
     getViewerSummary(supabase, viewer),
     getCatalog(),
+    getEntitlements(supabase),
   ])
   if (likes.error) throw likes.error
   const payload = likes.data as unknown as { premium: boolean; items: LikeItem[] }
@@ -35,6 +36,7 @@ async function LikesLoader() {
       interests={catalog.interests}
       styles={catalog.styles}
       firstMatch={!viewer.profile.first_match_seen_at}
+      allowances={entitlements.allowances}
     />
   )
 }

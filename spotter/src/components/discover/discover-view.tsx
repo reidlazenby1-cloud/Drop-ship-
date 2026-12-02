@@ -402,6 +402,7 @@ export function DiscoverView(props: Props) {
         open={Boolean(paywall)}
         reason={paywall?.reason ?? null}
         resetsAt={paywall?.resetsAt}
+        allowances={ent.allowances}
         onClose={() => setPaywall(null)}
       />
 

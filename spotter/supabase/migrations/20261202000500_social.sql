@@ -237,6 +237,7 @@ as $$
     );
 $$;
 
+-- Members may only ask about pairs they are part of (RLS and RPCs always do); server code may ask about any pair.
 create or replace function public.is_blocked_pair(p_a uuid, p_b uuid)
 returns boolean
 language sql
@@ -244,10 +245,11 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
-    select 1 from public.blocks b
-    where (b.blocker_id = p_a and b.blocked_id = p_b) or (b.blocker_id = p_b and b.blocked_id = p_a)
-  );
+  select ((select auth.uid()) is null or (select auth.uid()) in (p_a, p_b))
+    and exists (
+      select 1 from public.blocks b
+      where (b.blocker_id = p_a and b.blocked_id = p_b) or (b.blocker_id = p_b and b.blocked_id = p_a)
+    );
 $$;
 
 -- True when the current member is in this live match (not unmatched, not blocked, other side not banned).
@@ -378,7 +380,7 @@ create policy "admin_actions: staff only" on public.admin_actions
 
 -- user_activity: no member access (metrics only)
 
-grant execute on function public.is_premium(uuid) to authenticated, service_role;
+grant execute on function public.is_premium(uuid) to service_role;
 grant execute on function public.is_blocked_pair(uuid, uuid) to authenticated, service_role;
 grant execute on function public.is_match_participant(uuid) to authenticated, service_role;
 grant execute on function public.rate_limit_hit(text, integer, integer) to service_role;

@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/misc'
 import { RelativeTime } from '@/components/ui/relative-time'
-import { REPORT_REASONS } from '@/components/safety/safety-menu'
+import { REPORT_REASON_LABEL as REASON_LABEL } from '@/config/reports'
 import { publicPhotoUrl } from '@/lib/photos'
 import { resolveReportAction, reviewPhotoAction, setUserStatusAction } from '@/app/admin/actions'
 import { cn } from '@/lib/utils'
@@ -44,8 +44,6 @@ export type AdminReport = {
     }[]
   }
 }
-
-const REASON_LABEL = Object.fromEntries(REPORT_REASONS.map((r) => [r.value, r.label]))
 
 export function ReportsQueue({ reports, status }: { reports: AdminReport[]; status: string }) {
   const [items, setItems] = useState(reports)

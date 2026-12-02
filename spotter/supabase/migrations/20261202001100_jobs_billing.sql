@@ -49,15 +49,15 @@ create or replace function public.upsert_subscription(
   p_customer text,
   p_subscription text,
   p_status text,
-  p_price text,
-  p_plan text,
-  p_amount_cents integer,
-  p_currency text,
-  p_interval text,
-  p_interval_count integer,
-  p_period_end timestamptz,
-  p_cancel_at_period_end boolean,
-  p_canceled_at timestamptz
+  p_price text default null,
+  p_plan text default null,
+  p_amount_cents integer default null,
+  p_currency text default null,
+  p_interval text default null,
+  p_interval_count integer default null,
+  p_period_end timestamptz default null,
+  p_cancel_at_period_end boolean default false,
+  p_canceled_at timestamptz default null
 )
 returns void
 language plpgsql

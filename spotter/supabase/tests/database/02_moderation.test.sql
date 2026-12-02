@@ -147,5 +147,18 @@ select is(
 select is((select count(*)::int from public.notifications where type = 'like' and actor_id is not null), 0, 'like notifications do not store the liker');
 reset role;
 
+-- ---------------------------------------------------------------------------
+-- Probing: members can't learn other members' billing or block status
+-- ---------------------------------------------------------------------------
+insert into public.blocks (blocker_id, blocked_id)
+values ((select id from ids where name = 'ola'), (select id from ids where name = 'lou'))
+on conflict do nothing;
+select pg_temp.login((select id from ids where name = 'kim'));
+select throws_ok(format($$ select public.is_premium(%L) $$, (select id from ids where name = 'max')), '42501', null, 'members cannot check whether someone else pays');
+select is(public.is_blocked_pair((select id from ids where name = 'ola'), (select id from ids where name = 'lou')), false, 'members cannot probe blocks between other people');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select is(public.is_blocked_pair((select id from ids where name = 'ola'), (select id from ids where name = 'lou')), true, 'server-side checks still see the block');
+
 select * from finish();
 rollback;

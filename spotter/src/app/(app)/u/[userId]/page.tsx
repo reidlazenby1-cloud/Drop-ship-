@@ -50,6 +50,7 @@ async function ProfileLoader({ params }: { params: PageProps<'/u/[userId]'>['par
       interests={catalog.interests}
       styles={catalog.styles}
       superlikesLeft={entitlements.superlikes_left}
+      allowances={entitlements.allowances}
       firstMatch={!viewer.profile.first_match_seen_at}
     />
   )

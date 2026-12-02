@@ -62,6 +62,9 @@ export type ViewerSummary = {
   thumb_url: string | null
 }
 
+/** Daily allowances from app_config (admins can change them). */
+export type Allowances = { free_likes: number; free_superlikes: number; max_superlikes: number }
+
 export type Entitlements = {
   premium: boolean
   likes_limit: number | null
@@ -72,6 +75,7 @@ export type Entitlements = {
   superlikes_reset_at: string | null
   boost_active_until: string | null
   boost_available_at: string | null
+  allowances: Allowances
   subscription: {
     status: string | null
     plan: string | null

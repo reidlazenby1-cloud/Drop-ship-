@@ -1215,16 +1215,16 @@ export type Database = {
       unmatch: { Args: { p_match_id: string }; Returns: undefined }
       upsert_subscription: {
         Args: {
-          p_amount_cents: number
-          p_cancel_at_period_end: boolean
-          p_canceled_at: string
-          p_currency: string
+          p_amount_cents?: number
+          p_cancel_at_period_end?: boolean
+          p_canceled_at?: string
+          p_currency?: string
           p_customer: string
-          p_interval: string
-          p_interval_count: number
-          p_period_end: string
-          p_plan: string
-          p_price: string
+          p_interval?: string
+          p_interval_count?: number
+          p_period_end?: string
+          p_plan?: string
+          p_price?: string
           p_status: string
           p_subscription: string
           p_user: string

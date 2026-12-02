@@ -20,20 +20,9 @@ import { Textarea } from '@/components/ui/input'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
-import type { Database } from '@/lib/supabase/database.types'
+import { REPORT_REASONS, type ReportReason } from '@/config/reports'
 
-type Reason = Database['public']['Enums']['report_reason']
-
-export const REPORT_REASONS: { value: Reason; label: string }[] = [
-  { value: 'fake_profile', label: 'Fake profile or catfish' },
-  { value: 'underage', label: 'Might be under 18' },
-  { value: 'harassment', label: 'Harassment or threats' },
-  { value: 'inappropriate_content', label: 'Nudity or sexual content' },
-  { value: 'spam_scam', label: 'Spam, scam or selling something' },
-  { value: 'hate_speech', label: 'Hate speech' },
-  { value: 'offline_behavior', label: 'Something happened in person' },
-  { value: 'other', label: 'Something else' },
-]
+type Reason = ReportReason
 
 export type ReportContext = {
   source: 'profile' | 'chat' | 'photo' | 'prompt' | 'message'

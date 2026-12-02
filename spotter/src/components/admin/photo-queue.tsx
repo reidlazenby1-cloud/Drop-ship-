@@ -102,8 +102,8 @@ export function PhotoQueue({ initial }: { initial: QueuePhoto[] }) {
             )}
           >
             <div className="bg-muted relative aspect-[4/5]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               {photo.url ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={photo.url}
                   alt={`Pending photo from ${photo.display_name ?? 'member'}`}

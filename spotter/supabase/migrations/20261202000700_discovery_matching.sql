@@ -708,6 +708,11 @@ begin
     'superlikes_reset_at', case when v_supers_oldest is null then null else v_supers_oldest + interval '24 hours' end,
     'boost_active_until', case when v_boost_ends > now() then v_boost_ends end,
     'boost_available_at', case when v_last_boost is null then now() else greatest(now(), v_last_boost + interval '7 days') end,
+    'allowances', jsonb_build_object(
+      'free_likes', v_cfg.free_daily_likes,
+      'free_superlikes', v_cfg.free_daily_superlikes,
+      'max_superlikes', v_cfg.premium_daily_superlikes
+    ),
     'subscription', case when v_sub.user_id is null then null else jsonb_build_object(
       'status', v_sub.status, 'plan', v_sub.plan, 'current_period_end', v_sub.current_period_end,
       'cancel_at_period_end', v_sub.cancel_at_period_end

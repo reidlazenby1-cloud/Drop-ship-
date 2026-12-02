@@ -16,7 +16,7 @@ import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import { publicPhotoUrl } from '@/lib/photos'
 import { brand } from '@/config/brand'
-import type { LikeItem, ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
+import type { Allowances, LikeItem, ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
 import type { InterestOption, StyleOption } from '@/lib/data/catalog'
 import { RelativeTime } from '@/components/ui/relative-time'
 
@@ -29,6 +29,7 @@ export function LikesView({
   interests,
   styles,
   firstMatch,
+  allowances,
 }: {
   initial: LikeItem[]
   premium: boolean
@@ -36,6 +37,7 @@ export function LikesView({
   interests: InterestOption[]
   styles: StyleOption[]
   firstMatch: boolean
+  allowances: Allowances
 }) {
   const [items, setItems] = useState(initial)
   const [open, setOpen] = useState<Unlocked | null>(null)
@@ -233,7 +235,7 @@ export function LikesView({
           setIsFirstMatch(false)
         }}
       />
-      <PaywallSheet open={paywall} reason="likes-you" onClose={() => setPaywall(false)} />
+      <PaywallSheet open={paywall} reason="likes-you" allowances={allowances} onClose={() => setPaywall(false)} />
     </div>
   )
 }

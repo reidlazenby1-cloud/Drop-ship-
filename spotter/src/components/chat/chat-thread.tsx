@@ -669,8 +669,8 @@ export function ChatThread(props: Props) {
       <Dialog open={Boolean(lightbox)} onOpenChange={(o) => (!o ? setLightbox(null) : undefined)}>
         <DialogContent className="max-w-3xl bg-black p-2">
           <DialogTitle className="sr-only">Photo</DialogTitle>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           {lightbox ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={lightbox} alt="Photo" className="max-h-[80dvh] w-full rounded-2xl object-contain" />
           ) : null}
         </DialogContent>

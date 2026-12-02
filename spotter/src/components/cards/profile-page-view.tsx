@@ -13,7 +13,7 @@ import { PaywallSheet, type PaywallReason } from '@/components/premium/paywall-s
 import { Button } from '@/components/ui/button'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
-import type { ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
+import type { Allowances, ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
 import type { InterestOption, StyleOption } from '@/lib/data/catalog'
 
 /** Deep-linked profile (from notifications, likes, matches). */
@@ -23,6 +23,7 @@ export function ProfilePageView({
   interests,
   styles,
   superlikesLeft,
+  allowances,
   firstMatch,
 }: {
   card: ProfileCard
@@ -30,6 +31,7 @@ export function ProfilePageView({
   interests: InterestOption[]
   styles: StyleOption[]
   superlikesLeft: number
+  allowances: Allowances
   firstMatch: boolean
 }) {
   const router = useRouter()
@@ -152,7 +154,7 @@ export function ProfilePageView({
         }}
       />
       <MatchCelebration match={match} viewer={viewer} firstMatch={firstMatch} onClose={() => setMatch(null)} />
-      <PaywallSheet open={Boolean(paywall)} reason={paywall} onClose={() => setPaywall(null)} />
+      <PaywallSheet open={Boolean(paywall)} reason={paywall} allowances={allowances} onClose={() => setPaywall(null)} />
     </div>
   )
 }

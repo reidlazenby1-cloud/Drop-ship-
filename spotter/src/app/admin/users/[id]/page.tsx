@@ -9,7 +9,7 @@ import { publicPhotoUrl } from '@/lib/photos'
 import { Badge } from '@/components/ui/misc'
 import { RelativeTime } from '@/components/ui/relative-time'
 import { UserActions } from '@/components/admin/user-actions'
-import { REPORT_REASONS } from '@/components/safety/safety-menu'
+import { REPORT_REASON_LABEL as REASON_LABEL } from '@/config/reports'
 
 export const metadata: Metadata = { title: 'Member' }
 
@@ -42,8 +42,6 @@ type Detail = {
   stats: Record<string, number>
   actions: { id: string; action: string; created_at: string; details: Record<string, unknown> }[]
 }
-
-const REASON_LABEL = Object.fromEntries(REPORT_REASONS.map((r) => [r.value, r.label]))
 
 export default function UserDetailPage(props: PageProps<'/admin/users/[id]'>) {
   return (

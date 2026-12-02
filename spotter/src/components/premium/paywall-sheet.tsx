@@ -6,49 +6,69 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { Button } from '@/components/ui/button'
 import { brand } from '@/config/brand'
 import { formatCountdown } from '@/lib/utils'
+import type { Allowances } from '@/lib/types'
 
 export type PaywallReason = 'likes' | 'superlikes' | 'rewind' | 'boost' | 'filters' | 'likes-you'
 
-const COPY: Record<PaywallReason, { title: string; body: string }> = {
-  likes: {
-    title: "You're out of spots",
-    body: 'Free members get 25 likes a day. Recover, hydrate, come back. Or go unlimited.',
-  },
-  superlikes: { title: 'Out of Max Outs', body: 'Your Max Outs refill daily. Spotter Max gives you 5 a day.' },
-  rewind: { title: 'Bad rep? Redo it', body: 'Rewind your last swipe with Spotter Max.' },
-  boost: { title: 'Take the pre-workout', body: 'A weekly boost puts you at the front of the line for 30 minutes.' },
-  filters: {
-    title: 'Train smarter, match sharper',
-    body: 'Filter by training time, style, experience and Split Sync score.',
-  },
-  'likes-you': {
-    title: 'See who spotted you',
-    body: 'Skip the guessing. See everyone who liked you and match instantly.',
-  },
+function copyFor(reason: PaywallReason, a?: Allowances): { title: string; body: string } {
+  switch (reason) {
+    case 'likes':
+      return {
+        title: "You're out of spots",
+        body: a
+          ? `Free members get ${a.free_likes} spots a day. Recover, hydrate, come back. Or go unlimited.`
+          : "You've used today's free spots. Recover, hydrate, come back. Or go unlimited.",
+      }
+    case 'superlikes':
+      return {
+        title: 'Out of Max Outs',
+        body: a
+          ? `Your Max Outs refill daily. ${brand.premiumName} gives you ${a.max_superlikes} a day.`
+          : `Your Max Outs refill daily. ${brand.premiumName} gives you more every day.`,
+      }
+    case 'rewind':
+      return { title: 'Bad rep? Redo it', body: `Rewind your last swipe with ${brand.premiumName}.` }
+    case 'boost':
+      return { title: 'Take the pre-workout', body: 'A weekly boost puts you at the front of the line for 30 minutes.' }
+    case 'filters':
+      return {
+        title: 'Train smarter, match sharper',
+        body: 'Filter by training time, style, experience and Split Sync score.',
+      }
+    case 'likes-you':
+      return {
+        title: 'See who spotted you',
+        body: 'Skip the guessing. See everyone who liked you and match instantly.',
+      }
+  }
 }
 
-export const MAX_PERKS = [
-  'See everyone who liked you',
-  'Unlimited likes',
-  '5 Max Outs a day',
-  '1 boost every week',
-  'Rewind your last swipe',
-  'Advanced Split Sync filters',
-]
+export function maxPerks(a?: Allowances) {
+  return [
+    'See everyone who liked you',
+    'Unlimited likes',
+    a ? `${a.max_superlikes} Max Outs a day` : 'More Max Outs every day',
+    '1 boost every week',
+    'Rewind your last swipe',
+    'Advanced Split Sync filters',
+  ]
+}
 
 /** Calm, confident upsell: what you get, what it costs, no countdown timers or guilt. */
 export function PaywallSheet({
   open,
   reason,
   resetsAt,
+  allowances,
   onClose,
 }: {
   open: boolean
   reason: PaywallReason | null
   resetsAt?: string | null
+  allowances?: Allowances
   onClose: () => void
 }) {
-  const copy = reason ? COPY[reason] : COPY.likes
+  const copy = copyFor(reason ?? 'likes', allowances)
   return (
     <Sheet open={open} onOpenChange={(o) => (!o ? onClose() : undefined)}>
       <SheetContent className="bg-iron-950 text-iron-50">
@@ -64,7 +84,7 @@ export function PaywallSheet({
           </p>
         ) : null}
         <ul className="mt-5 grid gap-2.5">
-          {MAX_PERKS.map((perk) => (
+          {maxPerks(allowances).map((perk) => (
             <li key={perk} className="flex items-center gap-3 text-[15px] font-semibold">
               <span className="bg-volt-400 text-iron-950 flex size-6 items-center justify-center rounded-full">
                 <Check className="size-4" strokeWidth={3} />

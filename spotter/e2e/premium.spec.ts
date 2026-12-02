@@ -1,0 +1,100 @@
+import { expect, test } from '@playwright/test'
+import Stripe from 'stripe'
+import { admin, createMember } from './admin'
+import { signInWithEmail, uniqueEmail } from './helpers'
+
+/**
+ * The paywall always renders (Stripe or not). When the dev server and this runner share a
+ * STRIPE_WEBHOOK_SECRET (and the server has any STRIPE_SECRET_KEY), the second half signs real
+ * webhook payloads locally and checks that Max unlocks and locks again, without calling Stripe.
+ */
+const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
+
+function subscriptionEvent(userId: string, id: string, status: 'active' | 'canceled') {
+  const now = Math.floor(Date.now() / 1000)
+  return JSON.stringify({
+    id,
+    object: 'event',
+    api_version: '2026-11-18.endive',
+    created: now,
+    livemode: false,
+    pending_webhooks: 1,
+    request: { id: null, idempotency_key: null },
+    type: status === 'canceled' ? 'customer.subscription.deleted' : 'customer.subscription.created',
+    data: {
+      object: {
+        id: `sub_e2e_${userId.slice(0, 8)}`,
+        object: 'subscription',
+        customer: `cus_e2e_${userId.slice(0, 8)}`,
+        status,
+        cancel_at_period_end: false,
+        canceled_at: status === 'canceled' ? now : null,
+        metadata: { user_id: userId },
+        items: {
+          object: 'list',
+          data: [
+            {
+              id: 'si_e2e',
+              object: 'subscription_item',
+              current_period_start: now,
+              current_period_end: now + 30 * 86400,
+              price: {
+                id: 'price_e2e_monthly',
+                object: 'price',
+                lookup_key: 'spotter_max_monthly',
+                unit_amount: 1999,
+                currency: 'usd',
+                recurring: { interval: 'month', interval_count: 1 },
+              },
+            },
+          ],
+        },
+      },
+    },
+  })
+}
+
+test('premium: plans render, a signed webhook unlocks Max, cancellation locks it again', async ({ page, request }) => {
+  const email = uniqueEmail('premium')
+  const me = await createMember({ email, name: 'Casey', gender: 'woman', showMe: ['man'] })
+
+  await signInWithEmail(page, email, '/premium')
+  await expect(page.getByRole('heading', { name: /Stop guessing/ })).toBeVisible()
+  const plans = page.getByRole('radio')
+  await expect(plans).toHaveCount(3)
+  // "Most popular" is preselected; picking another plan updates the call to action.
+  await expect(page.getByRole('radio', { name: /3 months/ })).toBeChecked()
+  await page.getByText('12 months').click()
+  await expect(page.getByRole('radio', { name: /12 months/ })).toBeChecked()
+  await expect(page.getByRole('button', { name: /Go Max · \$119\.88/ })).toBeVisible()
+
+  test.skip(!webhookSecret, 'Set STRIPE_WEBHOOK_SECRET for the dev server and the test runner to test the webhook.')
+  const stripe = new Stripe('sk_test_e2e_placeholder')
+  const post = (payload: string, signature?: string) =>
+    request.post('/api/stripe/webhook', {
+      headers: {
+        'content-type': 'application/json',
+        'stripe-signature': signature ?? stripe.webhooks.generateTestHeaderString({ payload, secret: webhookSecret! }),
+      },
+      data: payload,
+    })
+
+  const created = subscriptionEvent(me, `evt_e2e_${Date.now()}_a`, 'active')
+  expect((await post(created, 't=1,v1=forged')).status()).toBe(400)
+  const first = await post(created)
+  expect(first.status()).toBe(200)
+  expect(await (await post(created)).json()).toMatchObject({ duplicate: true })
+
+  await page.reload()
+  await expect(page.getByText('You’re Max')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Manage subscription' })).toBeVisible()
+  const { data: premium } = await admin.rpc('is_premium', { p_user: me })
+  expect(premium).toBe(true)
+
+  const canceled = subscriptionEvent(me, `evt_e2e_${Date.now()}_b`, 'canceled')
+  expect((await post(canceled)).status()).toBe(200)
+  await page.reload()
+  await expect(page.getByRole('radio')).toHaveCount(3)
+  const { data: after } = await admin.rpc('is_premium', { p_user: me })
+  expect(after).toBe(false)
+})

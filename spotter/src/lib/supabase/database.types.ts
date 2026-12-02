@@ -1082,6 +1082,7 @@ export type Database = {
       get_likes_received: { Args: { p_limit?: number }; Returns: Json }
       get_match: { Args: { p_match_id: string }; Returns: Json }
       get_matches: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_notifications: { Args: { p_limit?: number }; Returns: Json }
       get_onboarding_state: { Args: Record<PropertyKey, never>; Returns: Json }
       get_profile: { Args: { p_user: string }; Returns: Json }
       get_unread_counts: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -1104,7 +1105,7 @@ export type Database = {
         }[]
       }
       rate_limit_hit: { Args: { p_bucket: string; p_max: number; p_window_seconds: number }; Returns: boolean }
-      react_to_message: { Args: { p_emoji: string; p_message_id: string }; Returns: undefined }
+      react_to_message: { Args: { p_emoji?: string; p_message_id: string }; Returns: undefined }
       realtime_topic_allowed: { Args: { p_publish: boolean; p_topic: string }; Returns: boolean }
       record_stripe_event: { Args: { p_event_id: string; p_type: string }; Returns: boolean }
       register_photo: {

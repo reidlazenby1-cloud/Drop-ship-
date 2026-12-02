@@ -1,0 +1,272 @@
+'use client'
+
+import { useState, useSyncExternalStore, useTransition } from 'react'
+import Link from 'next/link'
+import { useTheme } from 'next-themes'
+import { ChevronRight, Crown, Download, FileText, LogOut, Monitor, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { Switch } from '@/components/ui/switch'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { getSupabaseBrowser } from '@/lib/supabase/client'
+import { friendlyError } from '@/lib/errors'
+import { brand } from '@/config/brand'
+import { deleteAccountAction } from '@/app/(app)/settings/actions'
+import { cn } from '@/lib/utils'
+import type { Entitlements } from '@/lib/types'
+import type { Database } from '@/lib/supabase/database.types'
+
+type ProfileUpdate = Database['public']['Tables']['profiles']['Update']
+
+export function SettingsView(props: {
+  userId: string
+  email: string | null
+  paused: boolean
+  emailOnMatch: boolean
+  emailOnMessage: boolean
+  unit: 'mi' | 'km'
+  premium: boolean
+  subscription: Entitlements['subscription']
+}) {
+  const supabase = getSupabaseBrowser()
+  const [paused, setPaused] = useState(props.paused)
+  const [emailOnMatch, setEmailOnMatch] = useState(props.emailOnMatch)
+  const [emailOnMessage, setEmailOnMessage] = useState(props.emailOnMessage)
+  const [unit, setUnit] = useState(props.unit)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [confirmText, setConfirmText] = useState('')
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deleting, startDelete] = useTransition()
+  const { theme, setTheme } = useTheme()
+  // The theme is only known in the browser; avoid a hydration mismatch on the toggle.
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  )
+
+  const update = async (values: ProfileUpdate, revert: () => void) => {
+    const { error } = await supabase.from('profiles').update(values).eq('id', props.userId)
+    if (error) {
+      revert()
+      toast.error(friendlyError(error))
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-[max(env(safe-area-inset-top),0.75rem)] lg:px-8 lg:pt-6">
+      <h1 className="font-display text-4xl font-black uppercase leading-none">Settings</h1>
+
+      <Group title={brand.premiumName}>
+        {props.premium ? (
+          <Row
+            title="Your membership"
+            hint={
+              props.subscription?.current_period_end
+                ? `${props.subscription.cancel_at_period_end ? 'Ends' : 'Renews'} ${new Date(props.subscription.current_period_end).toLocaleDateString()}`
+                : 'Active'
+            }
+          >
+            <form action="/api/stripe/portal" method="post">
+              <Button size="sm" variant="outline" type="submit">
+                Manage
+              </Button>
+            </form>
+          </Row>
+        ) : (
+          <Link href="/premium" className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-foreground/5">
+            <span className="flex items-center gap-3">
+              <Crown className="size-5 text-link" />
+              <span>
+                <span className="block font-bold">Upgrade to {brand.premiumName}</span>
+                <span className="text-sm text-muted-foreground">See who liked you, unlimited spots, weekly boost</span>
+              </span>
+            </span>
+            <ChevronRight className="size-5 text-muted-foreground" />
+          </Link>
+        )}
+      </Group>
+
+      <Group title="Discovery">
+        <Row title="Pause my profile" hint="Hide from Discover. Matches and chats keep working.">
+          <Switch
+            checked={paused}
+            aria-label="Pause my profile"
+            onCheckedChange={async (value) => {
+              setPaused(value)
+              const { error } = await supabase.rpc('set_paused', { p_paused: value })
+              if (error) {
+                setPaused(!value)
+                toast.error(friendlyError(error))
+              } else toast.success(value ? 'Paused. Take your rest day.' : "You're back on the floor.")
+            }}
+          />
+        </Row>
+        <Row title="Distance units">
+          <div className="flex rounded-full bg-muted p-1">
+            {(['mi', 'km'] as const).map((u) => (
+              <button
+                key={u}
+                type="button"
+                aria-pressed={unit === u}
+                onClick={() => {
+                  const previous = unit
+                  setUnit(u)
+                  void update({ distance_unit: u }, () => setUnit(previous))
+                }}
+                className={cn('rounded-full px-3 py-1 text-sm font-bold transition', unit === u ? 'bg-background shadow-sm' : 'text-muted-foreground')}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+        </Row>
+      </Group>
+
+      <Group title="Email">
+        <Row title="New matches" hint="An email when you match and haven't opened the app.">
+          <Switch
+            checked={emailOnMatch}
+            aria-label="Email me about new matches"
+            onCheckedChange={(value) => {
+              setEmailOnMatch(value)
+              void update({ email_on_match: value }, () => setEmailOnMatch(!value))
+            }}
+          />
+        </Row>
+        <Row title="New messages" hint="Only after 10 minutes unread, at most every 6 hours per chat. Never the message text.">
+          <Switch
+            checked={emailOnMessage}
+            aria-label="Email me about new messages"
+            onCheckedChange={(value) => {
+              setEmailOnMessage(value)
+              void update({ email_on_message: value }, () => setEmailOnMessage(!value))
+            }}
+          />
+        </Row>
+      </Group>
+
+      <Group title="Appearance">
+        <Row title="Theme">
+          <div className="flex rounded-full bg-muted p-1">
+            {[
+              { value: 'system', icon: Monitor, label: 'System' },
+              { value: 'dark', icon: Moon, label: 'Dark' },
+              { value: 'light', icon: Sun, label: 'Light' },
+            ].map(({ value, icon: Icon, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={label}
+                aria-pressed={hydrated ? theme === value : undefined}
+                onClick={() => setTheme(value)}
+                className={cn('rounded-full p-2 transition', hydrated && theme === value ? 'bg-background shadow-sm' : 'text-muted-foreground')}
+              >
+                <Icon className="size-4" />
+              </button>
+            ))}
+          </div>
+        </Row>
+      </Group>
+
+      <Group title="Safety & privacy">
+        <LinkRow href="/safety" icon={ShieldCheck} title="Safety center" />
+        <LinkRow href="/guidelines" icon={FileText} title="Community Guidelines" />
+        <LinkRow href="/privacy" icon={FileText} title="Privacy Policy" />
+        <LinkRow href="/terms" icon={FileText} title="Terms of Service" />
+        <a href="/api/account/export" className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-foreground/5">
+          <span className="flex items-center gap-3 font-semibold">
+            <Download className="size-5 text-muted-foreground" /> Download my data
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" />
+        </a>
+      </Group>
+
+      <Group title="Account">
+        <Row title="Signed in as" hint={props.email ?? 'Google account'}>
+          <form action="/auth/signout" method="post">
+            <Button size="sm" variant="outline" type="submit">
+              <LogOut /> Sign out
+            </Button>
+          </form>
+        </Row>
+        <button
+          type="button"
+          onClick={() => setDeleteOpen(true)}
+          className="flex w-full items-center gap-3 px-4 py-4 text-left font-semibold text-destructive hover:bg-destructive/5"
+        >
+          <Trash2 className="size-5" /> Delete account
+        </button>
+      </Group>
+
+      <p className="mt-8 text-center text-xs text-muted-foreground">
+        Need help? <a className="font-semibold underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+      </p>
+
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete your account?</DialogTitle>
+            <DialogDescription>
+              This permanently deletes your profile, photos, matches and messages, and cancels {brand.premiumName}. It can&apos;t be undone.
+              Want a break instead? Pause your profile.
+            </DialogDescription>
+          </DialogHeader>
+          <Input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm" />
+          {deleteError ? <p className="text-sm font-semibold text-destructive">{deleteError}</p> : null}
+          <DialogFooter>
+            <Button variant="muted" onClick={() => setDeleteOpen(false)}>
+              Keep my account
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={confirmText.trim().toUpperCase() !== 'DELETE'}
+              loading={deleting}
+              onClick={() =>
+                startDelete(async () => {
+                  const result = await deleteAccountAction(confirmText)
+                  if (result?.error) setDeleteError(result.error)
+                })
+              }
+            >
+              Delete forever
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-7">
+      <h2 className="mb-2 px-1 text-xs font-black uppercase tracking-widest text-muted-foreground">{title}</h2>
+      <div className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">{children}</div>
+    </section>
+  )
+}
+
+function Row({ title, hint, children }: { title: string; hint?: string; children?: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-4">
+      <div className="min-w-0">
+        <p className="font-semibold">{title}</p>
+        {hint ? <p className="truncate text-sm text-muted-foreground">{hint}</p> : null}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function LinkRow({ href, icon: Icon, title }: { href: string; icon: typeof ShieldCheck; title: string }) {
+  return (
+    <Link href={href} className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-foreground/5">
+      <span className="flex items-center gap-3 font-semibold">
+        <Icon className="size-5 text-muted-foreground" /> {title}
+      </span>
+      <ChevronRight className="size-5 text-muted-foreground" />
+    </Link>
+  )
+}

@@ -11,6 +11,7 @@ import { publicPhotoUrl } from '@/lib/photos'
 import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { syncFacts, syncHeadline } from '@/lib/training'
 import { FirstDateSafetyTips } from '@/components/safety/first-date-safety'
+import { fire } from '@/lib/client/fire'
 
 const PARTICLES = 34
 
@@ -54,7 +55,7 @@ export function MatchCelebration({
     : null
 
   const ackSafety = () => {
-    void getSupabaseBrowser().rpc('ack_first_match_safety')
+    fire(getSupabaseBrowser().rpc('ack_first_match_safety'))
   }
 
   return (

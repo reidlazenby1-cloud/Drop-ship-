@@ -16,9 +16,9 @@ import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import { publicPhotoUrl } from '@/lib/photos'
 import { brand } from '@/config/brand'
-import { timeAgo } from '@/lib/utils'
 import type { LikeItem, ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
 import type { InterestOption, StyleOption } from '@/lib/data/catalog'
+import { RelativeTime } from '@/components/ui/relative-time'
 
 type Unlocked = Extract<LikeItem, { locked: false }>
 
@@ -137,7 +137,7 @@ export function LikesView({
                         Liked your {item.liked.kind === 'photo' ? 'photo' : 'prompt'}
                       </p>
                     ) : (
-                      <p className="mt-1 text-xs font-semibold text-white/60">{timeAgo(item.created_at)} ago</p>
+                      <p className="mt-1 text-xs font-semibold text-white/60"><RelativeTime date={item.created_at} suffix=" ago" /></p>
                     )}
                   </div>
                 </button>

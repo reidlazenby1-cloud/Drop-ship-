@@ -20,10 +20,18 @@ function isActive(pathname: string, href: string) {
 }
 
 export function TabBar() {
-  const pathname = usePathname()
+  return <TabBarView pathname={usePathname()} />
+}
+
+/** Static fallback rendered into the prerendered shell (no active tab until the URL is known). */
+export function TabBarFallback() {
+  return <TabBarView pathname={null} />
+}
+
+function TabBarView({ pathname }: { pathname: string | null }) {
   const counts = useCounts()
   // Chats are full-screen on mobile.
-  if (/^\/matches\/[^/]+/.test(pathname)) return null
+  if (pathname && /^\/matches\/[^/]+/.test(pathname)) return null
   return (
     <nav
       aria-label="Main"
@@ -31,7 +39,7 @@ export function TabBar() {
     >
       <ul className="safe-bottom mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5">
         {ITEMS.map((item) => {
-          const active = isActive(pathname, item.href)
+          const active = pathname ? isActive(pathname, item.href) : false
           const count = item.badge ? counts[item.badge] : 0
           const Icon = item.icon
           return (
@@ -65,7 +73,14 @@ export function TabBar() {
 }
 
 export function SideNav() {
-  const pathname = usePathname()
+  return <SideNavView pathname={usePathname()} />
+}
+
+export function SideNavFallback() {
+  return <SideNavView pathname={null} />
+}
+
+function SideNavView({ pathname }: { pathname: string | null }) {
   const counts = useCounts()
   return (
     <nav
@@ -81,7 +96,7 @@ export function SideNav() {
           ...ITEMS,
           { href: '/notifications', label: 'Notifications', icon: Bell, badge: 'notifications' as const },
         ].map((item) => {
-          const active = isActive(pathname, item.href)
+          const active = pathname ? isActive(pathname, item.href) : false
           const count = item.badge ? counts[item.badge] : 0
           const Icon = item.icon
           return (

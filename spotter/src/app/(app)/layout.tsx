@@ -1,7 +1,8 @@
 import { Suspense } from 'react'
-import { SideNav, TabBar } from '@/components/app/nav'
+import { SideNav, SideNavFallback, TabBar, TabBarFallback } from '@/components/app/nav'
 import { CountsProvider, CountsSync } from '@/components/app/counts-provider'
 import { ActivityHeartbeat } from '@/components/app/heartbeat'
+import { RealtimeListener } from '@/components/app/realtime-listener'
 import { createClient } from '@/lib/supabase/server'
 import { getUnreadCounts } from '@/lib/data/app'
 
@@ -13,11 +14,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <CountsProvider initial={{ notifications: 0, messages: 0, likes: 0 }}>
       <div className="flex min-h-dvh">
-        <SideNav />
+        <Suspense fallback={<SideNavFallback />}>
+          <SideNav />
+        </Suspense>
         <div className="min-w-0 flex-1 pb-[calc(env(safe-area-inset-bottom)+4.5rem)] lg:pb-0">{children}</div>
       </div>
-      <TabBar />
+      <Suspense fallback={<TabBarFallback />}>
+        <TabBar />
+      </Suspense>
       <ActivityHeartbeat />
+      <Suspense fallback={null}>
+        <RealtimeListener />
+      </Suspense>
       <Suspense fallback={null}>
         <CountsLoader />
       </Suspense>

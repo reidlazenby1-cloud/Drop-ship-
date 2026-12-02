@@ -263,7 +263,7 @@ end;
 $$;
 
 -- emoji = null removes your reaction.
-create or replace function public.react_to_message(p_message_id uuid, p_emoji text)
+create or replace function public.react_to_message(p_message_id uuid, p_emoji text default null)
 returns void
 language plpgsql
 volatile

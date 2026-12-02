@@ -26,7 +26,7 @@ test('likes page: free members see blurred likes, premium members match instantl
   await expect(page.getByText('“Leg day twins?”').first()).toBeVisible()
   await page.getByText('“Leg day twins?”').first().click()
   await page.getByRole('button', { name: 'Spot', exact: true }).click()
-  await expect(page.getByText('Superset.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Superset.' })).toBeVisible()
   // First match shows the first-date safety card before chatting.
   await page.getByRole('button', { name: 'Send a message' }).click()
   await expect(page.getByRole('heading', { name: 'Before you meet' })).toBeVisible()

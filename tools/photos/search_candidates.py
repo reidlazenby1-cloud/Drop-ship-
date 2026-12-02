@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Step 1: find candidate photos on Wikimedia Commons for every reference.
+"""Step 1: gather candidate photos from Wikimedia Commons, one pool per model family.
 
-Groups the catalog by brand + reference, runs a few searches per group,
-keeps only freely licensed images that mention the brand, and downloads a
-small preview of each candidate for review.
+For every collection in the catalogue (Submariner, Royal Oak, Speedmaster ...)
+this collects freely licensed images from the matching Commons categories and
+from full-text searches, keeps those that mention the brand and look like
+watch photographs, notes any catalogue reference numbers found in their
+titles or descriptions, and downloads a small preview of each for review.
 
 Usage (from the repository root):
+    export WIKIMEDIA_CONTACT="you@example.com"
     node tools/photos/export_catalog.js > tools/photos/cache/catalog.json
-    python3 tools/photos/search_candidates.py            # all brands
-    python3 tools/photos/search_candidates.py omega      # one brand
-Output: tools/photos/cache/candidates.json and cache/previews/*.jpg
+    python3 tools/photos/search_candidates.py              # all families
+    python3 tools/photos/search_candidates.py submariner   # one collection slug
+Output: tools/photos/cache/pools.json and cache/previews/*.jpg
 """
 import hashlib
 import json
@@ -24,97 +27,168 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, 'cache')
 PREVIEWS = os.path.join(CACHE, 'previews')
 MIMES = ('image/jpeg', 'image/png', 'image/webp')
-SKIP_WORDS = re.compile(r'\b(logo|box|boxes|advert|advertisement|poster|catalogue page|store front|boutique|shop window|sign)\b', re.I)
+SKIP = re.compile(r'\b(logo|box|boxes|advert|advertisement|poster|store|shop window|boutique|sign|building|headquarters|clock|nebula|museum hall|showroom|bracelet only|movement only|caliber only)\b', re.I)
+WATCHY = re.compile(r'\b(watch|wristwatch|armbanduhr|uhr|montre|reloj|orologio|chronograph|speedmaster|seamaster|constellation|planet ocean|aqua terra|dial)\b', re.I)
+MAX_PER_POOL = 48
+
+# Commons search terms and categories per collection; defaults are "<Brand> <Collection>"
+ALIASES = {
+    'cosmograph-daytona': ['Rolex Daytona', 'Rolex Cosmograph Daytona'],
+    'gmt-master-ii': ['Rolex GMT-Master', 'Rolex GMT-Master II'],
+    'oyster-perpetual': ['Rolex Oyster Perpetual', 'Rolex Bubbleback'],
+    'explorer-ii': ['Rolex Explorer II'],
+    'day-date': ['Rolex Day-Date', 'Rolex President Day-Date'],
+    'yacht-master-ii': ['Rolex Yacht-Master II'],
+    '1908': ['Rolex 1908', 'Rolex Perpetual 1908'],
+    'seamaster-diver-300m': ['Omega Seamaster Diver 300M', 'Omega Seamaster Professional', 'Omega Seamaster 300M'],
+    'seamaster-planet-ocean': ['Omega Planet Ocean', 'Omega Seamaster Planet Ocean'],
+    'seamaster-aqua-terra': ['Omega Aqua Terra', 'Omega Seamaster Aqua Terra'],
+    'seamaster-300': ['Omega Seamaster 300'],
+    'speedmaster': ['Omega Speedmaster', 'Omega Speedmaster Professional', 'Omega Moonwatch'],
+    'constellation': ['Omega Constellation'],
+    'monaco': ['TAG Heuer Monaco', 'Heuer Monaco'],
+    'carrera': ['TAG Heuer Carrera', 'Heuer Carrera'],
+    'aquaracer': ['TAG Heuer Aquaracer'],
+    'autavia': ['Heuer Autavia', 'TAG Heuer Autavia'],
+    'luminor': ['Panerai Luminor', 'Panerai Luminor Marina'],
+    'submersible': ['Panerai Submersible', 'Panerai Luminor Submersible'],
+    'radiomir': ['Panerai Radiomir'],
+    'royal-oak': ['Audemars Piguet Royal Oak'],
+    'royal-oak-offshore': ['Audemars Piguet Royal Oak Offshore'],
+    'rm-sport': ['Richard Mille RM', 'Richard Mille watch'],
+    'rm-chronograph': ['Richard Mille RM 011', 'Richard Mille chronograph'],
+    'rm-tourbillon': ['Richard Mille tourbillon'],
+    'rm-women': ['Richard Mille RM 07'],
+}
 
 
 def preview_name(title):
     return hashlib.sha1(title.encode('utf-8')).hexdigest()[:16] + '.jpg'
 
 
-def groups(catalog, brand=None):
-    out = {}
+def compact(t):
+    return re.sub(r'[\s.\-]', '', t.lower())
+
+
+def families(catalog, only=None):
+    fam = {}
     for w in catalog:
-        if brand and w['brand'] != brand:
+        if only and w['collection'] != only:
             continue
-        key = w['brand'] + '|' + w['ref']
-        g = out.setdefault(key, {'brand': w['brand'], 'brandName': w['brandName'], 'ref': w['ref'], 'name': w['name'],
-                                 'collection': w['collectionName'], 'nicknames': set(), 'listings': []})
-        if w['nickname']:
-            g['nicknames'].add(w['nickname'].split(' · ')[0])
-        g['listings'].append({'id': w['id'], 'dial': w['dial'], 'material': w['material']})
-    return out
+        f = fam.setdefault(w['collection'], {'brand': w['brand'], 'brandName': w['brandName'], 'collection': w['collection'],
+                                             'collectionName': w['collectionName'], 'refs': {}, 'listings': []})
+        f['refs'].setdefault(w['ref'], []).append(w['id'])
+        f['listings'].append({'id': w['id'], 'ref': w['ref'], 'dial': w['dial'], 'material': w['material'], 'name': w['name']})
+    for slug, f in fam.items():
+        terms = ALIASES.get(slug) or [f['brandName'] + ' ' + f['collectionName']]
+        f['queries'] = terms[:3]
+        f['categories'] = ['Category:' + t for t in terms[:2]]
+    return fam
 
 
-def queries(g):
-    b, ref, name = g['brandName'], g['ref'], g['name']
-    qs = [b + ' ' + ref, '"' + ref + '"', b + ' ' + name]
-    for n in sorted(g['nicknames']):
-        qs.append(b + ' ' + n)
-    seen, out = set(), []
-    for q in qs:
-        if q.lower() not in seen:
-            seen.add(q.lower())
-            out.append(q)
-    return out
+def refs_in(text, refs):
+    t, tc = text.lower(), compact(text)
+    found = []
+    for r in refs:
+        rc = compact(r)
+        if len(rc) < 4:
+            continue
+        if r.lower() in t or (len(rc) >= 5 and rc in tc):
+            found.append(r)
+    return found
 
 
-def score(c, g):
-    text = (c['title'] + ' ' + c['description'] + ' ' + c['object']).lower()
-    ref = g['ref'].lower()
-    s = 0
-    compact = lambda t: re.sub(r'[\s.]', '', t)
-    if ref and (ref in text or compact(ref) in compact(text)):
-        s += 6
-    for word in re.findall(r'[a-z0-9-]{4,}', g['name'].lower()):
-        if word in text:
-            s += 1
-    for n in g['nicknames']:
-        if n.lower() in text:
-            s += 2
-    s += min(3, (min(c['width'], c['height']) // 800))
-    return s
+def gather(f):
+    found = {}
+    def add(items):
+        for c in items:
+            found.setdefault(c['title'], c)
+    for cat in f['categories']:
+        try:
+            add(commons.category_files(cat))
+            for sub in commons.subcategories(cat)[:6]:
+                add(commons.category_files(sub, limit=100))
+        except commons.RobotPolicyError:
+            raise
+        except Exception as e:
+            print('  category failed:', cat, e)
+    for q in f['queries']:
+        for offset in (0,):
+            try:
+                add(commons.search_files(q, limit=50, offset=offset))
+            except commons.RobotPolicyError:
+                raise
+            except Exception as e:
+                print('  search failed:', q, e)
+    return found
+
+
+def download_previews(pools, out_path):
+    """Phase 2: fetch a 330 px preview of every candidate (needs WIKIMEDIA_CONTACT for most files)."""
+    seen, refused, done = set(), 0, 0
+    for slug, f in sorted(pools.items()):
+        for c in f.get('candidates', []):
+            dest = os.path.join(PREVIEWS, preview_name(c['title']))
+            c['preview'] = os.path.relpath(dest, HERE)
+            if c['title'] in seen or os.path.exists(dest) or not c.get('thumb'):
+                continue
+            seen.add(c['title'])
+            try:
+                commons.download(c['thumb'], dest)
+                done += 1
+                refused = 0
+            except commons.RobotPolicyError as e:
+                refused += 1
+                if refused >= 15:
+                    print('Stopping previews: Wikimedia refused 15 in a row (%s)' % e)
+                    json.dump(pools, open(out_path, 'w'), indent=1)
+                    return False
+            except Exception as e:
+                print('  preview failed:', c['title'], e)
+        print('previews: %s done (%d downloaded so far)' % (slug, done), flush=True)
+        json.dump(pools, open(out_path, 'w'), indent=1)
+    return True
 
 
 def main():
-    brand = sys.argv[1] if len(sys.argv) > 1 else None
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    only = args[0] if args else None
+    previews_only = '--previews-only' in sys.argv
+    no_previews = '--no-previews' in sys.argv
+    if not commons.CONTACT and not no_previews:
+        print('note: WIKIMEDIA_CONTACT is not set; Wikimedia will probably refuse most preview downloads.')
     os.makedirs(PREVIEWS, exist_ok=True)
     catalog = json.load(open(os.path.join(CACHE, 'catalog.json')))
-    out_path = os.path.join(CACHE, 'candidates.json')
-    result = json.load(open(out_path)) if os.path.exists(out_path) else {}
-    gs = groups(catalog, brand)
-    print('%d reference groups' % len(gs))
-    for i, (key, g) in enumerate(sorted(gs.items())):
-        found = {}
-        for q in queries(g):
-            try:
-                for c in commons.search_files(q, limit=40):
-                    found.setdefault(c['title'], c)
-            except Exception as e:  # keep going on a single failed query
-                print('  query failed:', q, e)
-        brand_word = g['brandName'].split()[0].lower()
-        keep = []
-        for c in found.values():
-            text = (c['title'] + ' ' + c['description'] + ' ' + c['object']).lower()
-            if not c['licence_ok'] or c['mime'] not in MIMES:
-                continue
-            if min(c['width'], c['height']) < 640 or brand_word not in text or SKIP_WORDS.search(c['title']):
-                continue
-            c['score'] = score(c, g)
-            keep.append(c)
-        keep.sort(key=lambda c: -c['score'])
-        keep = keep[:30]
-        for c in keep:
-            dest = os.path.join(PREVIEWS, preview_name(c['title']))
-            c['preview'] = os.path.relpath(dest, HERE)
-            if not os.path.exists(dest) and c['thumb']:
-                try:
-                    commons.download(c['thumb'], dest)
-                except Exception as e:
-                    print('  preview failed:', c['title'], e)
-        result[key] = {'brand': g['brand'], 'ref': g['ref'], 'name': g['name'], 'collection': g['collection'],
-                       'listings': g['listings'], 'candidates': keep}
-        print('[%d/%d] %s: %d candidates' % (i + 1, len(gs), key, len(keep)))
-        json.dump(result, open(out_path, 'w'), indent=1)
+    out_path = os.path.join(CACHE, 'pools.json')
+    pools = json.load(open(out_path)) if os.path.exists(out_path) else {}
+    if not previews_only:
+        fams = families(catalog, only)
+        print('%d model families' % len(fams), flush=True)
+        for i, (slug, f) in enumerate(sorted(fams.items())):
+            if slug in pools and pools[slug].get('candidates') is not None and not only:
+                continue  # resume: already gathered
+            found = gather(f)
+            brand_word = {'audemars-piguet': 'audemars', 'richard-mille': 'richard mille', 'tag-heuer': 'heuer'}.get(f['brand'], f['brandName'].lower())
+            keep = []
+            for c in found.values():
+                text = ' '.join([c['title'], c['description'], c['object'], ' '.join(c.get('categories', []))])
+                low = text.lower()
+                if not c['licence_ok'] or c['mime'] not in MIMES or min(c['width'], c['height']) < 700:
+                    continue
+                if brand_word not in low or SKIP.search(c['title']):
+                    continue
+                if f['brand'] == 'omega' and not WATCHY.search(text):
+                    continue
+                c['refs'] = refs_in(text, list(f['refs'].keys()))
+                c['score'] = 10 * len(c['refs']) + min(4, min(c['width'], c['height']) // 700) + (2 if any(cat.lower().startswith(q.lower()) for q in f['queries'] for cat in c.get('categories', [])) else 0)
+                keep.append(c)
+            keep.sort(key=lambda c: (-c['score'], c['title']))
+            f['candidates'] = keep[:MAX_PER_POOL]
+            pools[slug] = f
+            print('[%d/%d] %s: %d candidates (%d mention a reference)' % (i + 1, len(fams), slug, len(f['candidates']), sum(1 for c in f['candidates'] if c['refs'])), flush=True)
+            json.dump(pools, open(out_path, 'w'), indent=1)
+    if not no_previews:
+        download_previews(pools, out_path)
 
 
 if __name__ == '__main__':

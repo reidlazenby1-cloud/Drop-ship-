@@ -21,14 +21,28 @@ Supplier photos are listed before any reference photo.
 
 Run these from the repository root. They need network access to `commons.wikimedia.org` and `upload.wikimedia.org`, Python 3 and Pillow.
 
+Wikimedia's [robot policy](https://w.wiki/4wJS) refuses image downloads from tools that don't identify a contact. So the steps that download images read your contact address from the `WIKIMEDIA_CONTACT` environment variable. Set it yourself; it is never saved to a file. The tools pace their requests and back off when Wikimedia asks them to slow down.
+
 ```sh
 mkdir -p tools/photos/cache
 node tools/photos/export_catalog.js > tools/photos/cache/catalog.json
-python3 tools/photos/search_candidates.py          # or: ... search_candidates.py omega
+
+# 1. gather candidates for every model family (API only, no contact needed)
+python3 tools/photos/search_candidates.py --no-previews
+
+# 2. download previews for review
+WIKIMEDIA_CONTACT="you@example.com" python3 tools/photos/search_candidates.py --previews-only
 python3 tools/photos/make_sheets.py                # contact sheets in cache/sheets/
-# review the sheets, then record your choices in selection.json
-python3 tools/photos/fetch_selected.py             # downloads, checks licences, writes photos.js
+
+# 3. record your choices in selection.json, then download them
+WIKIMEDIA_CONTACT="you@example.com" python3 tools/photos/fetch_selected.py
 ```
+
+`photo_worker.py` runs steps 2 and 3 unattended. Start it once with your contact address and it will:
+
+- wait for the search to finish,
+- download the previews,
+- download the selected photos whenever `cache/fetch.request` is created.
 
 `selection.json` maps a watch id to the files that genuinely show it:
 

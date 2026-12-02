@@ -65,7 +65,10 @@ def main():
     for title in files:
         if title in meta and os.path.exists(os.path.join(ROOT, 'site', meta[title]['src'])):
             continue
-        info = commons.file_info(title, FULL_W)
+        try:
+            info = commons.file_info(title)
+        except commons.RobotPolicyError as e:
+            print(e); break
         if not info:
             print('not found:', title)
             continue
@@ -74,8 +77,13 @@ def main():
             continue
         name = slug(title) + '.jpg'
         full, thumb = os.path.join(PHOTOS, name), os.path.join(THUMBS, name)
-        commons.download(commons.resized(info['thumb'], info['url'], FULL_W, info['width']), full)
-        commons.download(commons.resized(info['thumb'], info['url'], THUMB_W, info['width']), thumb)
+        try:
+            # download the original once, then make both sizes locally (format change and resize only)
+            commons.download(info['url'], full)
+        except commons.RobotPolicyError as e:
+            print(e); break
+        import shutil
+        shutil.copyfile(full, thumb)
         size = optimise(full, FULL_W) or (info['width'], info['height'])
         optimise(thumb, THUMB_W)
         meta[title] = {

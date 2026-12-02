@@ -40,6 +40,10 @@ export async function confirmAge(input: { month: string; day: string; year: stri
 
 const emailSchema = z.string().trim().toLowerCase().email().max(254)
 
+// Campus and carrier networks put many people behind one IP, so the per-IP cap is generous.
+const OTP_PER_IP_PER_HOUR = Number(process.env.OTP_RATE_LIMIT_PER_IP ?? 60)
+const OTP_PER_EMAIL_PER_HOUR = Number(process.env.OTP_RATE_LIMIT_PER_EMAIL ?? 6)
+
 /**
  * Rate limits code requests per IP and per email before the browser asks Supabase for a code.
  * Supabase Auth applies its own per-IP limits on top of this.
@@ -54,8 +58,16 @@ export async function preflightOtp(
     const admin = createAdminClient()
     const ip = await getClientIp()
     const [byIp, byEmail] = await Promise.all([
-      admin.rpc('rate_limit_hit', { p_bucket: `otp:ip:${hashForBucket(ip)}`, p_max: 20, p_window_seconds: 3600 }),
-      admin.rpc('rate_limit_hit', { p_bucket: `otp:email:${hashForBucket(email)}`, p_max: 6, p_window_seconds: 3600 }),
+      admin.rpc('rate_limit_hit', {
+        p_bucket: `otp:ip:${hashForBucket(ip)}`,
+        p_max: OTP_PER_IP_PER_HOUR,
+        p_window_seconds: 3600,
+      }),
+      admin.rpc('rate_limit_hit', {
+        p_bucket: `otp:email:${hashForBucket(email)}`,
+        p_max: OTP_PER_EMAIL_PER_HOUR,
+        p_window_seconds: 3600,
+      }),
     ])
     if (byIp.data === false || byEmail.data === false) {
       return { ok: false, message: 'Too many codes requested. Give it an hour, then try again.' }

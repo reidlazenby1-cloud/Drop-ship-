@@ -10,6 +10,8 @@ const display = Big_Shoulders({
   variable: '--font-big-shoulders',
   axes: ['opsz'],
   display: 'swap',
+  adjustFontFallback: false,
+  fallback: ['Impact', 'Arial Narrow', 'sans-serif'],
 })
 
 const sans = Manrope({

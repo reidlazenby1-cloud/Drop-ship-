@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   DndContext,
   KeyboardSensor,
@@ -54,10 +54,15 @@ export function PhotoManager({
   const [pendingDelete, setPendingDelete] = useState<Tile | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const commit = (next: Tile[]) => {
-    setPhotos(next)
-    onChange?.(next.filter((p) => !p.uploading))
-  }
+  const onChangeRef = useRef(onChange)
+  useEffect(() => {
+    onChangeRef.current = onChange
+  })
+  useEffect(() => {
+    onChangeRef.current?.(photos.filter((p) => !p.uploading))
+  }, [photos])
+
+  const commit = (next: Tile[]) => setPhotos(next)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -117,11 +122,7 @@ export function PhotoManager({
       const res = await fetch('/api/photos', { method: 'POST', body })
       const json = await res.json()
       if (!res.ok) throw new Error(json.message ?? 'Upload failed')
-      setPhotos((current) => {
-        const next = current.map((p) => (p.id === tempId ? { ...json.photo, uploading: false } : p))
-        onChange?.(next.filter((p) => !p.uploading))
-        return next
-      })
+      setPhotos((current) => current.map((p) => (p.id === tempId ? { ...json.photo, uploading: false } : p)))
       if (json.photo.status === 'pending') {
         toast.success('Photo added. It shows on your profile once it passes review.')
       }

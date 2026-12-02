@@ -34,3 +34,13 @@ export async function signUpWithEmail(page: Page, email: string, dob = { month: 
   await page.getByLabel('6-digit code').fill(code)
   await expect(page).toHaveURL(/\/onboarding/)
 }
+
+export async function signInWithEmail(page: Page, email: string, next = '/discover') {
+  await page.goto(`/login?next=${encodeURIComponent(next)}`)
+  await page.getByLabel('Email').fill(email)
+  const since = Date.now()
+  await page.getByRole('button', { name: 'Email me a code' }).click()
+  const code = await readOtp(email, since)
+  await page.getByLabel('6-digit code').fill(code)
+  await page.waitForURL((url) => url.pathname.startsWith(next.split('?')[0]!))
+}

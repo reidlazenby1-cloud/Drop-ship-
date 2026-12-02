@@ -363,7 +363,7 @@ export function ChatThread(props: Props) {
             {online ? <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-background bg-volt-400" /> : null}
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-base font-extrabold leading-tight">{other.name}</span>
+            <h1 className="block truncate text-base font-extrabold leading-tight">{other.name}</h1>
             <span className="block truncate text-xs font-semibold text-muted-foreground">
               {typing ? 'typing…' : online ? 'Active now' : other.score ? `${other.score.total}% match · Split Sync ${other.score.sync}` : other.city}
             </span>

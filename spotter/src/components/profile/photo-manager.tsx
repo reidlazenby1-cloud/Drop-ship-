@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
   DndContext,
   KeyboardSensor,
@@ -49,6 +49,8 @@ export function PhotoManager({
   onChange?: (photos: MyPhoto[]) => void
   minRequired?: number
 }) {
+  // Stable id so dnd-kit's accessibility ids match between server and client render.
+  const dndId = useId()
   const [photos, setPhotos] = useState<Tile[]>(initial)
   const [cropSrc, setCropSrc] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Tile | null>(null)
@@ -153,7 +155,7 @@ export function PhotoManager({
 
   return (
     <div>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={photos.map((p) => p.id)} strategy={rectSortingStrategy}>
           <div className="grid grid-cols-3 gap-2.5">
             {photos.map((photo, index) => (

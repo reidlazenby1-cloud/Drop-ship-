@@ -6,18 +6,23 @@ export async function GET() {
   const auth = await getApiUser()
   if (!auth) return jsonError(401, 'not_authenticated')
   const { supabase, userId } = auth
-  const [profile, photos, prompts, swipes, matches, messages, notifications, subscription, reports, blocks] = await Promise.all([
-    supabase.from('profiles').select('*').eq('id', userId).single(),
-    supabase.from('photos').select('id, status, position, created_at').eq('user_id', userId),
-    supabase.from('profile_prompts').select('prompt_id, answer, position, updated_at').eq('user_id', userId),
-    supabase.from('swipes').select('target_id, action, comment, created_at').eq('swiper_id', userId),
-    supabase.from('matches').select('id, created_at, last_message_at'),
-    supabase.from('messages').select('match_id, kind, body, created_at, read_at').eq('sender_id', userId),
-    supabase.from('notifications').select('type, count, created_at, read_at').eq('user_id', userId),
-    supabase.from('subscriptions').select('status, plan, current_period_end, created_at').eq('user_id', userId).maybeSingle(),
-    supabase.from('reports').select('reason, details, source, status, created_at').eq('reporter_id', userId),
-    supabase.from('blocks').select('blocked_id, created_at').eq('blocker_id', userId),
-  ])
+  const [profile, photos, prompts, swipes, matches, messages, notifications, subscription, reports, blocks] =
+    await Promise.all([
+      supabase.from('profiles').select('*').eq('id', userId).single(),
+      supabase.from('photos').select('id, status, position, created_at').eq('user_id', userId),
+      supabase.from('profile_prompts').select('prompt_id, answer, position, updated_at').eq('user_id', userId),
+      supabase.from('swipes').select('target_id, action, comment, created_at').eq('swiper_id', userId),
+      supabase.from('matches').select('id, created_at, last_message_at'),
+      supabase.from('messages').select('match_id, kind, body, created_at, read_at').eq('sender_id', userId),
+      supabase.from('notifications').select('type, count, created_at, read_at').eq('user_id', userId),
+      supabase
+        .from('subscriptions')
+        .select('status, plan, current_period_end, created_at')
+        .eq('user_id', userId)
+        .maybeSingle(),
+      supabase.from('reports').select('reason, details, source, status, created_at').eq('reporter_id', userId),
+      supabase.from('blocks').select('blocked_id, created_at').eq('blocker_id', userId),
+    ])
   const { location: _location, prompt_terms: _terms, ...safeProfile } = profile.data ?? {}
   void _location
   void _terms

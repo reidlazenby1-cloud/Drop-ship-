@@ -45,7 +45,9 @@ async function ChatLoader({ params }: { params: PageProps<'/matches/[matchId]'>[
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
         <h1 className="font-display text-5xl font-black uppercase">Set&apos;s over</h1>
-        <p className="mt-3 text-muted-foreground">This conversation isn&apos;t available anymore. The match may have ended.</p>
+        <p className="text-muted-foreground mt-3">
+          This conversation isn&apos;t available anymore. The match may have ended.
+        </p>
         <Button asChild className="mt-6">
           <Link href="/matches">Back to matches</Link>
         </Button>
@@ -85,7 +87,7 @@ async function ChatLoader({ params }: { params: PageProps<'/matches/[matchId]'>[
 function ChatSkeleton() {
   return (
     <div className="flex h-dvh flex-col">
-      <div className="flex items-center gap-3 border-b border-border p-3">
+      <div className="border-border flex items-center gap-3 border-b p-3">
         <div className="skeleton size-10 rounded-full" />
         <div className="skeleton h-5 w-32" />
       </div>

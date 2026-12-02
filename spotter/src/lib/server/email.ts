@@ -17,7 +17,9 @@ let resend: Resend | null = null
  * Sends through Resend in production. In local development (no RESEND_API_KEY) it delivers to the
  * Supabase Mailpit inbox (MAILPIT_URL) so you can see every email at http://127.0.0.1:54324.
  */
-export async function sendEmail(email: OutgoingEmail): Promise<{ ok: true; id?: string } | { ok: false; error: string }> {
+export async function sendEmail(
+  email: OutgoingEmail,
+): Promise<{ ok: true; id?: string } | { ok: false; error: string }> {
   const from = optionalServerEnv('EMAIL_FROM') ?? `${brand.name} <hello@spotter.local>`
   const headers: Record<string, string> = {}
   if (email.unsubscribeUrl) {
@@ -28,7 +30,14 @@ export async function sendEmail(email: OutgoingEmail): Promise<{ ok: true; id?: 
   const apiKey = optionalServerEnv('RESEND_API_KEY')
   if (apiKey) {
     resend ??= new Resend(apiKey)
-    const { data, error } = await resend.emails.send({ from, to: email.to, subject: email.subject, html: email.html, text: email.text, headers })
+    const { data, error } = await resend.emails.send({
+      from,
+      to: email.to,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      headers,
+    })
     if (error) return { ok: false, error: error.message }
     return { ok: true, id: data?.id }
   }
@@ -54,7 +63,16 @@ export async function sendEmail(email: OutgoingEmail): Promise<{ ok: true; id?: 
   return { ok: false, error: 'Email is not configured: set RESEND_API_KEY and EMAIL_FROM.' }
 }
 
-function layout({ preheader, heading, body, cta, ctaUrl, imageUrl, unsubscribeUrl, reason }: {
+function layout({
+  preheader,
+  heading,
+  body,
+  cta,
+  ctaUrl,
+  imageUrl,
+  unsubscribeUrl,
+  reason,
+}: {
   preheader: string
   heading: string
   body: string
@@ -64,7 +82,8 @@ function layout({ preheader, heading, body, cta, ctaUrl, imageUrl, unsubscribeUr
   unsubscribeUrl: string
   reason: string
 }) {
-  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+  const esc = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
   return `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#0b0b0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 <div style="display:none;max-height:0;overflow:hidden;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0c;padding:40px 16px;"><tr><td align="center">
@@ -98,9 +117,16 @@ export function matchEmail(input: { name: string; matchId: string; imageUrl: str
   }
 }
 
-export function messageEmail(input: { name: string; count: number; matchId: string; imageUrl: string | null; unsubscribeUrl: string }) {
+export function messageEmail(input: {
+  name: string
+  count: number
+  matchId: string
+  imageUrl: string | null
+  unsubscribeUrl: string
+}) {
   const url = `${SITE_URL}/matches/${input.matchId}`
-  const heading = input.count > 1 ? `${input.name} sent you ${input.count} messages` : `${input.name} sent you a message`
+  const heading =
+    input.count > 1 ? `${input.name} sent you ${input.count} messages` : `${input.name} sent you a message`
   return {
     subject: heading,
     html: layout({

@@ -4,13 +4,30 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, ArrowUp, Ban, Flag, ImagePlus, MoreVertical, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowUp,
+  Ban,
+  Flag,
+  ImagePlus,
+  MoreVertical,
+  ShieldCheck,
+  Sparkles,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { MessageBubble } from './message-bubble'
 import type { ChatMessage, ReactionMap } from './types'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,7 +52,8 @@ import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { fire } from '@/lib/client/fire'
 import { RelativeTime } from '@/components/ui/relative-time'
 
-const LINK_RE = /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|io|co|me|app|ly|gg)\b|@[a-z0-9._%+-]+\.[a-z]{2,}|\d{3}[\s.-]?\d{3}[\s.-]?\d{4})/i
+const LINK_RE =
+  /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|io|co|me|app|ly|gg)\b|@[a-z0-9._%+-]+\.[a-z]{2,}|\d{3}[\s.-]?\d{3}[\s.-]?\d{4})/i
 const PAGE = 50
 
 type Props = {
@@ -126,7 +144,9 @@ export function ChatThread(props: Props) {
 
   /** Fills any gap from before the live channel connected (or while the tab slept). */
   const catchUp = useCallback(async () => {
-    const lastSaved = [...messagesRef.current].reverse().find((m) => !m.pending && !m.failed && !m.id.startsWith('temp-'))
+    const lastSaved = [...messagesRef.current]
+      .reverse()
+      .find((m) => !m.pending && !m.failed && !m.id.startsWith('temp-'))
     let query = supabase
       .from('messages')
       .select('*, message_reactions(user_id, emoji)')
@@ -137,17 +157,24 @@ export function ChatThread(props: Props) {
     const { data } = await query
     if (!data?.length) return
     const fresh: ChatMessage[] = await Promise.all(
-      data.map(async (row) => ({ ...(row as unknown as ChatMessage), imageUrl: row.image_path ? await signImage(row.image_path) : null })),
+      data.map(async (row) => ({
+        ...(row as unknown as ChatMessage),
+        imageUrl: row.image_path ? await signImage(row.image_path) : null,
+      })),
     )
     setMessages((current) => {
       const known = new Set(current.map((m) => m.id))
       const merged = [...current, ...fresh.filter((m) => !known.has(m.id))]
-      return merged.sort((x, y) => (x.pending ? 1 : 0) - (y.pending ? 1 : 0) || x.created_at.localeCompare(y.created_at))
+      return merged.sort(
+        (x, y) => (x.pending ? 1 : 0) - (y.pending ? 1 : 0) || x.created_at.localeCompare(y.created_at),
+      )
     })
     setReactions((current) => {
       const next = { ...current }
       for (const row of data) {
-        next[row.id] = Object.fromEntries((row.message_reactions ?? []).map((r: { user_id: string; emoji: string }) => [r.user_id, r.emoji]))
+        next[row.id] = Object.fromEntries(
+          (row.message_reactions ?? []).map((r: { user_id: string; emoji: string }) => [r.user_id, r.emoji]),
+        )
       }
       return next
     })
@@ -168,37 +195,41 @@ export function ChatThread(props: Props) {
   }, [catchUp])
 
   // Live updates: messages, reactions, read receipts, unmatch.
-  useBroadcastChannel(`chat:${matchId}`, {
-    message: (payload) => {
-      const incoming = payload as unknown as ChatMessage
-      setMessages((current) => (current.some((m) => m.id === incoming.id) ? current : [...current, incoming]))
-      if (incoming.sender_id !== viewer.id) {
-        setTyping(false)
-        markRead()
-        if (incoming.kind === 'image' && incoming.image_path) {
-          void signImage(incoming.image_path).then((url) =>
-            setMessages((current) => current.map((m) => (m.id === incoming.id ? { ...m, imageUrl: url } : m))),
-          )
+  useBroadcastChannel(
+    `chat:${matchId}`,
+    {
+      message: (payload) => {
+        const incoming = payload as unknown as ChatMessage
+        setMessages((current) => (current.some((m) => m.id === incoming.id) ? current : [...current, incoming]))
+        if (incoming.sender_id !== viewer.id) {
+          setTyping(false)
+          markRead()
+          if (incoming.kind === 'image' && incoming.image_path) {
+            void signImage(incoming.image_path).then((url) =>
+              setMessages((current) => current.map((m) => (m.id === incoming.id ? { ...m, imageUrl: url } : m))),
+            )
+          }
         }
-      }
-      scrollToBottom()
+        scrollToBottom()
+      },
+      reaction: (payload) => {
+        const { message_id, user_id, emoji } = payload as { message_id: string; user_id: string; emoji: string | null }
+        setReactions((current) => {
+          const forMessage = { ...(current[message_id] ?? {}) }
+          if (emoji) forMessage[user_id] = emoji
+          else delete forMessage[user_id]
+          return { ...current, [message_id]: forMessage }
+        })
+      },
+      read: (payload) => {
+        const { reader_id, read_at } = payload as { reader_id: string; read_at: string }
+        if (reader_id === viewer.id) return
+        setMessages((current) => current.map((m) => (m.sender_id === viewer.id && !m.read_at ? { ...m, read_at } : m)))
+      },
+      unmatched: () => setEnded(true),
     },
-    reaction: (payload) => {
-      const { message_id, user_id, emoji } = payload as { message_id: string; user_id: string; emoji: string | null }
-      setReactions((current) => {
-        const forMessage = { ...(current[message_id] ?? {}) }
-        if (emoji) forMessage[user_id] = emoji
-        else delete forMessage[user_id]
-        return { ...current, [message_id]: forMessage }
-      })
-    },
-    read: (payload) => {
-      const { reader_id, read_at } = payload as { reader_id: string; read_at: string }
-      if (reader_id === viewer.id) return
-      setMessages((current) => current.map((m) => (m.sender_id === viewer.id && !m.read_at ? { ...m, read_at } : m)))
-    },
-    unmatched: () => setEnded(true),
-  }, { onReady: () => void catchUp() })
+    { onReady: () => void catchUp() },
+  )
 
   // Typing indicator + presence ("Active now").
   useBroadcastChannel(
@@ -246,7 +277,9 @@ export function ChatThread(props: Props) {
       read_at: null,
       pending: true,
     }
-    setMessages((current) => (retryId ? current.map((m) => (m.id === retryId ? optimistic : m)) : [...current, optimistic]))
+    setMessages((current) =>
+      retryId ? current.map((m) => (m.id === retryId ? optimistic : m)) : [...current, optimistic],
+    )
     if (!retryId) setText('')
     scrollToBottom()
     const { data, error } = await supabase.rpc('send_message', { p_match_id: matchId, p_body: trimmed })
@@ -272,7 +305,11 @@ export function ChatThread(props: Props) {
       const json = await res.json()
       if (!res.ok) throw new Error(json.message ?? 'Could not send that photo.')
       const saved = { ...(json.message as ChatMessage), imageUrl: json.url as string | null }
-      setMessages((current) => (current.some((m) => m.id === saved.id) ? current.map((m) => (m.id === saved.id ? saved : m)) : [...current, saved]))
+      setMessages((current) =>
+        current.some((m) => m.id === saved.id)
+          ? current.map((m) => (m.id === saved.id ? saved : m))
+          : [...current, saved],
+      )
       scrollToBottom()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not send that photo.')
@@ -317,7 +354,9 @@ export function ChatThread(props: Props) {
     setReactions((current) => {
       const next = { ...current }
       for (const row of data ?? []) {
-        next[row.id] = Object.fromEntries((row.message_reactions ?? []).map((r: { user_id: string; emoji: string }) => [r.user_id, r.emoji]))
+        next[row.id] = Object.fromEntries(
+          (row.message_reactions ?? []).map((r: { user_id: string; emoji: string }) => [r.user_id, r.emoji]),
+        )
       }
       return next
     })
@@ -352,25 +391,47 @@ export function ChatThread(props: Props) {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="z-10 flex items-center gap-2 border-b border-border bg-background/90 px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] backdrop-blur-xl">
-        <Link href="/matches" aria-label="Back to matches" className="inline-flex size-10 items-center justify-center rounded-full hover:bg-foreground/8">
+      <header className="border-border bg-background/90 z-10 flex items-center gap-2 border-b px-2 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 backdrop-blur-xl">
+        <Link
+          href="/matches"
+          aria-label="Back to matches"
+          className="hover:bg-foreground/8 inline-flex size-10 items-center justify-center rounded-full"
+        >
           <ArrowLeft className="size-5" />
         </Link>
-        <Link href={`/u/${other.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-1 py-1 hover:bg-foreground/5">
+        <Link
+          href={`/u/${other.id}`}
+          className="hover:bg-foreground/5 flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-1 py-1"
+        >
           <span className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={publicPhotoUrl(cover?.thumb_path) ?? ''} alt="" className="size-10 rounded-full bg-muted object-cover" />
-            {online ? <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-background bg-volt-400" /> : null}
+            <img
+              src={publicPhotoUrl(cover?.thumb_path) ?? ''}
+              alt=""
+              className="bg-muted size-10 rounded-full object-cover"
+            />
+            {online ? (
+              <span className="border-background bg-volt-400 absolute right-0 bottom-0 size-3 rounded-full border-2" />
+            ) : null}
           </span>
           <span className="min-w-0">
-            <h1 className="block truncate text-base font-extrabold leading-tight">{other.name}</h1>
-            <span className="block truncate text-xs font-semibold text-muted-foreground">
-              {typing ? 'typing…' : online ? 'Active now' : other.score ? `${other.score.total}% match · Split Sync ${other.score.sync}` : other.city}
+            <h1 className="block truncate text-base leading-tight font-extrabold">{other.name}</h1>
+            <span className="text-muted-foreground block truncate text-xs font-semibold">
+              {typing
+                ? 'typing…'
+                : online
+                  ? 'Active now'
+                  : other.score
+                    ? `${other.score.total}% match · Split Sync ${other.score.sync}`
+                    : other.city}
             </span>
           </span>
         </Link>
         <DropdownMenu>
-          <DropdownMenuTrigger aria-label="Conversation options" className="inline-flex size-10 items-center justify-center rounded-full hover:bg-foreground/8">
+          <DropdownMenuTrigger
+            aria-label="Conversation options"
+            className="hover:bg-foreground/8 inline-flex size-10 items-center justify-center rounded-full"
+          >
             <MoreVertical className="size-5" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -398,7 +459,7 @@ export function ChatThread(props: Props) {
 
       <div
         ref={scroller}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-4"
         onScroll={(e) => {
           if (e.currentTarget.scrollTop < 80) void loadOlder()
         }}
@@ -410,10 +471,14 @@ export function ChatThread(props: Props) {
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col items-center px-4 pb-4 pt-6 text-center">
+          <div className="flex flex-col items-center px-4 pt-6 pb-4 text-center">
             <ScoreRing value={other.score?.total ?? 0} label="match" />
-            <p className="mt-3 font-display text-3xl font-black uppercase leading-none">You matched with {other.name}</p>
-            <p className="mt-1 text-sm text-muted-foreground"><RelativeTime date={props.createdAt} suffix=" ago" /></p>
+            <p className="font-display mt-3 text-3xl leading-none font-black uppercase">
+              You matched with {other.name}
+            </p>
+            <p className="text-muted-foreground mt-1 text-sm">
+              <RelativeTime date={props.createdAt} suffix=" ago" />
+            </p>
           </div>
         )}
 
@@ -423,11 +488,11 @@ export function ChatThread(props: Props) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, height: 0 }}
-              className="mx-auto mb-4 max-w-md rounded-3xl border border-border bg-card p-4"
+              className="border-border bg-card mx-auto mb-4 max-w-md rounded-3xl border p-4"
             >
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-2 font-extrabold">
-                  <ShieldCheck className="size-5 text-link" /> First date safety
+                  <ShieldCheck className="text-link size-5" /> First date safety
                 </p>
                 <button
                   type="button"
@@ -436,7 +501,7 @@ export function ChatThread(props: Props) {
                     setShowSafety(false)
                     fire(supabase.rpc('ack_first_match_safety'))
                   }}
-                  className="rounded-full p-1 text-muted-foreground hover:bg-foreground/10"
+                  className="text-muted-foreground hover:bg-foreground/10 rounded-full p-1"
                 >
                   <X className="size-4" />
                 </button>
@@ -449,9 +514,12 @@ export function ChatThread(props: Props) {
         {messages.map((message, index) => {
           const previous = messages[index - 1]
           const mine = message.sender_id === viewer.id
-          const newDay = !previous || new Date(previous.created_at).toDateString() !== new Date(message.created_at).toDateString()
+          const newDay =
+            !previous || new Date(previous.created_at).toDateString() !== new Date(message.created_at).toDateString()
           const grouped =
-            !newDay && previous?.sender_id === message.sender_id && new Date(message.created_at).getTime() - new Date(previous.created_at).getTime() < 3 * 60_000
+            !newDay &&
+            previous?.sender_id === message.sender_id &&
+            new Date(message.created_at).getTime() - new Date(previous.created_at).getTime() < 3 * 60_000
           const receipt =
             mine && index === lastMineIndex && !message.pending && !message.failed
               ? message.read_at
@@ -482,13 +550,13 @@ export function ChatThread(props: Props) {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mt-3 inline-flex items-center gap-1 rounded-3xl bg-muted px-4 py-3"
+              className="bg-muted mt-3 inline-flex items-center gap-1 rounded-3xl px-4 py-3"
               aria-label={`${other.name} is typing`}
             >
               {[0, 1, 2].map((i) => (
                 <motion.span
                   key={i}
-                  className="size-2 rounded-full bg-foreground/60"
+                  className="bg-foreground/60 size-2 rounded-full"
                   animate={{ y: [0, -4, 0] }}
                   transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
                 />
@@ -499,17 +567,17 @@ export function ChatThread(props: Props) {
       </div>
 
       {ended ? (
-        <div className="safe-bottom border-t border-border bg-background px-4 pt-3 text-center text-sm text-muted-foreground">
+        <div className="safe-bottom border-border bg-background text-muted-foreground border-t px-4 pt-3 text-center text-sm">
           This conversation has ended.{' '}
-          <Link href="/matches" className="font-bold text-link">
+          <Link href="/matches" className="text-link font-bold">
             Back to matches
           </Link>
         </div>
       ) : (
-        <footer className="safe-bottom border-t border-border bg-background/95 px-3 pt-2 backdrop-blur-xl">
+        <footer className="safe-bottom border-border bg-background/95 border-t px-3 pt-2 backdrop-blur-xl">
           {!iSent ? (
             <div className="no-scrollbar -mx-3 mb-2 flex gap-2 overflow-x-auto px-3 pb-1">
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-black uppercase tracking-wider text-muted-foreground">
+              <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs font-black tracking-wider uppercase">
                 <Sparkles className="size-3.5" /> Icebreakers
               </span>
               {icebreakers.map((line) => (
@@ -517,7 +585,7 @@ export function ChatThread(props: Props) {
                   key={line}
                   type="button"
                   onClick={() => setText(line)}
-                  className="shrink-0 rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm font-semibold transition hover:border-primary"
+                  className="border-border bg-card hover:border-primary shrink-0 rounded-full border px-3 py-1.5 text-left text-sm font-semibold transition"
                 >
                   {line}
                 </button>
@@ -525,9 +593,15 @@ export function ChatThread(props: Props) {
             </div>
           ) : null}
           {firstContact && iSent ? (
-            <p className="mb-1.5 text-center text-xs text-muted-foreground">Links, contact info and photos unlock once {other.name} replies.</p>
+            <p className="text-muted-foreground mb-1.5 text-center text-xs">
+              Links, contact info and photos unlock once {other.name} replies.
+            </p>
           ) : null}
-          {hasLink ? <p className="mb-1.5 text-center text-xs font-semibold text-destructive">Links and contact info unlock once they reply.</p> : null}
+          {hasLink ? (
+            <p className="text-destructive mb-1.5 text-center text-xs font-semibold">
+              Links and contact info unlock once they reply.
+            </p>
+          ) : null}
           <form
             className="flex items-end gap-2"
             onSubmit={(e) => {
@@ -541,7 +615,7 @@ export function ChatThread(props: Props) {
               onClick={() => fileRef.current?.click()}
               title={theyReplied ? 'Send a photo' : 'Photos unlock once they reply'}
               aria-label={theyReplied ? 'Send a photo' : 'Photos unlock once they reply'}
-              className="mb-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-foreground/8 hover:text-foreground disabled:opacity-35"
+              className="text-muted-foreground hover:bg-foreground/8 hover:text-foreground mb-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-35"
             >
               <ImagePlus className={cn('size-6', uploading && 'animate-pulse')} />
             </button>
@@ -563,7 +637,12 @@ export function ChatThread(props: Props) {
                 sendTyping()
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) {
+                if (
+                  e.key === 'Enter' &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  window.matchMedia('(pointer: fine)').matches
+                ) {
                   e.preventDefault()
                   if (!hasLink) void send(text)
                 }
@@ -572,14 +651,14 @@ export function ChatThread(props: Props) {
               maxLength={2000}
               placeholder={iSent ? 'Message' : `Say something better than "hey"`}
               aria-label="Message"
-              className="max-h-36 min-h-11 flex-1 resize-none rounded-3xl border-2 border-input bg-card px-4 py-2.5 text-[15px] [field-sizing:content] focus-visible:border-ring focus-visible:outline-none"
+              className="border-input bg-card focus-visible:border-ring [field-sizing:content] max-h-36 min-h-11 flex-1 resize-none rounded-3xl border-2 px-4 py-2.5 text-[15px] focus-visible:outline-none"
             />
             <motion.button
               type="submit"
               whileTap={{ scale: 0.85 }}
               disabled={!text.trim() || hasLink}
               aria-label="Send"
-              className="mb-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-volt transition disabled:opacity-35 disabled:shadow-none"
+              className="bg-primary text-primary-foreground shadow-volt mb-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-35 disabled:shadow-none"
             >
               <ArrowUp className="size-5" strokeWidth={3} />
             </motion.button>
@@ -591,7 +670,9 @@ export function ChatThread(props: Props) {
         <DialogContent className="max-w-3xl bg-black p-2">
           <DialogTitle className="sr-only">Photo</DialogTitle>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {lightbox ? <img src={lightbox} alt="Photo" className="max-h-[80dvh] w-full rounded-2xl object-contain" /> : null}
+          {lightbox ? (
+            <img src={lightbox} alt="Photo" className="max-h-[80dvh] w-full rounded-2xl object-contain" />
+          ) : null}
         </DialogContent>
       </Dialog>
 
@@ -633,10 +714,10 @@ function DayDivider({ date, labels }: { date: string; labels: { today: string; y
         ? 'Yesterday'
         : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
   return (
-    <div className="my-4 flex items-center gap-3 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-      <span className="h-px flex-1 bg-border" />
+    <div className="text-muted-foreground my-4 flex items-center gap-3 text-[11px] font-black tracking-widest uppercase">
+      <span className="bg-border h-px flex-1" />
       {label}
-      <span className="h-px flex-1 bg-border" />
+      <span className="bg-border h-px flex-1" />
     </div>
   )
 }

@@ -7,7 +7,8 @@ export type ChatMessage = {
   image_path: string | null
   image_width: number | null
   image_height: number | null
-  context: { kind: 'photo'; thumb_path: string; blur?: string } | { kind: 'prompt'; prompt: string; answer: string } | null
+  context:
+    { kind: 'photo'; thumb_path: string; blur?: string } | { kind: 'prompt'; prompt: string; answer: string } | null
   created_at: string
   read_at: string | null
   // client-only

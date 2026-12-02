@@ -18,10 +18,34 @@ test('app screens render cleanly', async ({ page }) => {
   await admin.from('messages').insert({ match_id: match!.id, kind: 'text', sender_id: other, body: 'Leg day?' })
 
   await signInWithEmail(page, email, '/discover')
-  for (const path of ['/discover', '/likes', '/matches', `/matches/${match!.id}`, `/u/${other}`, '/profile', '/profile/edit', '/notifications', '/settings']) {
+  for (const path of [
+    '/discover',
+    '/likes',
+    '/matches',
+    `/matches/${match!.id}`,
+    `/u/${other}`,
+    '/profile',
+    '/profile/edit',
+    '/notifications',
+    '/settings',
+  ]) {
     await page.goto(path)
     await expect(page.locator('h1, h2').first()).toBeVisible()
     await page.waitForTimeout(600)
+  }
+  expect(problems).toEqual([])
+})
+
+test('public pages render cleanly', async ({ page }) => {
+  const problems: string[] = []
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`${page.url()}: ${m.text().slice(0, 300)}`)
+  })
+  page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`))
+  for (const path of ['/', '/safety', '/guidelines', '/terms', '/privacy', '/login', '/signup', '/age-restricted']) {
+    const response = await page.goto(path)
+    expect(response?.status(), path).toBe(200)
+    await expect(page.locator('h1').first()).toBeVisible()
   }
   expect(problems).toEqual([])
 })

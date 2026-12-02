@@ -137,7 +137,9 @@ export function LikesView({
                         Liked your {item.liked.kind === 'photo' ? 'photo' : 'prompt'}
                       </p>
                     ) : (
-                      <p className="mt-1 text-xs font-semibold text-white/60"><RelativeTime date={item.created_at} suffix=" ago" /></p>
+                      <p className="mt-1 text-xs font-semibold text-white/60">
+                        <RelativeTime date={item.created_at} suffix=" ago" />
+                      </p>
                     )}
                   </div>
                 </button>

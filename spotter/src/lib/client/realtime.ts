@@ -13,7 +13,11 @@ type Handlers = Record<string, (payload: Record<string, unknown>) => void>
 export function useBroadcastChannel(
   topic: string | null,
   handlers: Handlers,
-  options?: { presenceKey?: string; onPresence?: (keys: string[]) => void; onReady?: (channel: RealtimeChannel) => void },
+  options?: {
+    presenceKey?: string
+    onPresence?: (keys: string[]) => void
+    onReady?: (channel: RealtimeChannel) => void
+  },
 ) {
   const handlersRef = useRef(handlers)
   const optionsRef = useRef(options)
@@ -33,7 +37,11 @@ export function useBroadcastChannel(
       if (cancelled) return
       const presenceKey = optionsRef.current?.presenceKey
       channel = supabase.channel(topic, {
-        config: { private: true, broadcast: { self: false }, presence: presenceKey ? { key: presenceKey, enabled: true } : undefined },
+        config: {
+          private: true,
+          broadcast: { self: false },
+          presence: presenceKey ? { key: presenceKey, enabled: true } : undefined,
+        },
       })
       const events = Object.keys(handlersRef.current)
       for (const event of events) {

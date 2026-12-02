@@ -19,10 +19,12 @@ test('notification center, pause and email preferences', async ({ page }) => {
   await page.getByRole('switch', { name: 'Pause my profile' }).click()
   await expect(page.getByText('Paused. Take your rest day.')).toBeVisible()
   await page.getByRole('switch', { name: 'Email me about new messages' }).click()
-  await expect.poll(async () => (await admin.from('profiles').select('status, email_on_message').eq('id', me).single()).data).toEqual({
-    status: 'paused',
-    email_on_message: false,
-  })
+  await expect
+    .poll(async () => (await admin.from('profiles').select('status, email_on_message').eq('id', me).single()).data)
+    .toEqual({
+      status: 'paused',
+      email_on_message: false,
+    })
   await page.goto('/discover')
   await expect(page.getByText('Your profile is paused.', { exact: false }).first()).toBeVisible()
 })

@@ -8,7 +8,14 @@ import { toast } from 'sonner'
 import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import { brand } from '@/config/brand'
@@ -55,8 +62,8 @@ export function SettingsView(props: {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-[max(env(safe-area-inset-top),0.75rem)] lg:px-8 lg:pt-6">
-      <h1 className="font-display text-4xl font-black uppercase leading-none">Settings</h1>
+    <div className="mx-auto w-full max-w-2xl px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-16 lg:px-8 lg:pt-6">
+      <h1 className="font-display text-4xl leading-none font-black uppercase">Settings</h1>
 
       <Group title={brand.premiumName}>
         {props.premium ? (
@@ -75,15 +82,15 @@ export function SettingsView(props: {
             </form>
           </Row>
         ) : (
-          <Link href="/premium" className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-foreground/5">
+          <Link href="/premium" className="hover:bg-foreground/5 flex items-center justify-between gap-3 px-4 py-4">
             <span className="flex items-center gap-3">
-              <Crown className="size-5 text-link" />
+              <Crown className="text-link size-5" />
               <span>
                 <span className="block font-bold">Upgrade to {brand.premiumName}</span>
-                <span className="text-sm text-muted-foreground">See who liked you, unlimited spots, weekly boost</span>
+                <span className="text-muted-foreground text-sm">See who liked you, unlimited spots, weekly boost</span>
               </span>
             </span>
-            <ChevronRight className="size-5 text-muted-foreground" />
+            <ChevronRight className="text-muted-foreground size-5" />
           </Link>
         )}
       </Group>
@@ -104,7 +111,7 @@ export function SettingsView(props: {
           />
         </Row>
         <Row title="Distance units">
-          <div className="flex rounded-full bg-muted p-1">
+          <div className="bg-muted flex rounded-full p-1">
             {(['mi', 'km'] as const).map((u) => (
               <button
                 key={u}
@@ -115,7 +122,10 @@ export function SettingsView(props: {
                   setUnit(u)
                   void update({ distance_unit: u }, () => setUnit(previous))
                 }}
-                className={cn('rounded-full px-3 py-1 text-sm font-bold transition', unit === u ? 'bg-background shadow-sm' : 'text-muted-foreground')}
+                className={cn(
+                  'rounded-full px-3 py-1 text-sm font-bold transition',
+                  unit === u ? 'bg-background shadow-sm' : 'text-muted-foreground',
+                )}
               >
                 {u}
               </button>
@@ -135,7 +145,10 @@ export function SettingsView(props: {
             }}
           />
         </Row>
-        <Row title="New messages" hint="Only after 10 minutes unread, at most every 6 hours per chat. Never the message text.">
+        <Row
+          title="New messages"
+          hint="Only after 10 minutes unread, at most every 6 hours per chat. Never the message text."
+        >
           <Switch
             checked={emailOnMessage}
             aria-label="Email me about new messages"
@@ -149,7 +162,7 @@ export function SettingsView(props: {
 
       <Group title="Appearance">
         <Row title="Theme">
-          <div className="flex rounded-full bg-muted p-1">
+          <div className="bg-muted flex rounded-full p-1">
             {[
               { value: 'system', icon: Monitor, label: 'System' },
               { value: 'dark', icon: Moon, label: 'Dark' },
@@ -161,7 +174,10 @@ export function SettingsView(props: {
                 aria-label={label}
                 aria-pressed={hydrated ? theme === value : undefined}
                 onClick={() => setTheme(value)}
-                className={cn('rounded-full p-2 transition', hydrated && theme === value ? 'bg-background shadow-sm' : 'text-muted-foreground')}
+                className={cn(
+                  'rounded-full p-2 transition',
+                  hydrated && theme === value ? 'bg-background shadow-sm' : 'text-muted-foreground',
+                )}
               >
                 <Icon className="size-4" />
               </button>
@@ -175,11 +191,14 @@ export function SettingsView(props: {
         <LinkRow href="/guidelines" icon={FileText} title="Community Guidelines" />
         <LinkRow href="/privacy" icon={FileText} title="Privacy Policy" />
         <LinkRow href="/terms" icon={FileText} title="Terms of Service" />
-        <a href="/api/account/export" className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-foreground/5">
+        <a
+          href="/api/account/export"
+          className="hover:bg-foreground/5 flex items-center justify-between gap-3 px-4 py-4"
+        >
           <span className="flex items-center gap-3 font-semibold">
-            <Download className="size-5 text-muted-foreground" /> Download my data
+            <Download className="text-muted-foreground size-5" /> Download my data
           </span>
-          <ChevronRight className="size-5 text-muted-foreground" />
+          <ChevronRight className="text-muted-foreground size-5" />
         </a>
       </Group>
 
@@ -194,14 +213,17 @@ export function SettingsView(props: {
         <button
           type="button"
           onClick={() => setDeleteOpen(true)}
-          className="flex w-full items-center gap-3 px-4 py-4 text-left font-semibold text-destructive hover:bg-destructive/5"
+          className="text-destructive hover:bg-destructive/5 flex w-full items-center gap-3 px-4 py-4 text-left font-semibold"
         >
           <Trash2 className="size-5" /> Delete account
         </button>
       </Group>
 
-      <p className="mt-8 text-center text-xs text-muted-foreground">
-        Need help? <a className="font-semibold underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+      <p className="text-muted-foreground mt-8 text-center text-xs">
+        Need help?{' '}
+        <a className="font-semibold underline" href={`mailto:${brand.supportEmail}`}>
+          {brand.supportEmail}
+        </a>
       </p>
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
@@ -209,12 +231,17 @@ export function SettingsView(props: {
           <DialogHeader>
             <DialogTitle>Delete your account?</DialogTitle>
             <DialogDescription>
-              This permanently deletes your profile, photos, matches and messages, and cancels {brand.premiumName}. It can&apos;t be undone.
-              Want a break instead? Pause your profile.
+              This permanently deletes your profile, photos, matches and messages, and cancels {brand.premiumName}. It
+              can&apos;t be undone. Want a break instead? Pause your profile.
             </DialogDescription>
           </DialogHeader>
-          <Input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm" />
-          {deleteError ? <p className="text-sm font-semibold text-destructive">{deleteError}</p> : null}
+          <Input
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+            placeholder="Type DELETE to confirm"
+            aria-label="Type DELETE to confirm"
+          />
+          {deleteError ? <p className="text-destructive text-sm font-semibold">{deleteError}</p> : null}
           <DialogFooter>
             <Button variant="muted" onClick={() => setDeleteOpen(false)}>
               Keep my account
@@ -242,8 +269,8 @@ export function SettingsView(props: {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-7">
-      <h2 className="mb-2 px-1 text-xs font-black uppercase tracking-widest text-muted-foreground">{title}</h2>
-      <div className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-card">{children}</div>
+      <h2 className="text-muted-foreground mb-2 px-1 text-xs font-black tracking-widest uppercase">{title}</h2>
+      <div className="divide-border border-border bg-card divide-y overflow-hidden rounded-3xl border">{children}</div>
     </section>
   )
 }
@@ -253,7 +280,7 @@ function Row({ title, hint, children }: { title: string; hint?: string; children
     <div className="flex items-center justify-between gap-4 px-4 py-4">
       <div className="min-w-0">
         <p className="font-semibold">{title}</p>
-        {hint ? <p className="truncate text-sm text-muted-foreground">{hint}</p> : null}
+        {hint ? <p className="text-muted-foreground truncate text-sm">{hint}</p> : null}
       </div>
       {children}
     </div>
@@ -262,11 +289,11 @@ function Row({ title, hint, children }: { title: string; hint?: string; children
 
 function LinkRow({ href, icon: Icon, title }: { href: string; icon: typeof ShieldCheck; title: string }) {
   return (
-    <Link href={href} className="flex items-center justify-between gap-3 px-4 py-4 hover:bg-foreground/5">
+    <Link href={href} className="hover:bg-foreground/5 flex items-center justify-between gap-3 px-4 py-4">
       <span className="flex items-center gap-3 font-semibold">
-        <Icon className="size-5 text-muted-foreground" /> {title}
+        <Icon className="text-muted-foreground size-5" /> {title}
       </span>
-      <ChevronRight className="size-5 text-muted-foreground" />
+      <ChevronRight className="text-muted-foreground size-5" />
     </Link>
   )
 }

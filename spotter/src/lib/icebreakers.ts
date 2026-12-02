@@ -2,7 +2,10 @@ import type { CardPrompt } from '@/lib/types'
 import { FOCUS, WINDOWS, type SyncFacts } from '@/lib/training'
 
 function clip(text: string, max = 48) {
-  const clean = text.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '')
+  const clean = text
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[.!?]+$/, '')
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean
 }
 

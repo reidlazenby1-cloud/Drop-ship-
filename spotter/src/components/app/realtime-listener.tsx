@@ -30,7 +30,11 @@ export function RealtimeListener() {
   const refreshCounts = async () => {
     const { data } = await getSupabaseBrowser().rpc('get_unread_counts')
     const counts = (data ?? {}) as { notifications?: number; messages?: number; likes?: number }
-    setCounts(() => ({ notifications: counts.notifications ?? 0, messages: counts.messages ?? 0, likes: counts.likes ?? 0 }))
+    setCounts(() => ({
+      notifications: counts.notifications ?? 0,
+      messages: counts.messages ?? 0,
+      likes: counts.likes ?? 0,
+    }))
   }
 
   useBroadcastChannel(userId ? `user:${userId}` : null, {
@@ -54,7 +58,9 @@ export function RealtimeListener() {
       } else if (type === 'superlike') {
         toast('Someone maxed out on you', { action: { label: 'See who', onClick: () => router.push('/likes') } })
       } else if (type === 'photo_rejected') {
-        toast.error("A photo didn't pass review.", { action: { label: 'Fix it', onClick: () => router.push('/profile/edit') } })
+        toast.error("A photo didn't pass review.", {
+          action: { label: 'Fix it', onClick: () => router.push('/profile/edit') },
+        })
       }
     },
     match_updated: () => {

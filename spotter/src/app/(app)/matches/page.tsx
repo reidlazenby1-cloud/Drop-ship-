@@ -26,7 +26,7 @@ async function MatchesLoader() {
 function MatchesSkeleton() {
   return (
     <div className="mx-auto max-w-2xl px-4 pt-4 lg:px-8 lg:pt-6">
-      <h1 className="font-display text-4xl font-black uppercase leading-none">Matches</h1>
+      <h1 className="font-display text-4xl leading-none font-black uppercase">Matches</h1>
       <div className="mt-6 flex gap-3">
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i} className="skeleton size-20 rounded-3xl" />

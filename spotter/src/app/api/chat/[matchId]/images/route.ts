@@ -63,5 +63,8 @@ export async function POST(request: Request, ctx: RouteContext<'/api/chat/[match
   }
 
   const { data: signed } = await auth.supabase.storage.from('chat-media').createSignedUrl(path, 60 * 60 * 12)
-  return NextResponse.json({ message, url: signed?.signedUrl ?? null }, { status: 201, headers: { 'Cache-Control': 'no-store' } })
+  return NextResponse.json(
+    { message, url: signed?.signedUrl ?? null },
+    { status: 201, headers: { 'Cache-Control': 'no-store' } },
+  )
 }

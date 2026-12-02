@@ -31,7 +31,11 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
   const name = item.actor?.name ?? 'Someone'
   switch (item.type) {
     case 'match':
-      return { title: `You and ${name} are a superset.`, body: 'Send the first message while it’s hot.', href: `/matches/${item.match_id}` }
+      return {
+        title: `You and ${name} are a superset.`,
+        body: 'Send the first message while it’s hot.',
+        href: `/matches/${item.match_id}`,
+      }
     case 'message':
       return {
         title: item.count > 1 ? `${name} sent you ${item.count} messages` : `${name} sent you a message`,
@@ -45,7 +49,11 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
         href: '/likes',
       }
     case 'superlike':
-      return { title: `${name} maxed out on you`, body: 'That’s a super like. Spot them back?', href: item.actor ? `/u/${item.actor.id}` : '/likes' }
+      return {
+        title: `${name} maxed out on you`,
+        body: 'That’s a super like. Spot them back?',
+        href: item.actor ? `/u/${item.actor.id}` : '/likes',
+      }
     case 'photo_approved':
       return { title: 'Your photo is live', body: 'It passed review and shows on your profile now.', href: '/profile' }
     case 'photo_rejected':
@@ -56,10 +64,18 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
       }
     case 'account': {
       const action = item.data.action === 'ban' ? 'closed' : 'suspended'
-      return { title: `Your account was ${action}`, body: 'For breaking our Community Guidelines.', href: '/account-status' }
+      return {
+        title: `Your account was ${action}`,
+        body: 'For breaking our Community Guidelines.',
+        href: '/account-status',
+      }
     }
     case 'premium':
-      return { title: `Welcome to ${brand.premiumName}`, body: 'Unlimited spots, weekly boost and more are live.', href: '/discover' }
+      return {
+        title: `Welcome to ${brand.premiumName}`,
+        body: 'Unlimited spots, weekly boost and more are live.',
+        href: '/discover',
+      }
   }
 }
 
@@ -92,21 +108,23 @@ export function NotificationCenter({ initial }: { initial: FeedItem[] }) {
   }, [setCounts])
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-[max(env(safe-area-inset-top),0.75rem)] lg:px-8 lg:pt-6">
+    <div className="mx-auto w-full max-w-2xl px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-10 lg:px-8 lg:pt-6">
       <header className="flex items-center justify-between">
-        <h1 className="font-display text-4xl font-black uppercase leading-none">Notifications</h1>
+        <h1 className="font-display text-4xl leading-none font-black uppercase">Notifications</h1>
         {items.length ? (
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground">
+          <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-bold">
             <CheckCheck className="size-4" /> All caught up
           </span>
         ) : null}
       </header>
 
       {items.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed border-border px-6 py-12 text-center">
-          <BellOff className="size-10 text-muted-foreground" />
-          <h2 className="mt-4 font-display text-3xl font-black uppercase">Quiet gym</h2>
-          <p className="mt-2 max-w-sm text-muted-foreground">Matches, messages and likes land here. Go make some noise.</p>
+        <div className="border-border mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-12 text-center">
+          <BellOff className="text-muted-foreground size-10" />
+          <h2 className="font-display mt-4 text-3xl font-black uppercase">Quiet gym</h2>
+          <p className="text-muted-foreground mt-2 max-w-sm">
+            Matches, messages and likes land here. Go make some noise.
+          </p>
           <Button asChild className="mt-5">
             <Link href="/discover">Discover</Link>
           </Button>
@@ -118,34 +136,57 @@ export function NotificationCenter({ initial }: { initial: FeedItem[] }) {
             const { icon: Icon, tone } = ICONS[item.type]
             const isNew = unread.has(item.id)
             return (
-              <motion.li key={item.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.025 }}>
+              <motion.li
+                key={item.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(i, 12) * 0.025 }}
+              >
                 <Link
                   href={copy.href}
-                  className={cn('flex items-start gap-3 rounded-2xl p-3 transition hover:bg-foreground/5', isNew && 'bg-primary/8')}
+                  className={cn(
+                    'hover:bg-foreground/5 flex items-start gap-3 rounded-2xl p-3 transition',
+                    isNew && 'bg-primary/8',
+                  )}
                 >
                   <span className="relative shrink-0">
                     {item.actor?.thumb_path ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={publicPhotoUrl(item.actor.thumb_path) ?? ''} alt="" className="size-12 rounded-full bg-muted object-cover" />
+                      <img
+                        src={publicPhotoUrl(item.actor.thumb_path) ?? ''}
+                        alt=""
+                        className="bg-muted size-12 rounded-full object-cover"
+                      />
                     ) : (
                       <span className={cn('flex size-12 items-center justify-center rounded-full', tone)}>
                         <Icon className="size-5" />
                       </span>
                     )}
                     {item.actor?.thumb_path ? (
-                      <span className={cn('absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-background', tone)}>
+                      <span
+                        className={cn(
+                          'border-background absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border-2',
+                          tone,
+                        )}
+                      >
                         <Icon className="size-3" />
                       </span>
                     ) : null}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start justify-between gap-2">
-                      <span className={cn('text-[15px] leading-snug', isNew ? 'font-extrabold' : 'font-semibold')}>{copy.title}</span>
-                      <span className="shrink-0 text-xs font-semibold text-muted-foreground"><RelativeTime date={item.updated_at} /></span>
+                      <span className={cn('text-[15px] leading-snug', isNew ? 'font-extrabold' : 'font-semibold')}>
+                        {copy.title}
+                      </span>
+                      <span className="text-muted-foreground shrink-0 text-xs font-semibold">
+                        <RelativeTime date={item.updated_at} />
+                      </span>
                     </span>
-                    {copy.body ? <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{copy.body}</span> : null}
+                    {copy.body ? (
+                      <span className="text-muted-foreground mt-0.5 line-clamp-2 block text-sm">{copy.body}</span>
+                    ) : null}
                   </span>
-                  {isNew ? <span className="mt-2 size-2.5 shrink-0 rounded-full bg-primary" aria-label="New" /> : null}
+                  {isNew ? <span className="bg-primary mt-2 size-2.5 shrink-0 rounded-full" aria-label="New" /> : null}
                 </Link>
               </motion.li>
             )

@@ -16,7 +16,11 @@ export function getStripe(): Stripe | null {
 export async function cancelSubscriptionsForUser(userId: string) {
   const client = getStripe()
   if (!client) return
-  const { data } = await createAdminClient().from('subscriptions').select('stripe_subscription_id, status').eq('user_id', userId).maybeSingle()
+  const { data } = await createAdminClient()
+    .from('subscriptions')
+    .select('stripe_subscription_id, status')
+    .eq('user_id', userId)
+    .maybeSingle()
   if (data?.stripe_subscription_id && ['active', 'trialing', 'past_due', 'unpaid'].includes(data.status ?? '')) {
     try {
       await client.subscriptions.cancel(data.stripe_subscription_id)

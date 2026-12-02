@@ -9,7 +9,14 @@ export const metadata: Metadata = { title: 'Settings' }
 
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-2xl p-4"><div className="skeleton h-10 w-40" /><div className="skeleton mt-6 h-96 rounded-3xl" /></div>}>
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-2xl p-4">
+          <div className="skeleton h-10 w-40" />
+          <div className="skeleton mt-6 h-96 rounded-3xl" />
+        </div>
+      }
+    >
       <SettingsLoader />
     </Suspense>
   )

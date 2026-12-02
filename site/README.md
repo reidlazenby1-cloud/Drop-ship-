@@ -2,6 +2,10 @@
 
 A static luxury watch storefront listing the full Rolex catalogue: **261 watches across 20 collections** (170 current, 66 discontinued, 25 vintage). It needs no build step or server code.
 
+![Homepage](../screenshots/home.png)
+
+![Product page](../screenshots/product.png)
+
 ## Pages
 
 | Page | What it does |

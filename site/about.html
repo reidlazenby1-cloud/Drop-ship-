@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About | Meridian</title>
+  <meta name="description" content="An independent retailer of authentic Rolex watches: how we source, authenticate and guarantee every watch.">
+  <meta name="theme-color" content="#111112">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="about">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>About</span></nav>
+        <div style="margin-top:28px"><span class="eyebrow">Our house</span></div>
+        <h1 class="display h1" style="margin-top:14px;max-width:14ch">Independent, by design.</h1>
+        <p class="lede">We are an independent watch retailer specialising in one manufacture. Our purpose is simple: to make the complete Rolex catalogue, past and present, available to collectors with the transparency and care such watches deserve.</p>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="wrap values">
+        <div class="reveal"><div class="n">01</div><h3>Every reference</h3><p>Current production, recently discontinued models and vintage icons in one catalogue, with full specifications for each reference so you can compare with confidence.</p></div>
+        <div class="reveal"><div class="n">02</div><h3>Verified, always</h3><p>No watch leaves us without a full authentication: reference and serial, case, dial, hands, bezel, bracelet and movement are checked for originality and consistency.</p></div>
+        <div class="reveal"><div class="n">03</div><h3>Discretion</h3><p>Private enquiries, insured delivery in unmarked packaging and a concierge who knows the watch you&rsquo;re asking about.</p></div>
+      </div>
+    </section>
+
+    <section class="split" id="authenticity">
+      <div class="art" id="about-art"></div>
+      <div class="copy reveal">
+        <span class="eyebrow">Authenticity</span>
+        <h2 class="display h2">How we authenticate.</h2>
+        <div class="prose">
+          <ul>
+            <li><strong>Provenance:</strong> every watch is sourced from trusted dealers, collectors and partners, with its history recorded.</li>
+            <li><strong>Exterior:</strong> case, engravings, bezel, crystal, dial printing, hands and bracelet codes are checked against the reference.</li>
+            <li><strong>Movement:</strong> the calibre is inspected, timed on a timegrapher and its amplitude and beat error recorded.</li>
+            <li><strong>Water resistance:</strong> modern watches are pressure-tested before dispatch.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section stone" id="warranty">
+      <div class="wrap prose" style="max-width:900px">
+        <span class="eyebrow">Our warranty</span>
+        <h2 style="margin-top:14px">24 months of cover.</h2>
+        <p>Every watch we sell carries our 24-month warranty against mechanical defects in the movement, in addition to any remaining manufacturer&rsquo;s warranty on recent pieces. If something isn&rsquo;t right, our concierge arranges inspection and repair with an experienced independent watchmaker at no cost to you.</p>
+        <p>The warranty excludes damage from accidents, water ingress on vintage watches, and normal wear to straps, crystals and finishes.</p>
+        <h3>Independent retailer</h3>
+        <p>We are not affiliated with Rolex SA, nor an Official Rolex Jeweller. Rolex and all model names are trademarks of Rolex SA and are used here only to identify the watches we sell. Watches bought from us are covered by our warranty rather than the manufacturer&rsquo;s international guarantee unless the original card is included and still valid.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>App.boot();</script>
+  <script>
+  App.$('#about-art').innerHTML = App.placeholder(Catalog.byId['cosmograph-daytona-6239-exotic-white-with-black-counters']);
+  App.hydrate(document); App.reveal(document);
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watch | Meridian</title>
+  <meta name="description" content="Authentic Rolex watch with full specifications, condition and pricing.">
+  <meta name="theme-color" content="#111112">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="watch">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+
+  <main id="main">
+    <div id="pdp-root"></div>
+    <div id="related"></div>
+  </main>
+
+  <!-- Enquiry modal -->
+  <div class="modal" id="enquiry" aria-hidden="true">
+    <div class="scrim" data-close></div>
+    <div class="box" role="dialog" aria-modal="true" aria-labelledby="enq-h">
+      <button class="close-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      <span class="eyebrow">Private enquiry</span>
+      <h3 id="enq-h" style="margin-top:10px">Speak with the concierge</h3>
+      <p class="form-note" id="enq-watch" style="margin:0 0 22px"></p>
+      <form class="form" id="enq-form">
+        <div class="two">
+          <label>Name<input id="enq-name" required autocomplete="name"></label>
+          <label>Phone<input id="enq-phone" type="tel" autocomplete="tel"></label>
+        </div>
+        <label>Email<input id="enq-email" type="email" required autocomplete="email"></label>
+        <label>Message<textarea id="enq-msg"></textarea></label>
+        <button class="btn block" type="submit">Send enquiry</button>
+        <p class="form-note" style="margin:0">Opens your email app with the details filled in. We reply within one business day.</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>App.boot();</script>
+  <script src="assets/js/pages/watch.js"></script>
+</body>
+</html>

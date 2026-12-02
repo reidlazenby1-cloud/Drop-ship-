@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | Meridian</title>
+  <meta name="description" content="Speak with our concierge: sourcing, enquiries, selling and trading your watch.">
+  <meta name="theme-color" content="#111112">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="contact">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Contact</span></nav>
+        <div style="margin-top:28px"><span class="eyebrow">Client services</span></div>
+        <h1 class="display h2" style="margin-top:14px">Speak with the concierge</h1>
+        <p class="lede">Looking for a specific reference, dial or year? Want to sell or trade? We reply to every enquiry personally, usually within one business day.</p>
+      </div>
+    </header>
+
+    <section class="section tight">
+      <div class="wrap contact-grid">
+        <div>
+          <div class="contact-card"><h4>Email</h4><p><a id="c-email" href="#"></a></p></div>
+          <div class="contact-card"><h4>Telephone</h4><p><a id="c-phone" href="#"></a></p></div>
+          <div class="contact-card"><h4>Hours</h4><p id="c-hours"></p></div>
+          <div class="contact-card" id="sell"><h4>Sell or trade</h4><p style="font-size:18px;line-height:1.6;font-family:var(--sans);color:var(--muted)">We buy and accept trade-ins on modern and vintage watches. Send the reference, year, condition and whether you have the box and papers, and we&rsquo;ll come back with an offer.</p></div>
+        </div>
+        <form class="form" id="contact-form">
+          <div class="two">
+            <label>Name<input id="cf-name" required autocomplete="name"></label>
+            <label>Phone<input id="cf-phone" type="tel" autocomplete="tel"></label>
+          </div>
+          <label>Email<input id="cf-email" type="email" required autocomplete="email"></label>
+          <label>Subject<select id="cf-subject"><option>Sourcing a watch</option><option>Question about a listing</option><option>Selling or trading a watch</option><option>An existing order</option><option>Something else</option></select></label>
+          <label>Message<textarea id="cf-msg" required placeholder="Reference, dial, budget, timeline..."></textarea></label>
+          <button class="btn" type="submit" style="justify-self:start">Send message</button>
+          <p class="form-note" style="margin:0">Opens your email app with your message ready to send.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section stone" id="faq">
+      <div class="wrap" style="max-width:920px">
+        <div class="section-head"><div><span class="eyebrow">Questions</span><h2 class="display h2" style="margin-top:12px">Frequently asked</h2></div></div>
+        <div class="faq" id="faq-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>App.boot();</script>
+  <script>
+  (function () {
+    var S = window.SITE, A = App;
+    var e = A.$('#c-email'); e.textContent = S.email; e.href = 'mailto:' + S.email;
+    var p = A.$('#c-phone'); p.textContent = S.phone; p.href = 'tel:' + S.phone.replace(/[^+\d]/g, '');
+    A.$('#c-hours').textContent = S.hours;
+    var faq = [
+      ['Are your watches authentic?', 'Yes. Every watch is authenticated before dispatch: reference and serial, case, dial, hands, bezel, bracelet and movement are checked for originality. If a watch were ever shown not to be authentic, we refund it in full.'],
+      ['How is my watch shipped?', 'Fully insured, in discreet packaging, with tracking and signature on delivery. Shipping is complimentary. Orders ship once payment has cleared and the final inspection is complete.'],
+      ['Can I return a watch?', 'Unworn watches can be returned within ' + S.returnDays + ' days of delivery, in their original condition with all packaging. Contact us first and we arrange insured return shipping.'],
+      ['What does the warranty cover?', 'Our ' + S.warrantyMonths + '-month warranty covers mechanical defects of the movement. It excludes accidental damage, water ingress on vintage watches and normal wear.'],
+      ['Why do some watches say \u201cPrice on request\u201d?', 'Exceptionally rare pieces such as the Paul Newman Daytona, gem-set references and allocation-only novelties are priced individually based on the exact example available. Ask the concierge for a quote.'],
+      ['Are the images photographs of the actual watch?', 'The catalogue images are illustrative renderings that show each reference\u2019s configuration. Photographs and video of the exact watch you are buying are available on request before purchase.'],
+      ['Are you an authorised Rolex dealer?', 'No. We are an independent retailer and are not affiliated with Rolex SA. This is why we can offer discontinued and vintage references and many current models without a waiting list.'],
+      ['How do I pay?', 'Once you request an order, our concierge confirms availability and the final price, then arranges payment by bank wire or card through a secure payment link.']
+    ];
+    A.$('#faq-list').innerHTML = faq.map(function (f, i) { return '<div class="acc' + (i === 0 ? ' open' : '') + '"><button aria-expanded="' + (i === 0) + '">' + A.esc(f[0]) + '<i></i></button><div class="acc-body"><p>' + A.esc(f[1]) + '</p></div></div>'; }).join('');
+    A.$$('#faq-list .acc > button').forEach(function (b) { b.addEventListener('click', function () { var a = b.parentNode; a.classList.toggle('open'); b.setAttribute('aria-expanded', a.classList.contains('open')); }); });
+    A.$('#contact-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var body = 'Name: ' + A.$('#cf-name').value + '\nEmail: ' + A.$('#cf-email').value + '\nPhone: ' + A.$('#cf-phone').value + '\n\n' + A.$('#cf-msg').value;
+      location.href = 'mailto:' + S.email + '?subject=' + encodeURIComponent(A.$('#cf-subject').value) + '&body=' + encodeURIComponent(body);
+      A.toast('Your email app is opening with your message ready to send.');
+    });
+    if (location.hash === '#faq' || location.hash === '#sell') setTimeout(function () { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }, 50);
+  })();
+  </script>
+</body>
+</html>

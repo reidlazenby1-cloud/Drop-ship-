@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop all watches | Meridian</title>
+  <meta name="description" content="Browse every Rolex reference we offer. Filter by collection, material, dial colour, case size and price.">
+  <meta name="theme-color" content="#111112">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>@media (min-width: 981px) { .mobile-only { display: none; } }</style>
+</head>
+<body data-page="shop">
+  <a class="skip" href="#grid">Skip to results</a>
+  <div id="app-header"></div>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span id="ph-crumb">All watches</span></nav>
+        <div style="margin-top:28px"><span class="eyebrow" id="ph-eyebrow">The complete catalogue</span></div>
+        <h1 class="display h2" id="ph-title">All watches</h1>
+        <p class="lede" id="ph-lede"></p>
+      </div>
+    </header>
+
+    <div class="wrap shop">
+      <aside class="filters" id="filters" aria-label="Filters"></aside>
+      <section aria-label="Results">
+        <div class="toolbar">
+          <div style="display:flex;gap:16px;align-items:center">
+            <button class="btn outline filter-toggle" id="ftoggle" style="height:42px;padding:0 18px">Filter</button>
+            <span class="count" id="count" aria-live="polite"></span>
+          </div>
+          <div class="right">
+            <label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="sr-only">Search within results</span><input id="qs" type="search" placeholder="Model, reference or nickname"></label>
+            <label class="select"><span class="sr-only">Sort by</span>
+              <select id="sort">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="ref">Reference</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="active-filters" id="active"></div>
+        <div class="grid cols-3" id="grid" tabindex="-1"></div>
+        <div class="empty" id="empty" hidden>
+          <h3>No watches match these filters</h3>
+          <p class="lede" style="margin:0 auto 24px">Try removing a filter, or ask our concierge to source the exact reference you&rsquo;re looking for.</p>
+          <a class="btn outline" href="contact.html">Contact the concierge</a>
+        </div>
+        <div class="load-more" id="load-more" hidden>
+          <span id="lm-text"></span>
+          <div class="bar"><i id="lm-bar"></i></div>
+          <button class="btn outline" id="lm-btn">Load more</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>App.boot();</script>
+  <script src="assets/js/pages/shop.js"></script>
+</body>
+</html>

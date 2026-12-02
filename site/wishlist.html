@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wishlist | Meridian</title>
+  <meta name="description" content="Your saved watches.">
+  <meta name="theme-color" content="#111112">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="wishlist">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Wishlist</span></nav>
+        <div style="margin-top:28px"><span class="eyebrow">Saved on this device</span></div>
+        <h1 class="display h2" style="margin-top:14px">Your wishlist</h1>
+      </div>
+    </header>
+    <section class="section tight">
+      <div class="wrap">
+        <div class="grid" id="wish-grid"></div>
+        <div class="empty" id="wish-empty" hidden>
+          <h3>Nothing saved yet</h3>
+          <p class="lede" style="margin:0 auto 24px">Tap the heart on any watch to keep it here for later.</p>
+          <a class="btn" href="shop.html">Discover the collection</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>App.boot();</script>
+  <script>
+  (function () {
+    function draw() {
+      var ids = App.wish(), g = App.$('#wish-grid');
+      App.$('#wish-empty').hidden = ids.length > 0;
+      g.innerHTML = ids.map(function (id) { return App.card(Catalog.byId[id]); }).join('');
+      App.hydrate(g);
+    }
+    document.addEventListener('wish:change', draw);
+    draw();
+  })();
+  </script>
+</body>
+</html>

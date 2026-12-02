@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collections | Meridian</title>
+  <meta name="description" content="Every Rolex collection: Submariner, Daytona, GMT-Master II, Datejust, Day-Date, Land-Dweller, 1908 and more.">
+  <meta name="theme-color" content="#111112">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="collections">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Collections</span></nav>
+        <div style="margin-top:28px"><span class="eyebrow">20 collections &middot; 1931 to today</span></div>
+        <h1 class="display h2" style="margin-top:14px">The collections</h1>
+        <p class="lede">From the tool watches built for divers, pilots and explorers to the classics in gold and platinum. Choose a collection to see every reference we offer within it.</p>
+      </div>
+    </header>
+    <section class="section tight">
+      <div class="wrap">
+        <div class="section-head"><div><span class="eyebrow">Professional</span><h2 class="display h3" style="margin-top:10px">Built for a purpose</h2></div></div>
+        <div class="coll-list" id="list-pro"></div>
+      </div>
+    </section>
+    <section class="section tight" style="padding-top:0">
+      <div class="wrap">
+        <div class="section-head"><div><span class="eyebrow">Classic</span><h2 class="display h3" style="margin-top:10px">Elegance in every metal</h2></div></div>
+        <div class="coll-list" id="list-classic"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>App.boot();</script>
+  <script>
+  (function () {
+    var A = App, C = Catalog;
+    var hero = { 'submariner': 'submariner-date-126610ln-black', 'cosmograph-daytona': 'cosmograph-daytona-126500ln-white-black-counters', 'gmt-master-ii': 'gmt-master-ii-126710blro-black', 'datejust': 'datejust-41-126334-bright-blue', 'day-date': 'day-date-40-228238-champagne', 'oyster-perpetual': 'oyster-perpetual-41-124300-turquoise-blue', 'sky-dweller': 'sky-dweller-336934-bright-blue', 'yacht-master': 'yacht-master-40-126622-slate', 'explorer-ii': 'explorer-ii-226570-white', 'milgauss': 'milgauss-116400gv-z-blue', 'deepsea': 'deepsea-136660-d-blue', 'land-dweller': 'land-dweller-40-127334-white-honeycomb-motif', '1908': '1908-52506-ice-blue-rice-grain-guilloche' };
+    function row(c) {
+      var w = C.byId[hero[c.slug]] || C.all.filter(function (x) { return x.collection === c.slug && x.status === 'current'; })[0] || C.all.filter(function (x) { return x.collection === c.slug; })[0];
+      var n = A.countIn(c.slug);
+      return '<a class="coll-row reveal" href="' + A.shopUrl({ collection: c.slug }) + '"><div class="art">' + A.placeholder(w) + '</div><div><span class="eyebrow muted">Since ' + c.since + ' &middot; ' + n + ' watch' + (n === 1 ? '' : 'es') + '</span><h3>' + A.esc(c.name) + '</h3><p>' + A.esc(c.blurb) + '</p><span class="link-arrow">Shop ' + A.esc(c.name) + ' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h17M14 6l6 6-6 6"/></svg></span></div></a>';
+    }
+    A.$('#list-pro').innerHTML = C.collections.filter(function (c) { return c.cat === 'Professional'; }).map(row).join('');
+    A.$('#list-classic').innerHTML = C.collections.filter(function (c) { return c.cat === 'Classic'; }).map(row).join('');
+    A.hydrate(document); A.reveal(document);
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your bag | Meridian</title>
+  <meta name="description" content="Review your bag and request your order.">
+  <meta name="theme-color" content="#111112">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="bag">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="app-header"></div>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Bag</span></nav>
+        <h1 class="display h2" style="margin-top:28px">Your bag</h1>
+      </div>
+    </header>
+    <section class="section tight">
+      <div class="wrap" style="display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(30px,5vw,80px)" id="bag-layout">
+        <div>
+          <div id="bag-lines"></div>
+          <div class="empty" id="bag-empty" hidden>
+            <h3>Your bag is empty</h3>
+            <p class="lede" style="margin:0 auto 24px">Find your next watch among more than 250 references.</p>
+            <a class="btn" href="shop.html">Shop all watches</a>
+          </div>
+        </div>
+        <aside id="checkout" style="align-self:start;position:sticky;top:100px;background:var(--white);padding:34px;border:1px solid var(--line)">
+          <span class="eyebrow">Order summary</span>
+          <div id="sum" style="margin:16px 0 24px"></div>
+          <form class="form" id="order-form">
+            <div class="two">
+              <label>First name<input id="o-first" required autocomplete="given-name"></label>
+              <label>Last name<input id="o-last" required autocomplete="family-name"></label>
+            </div>
+            <label>Email<input id="o-email" type="email" required autocomplete="email"></label>
+            <label>Phone<input id="o-phone" type="tel" required autocomplete="tel"></label>
+            <label>Shipping country<select id="o-country" autocomplete="country-name"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>European Union</option><option>Australia</option><option>Other</option></select></label>
+            <label>Notes<textarea id="o-notes" placeholder="Engraving, delivery window, trade-in..." style="min-height:80px"></textarea></label>
+            <button class="btn block" type="submit" id="o-submit">Request order</button>
+            <p class="form-note" style="margin:0" id="o-note">No payment is taken now. Our concierge confirms availability, final price and secure payment options with you directly, usually within one business day.</p>
+          </form>
+        </aside>
+      </div>
+    </section>
+    <style>@media (max-width: 980px) { #bag-layout { grid-template-columns: 1fr !important; } #checkout { position: static !important; } }</style>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/render.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>App.boot();</script>
+  <script src="assets/js/pages/bag.js"></script>
+</body>
+</html>

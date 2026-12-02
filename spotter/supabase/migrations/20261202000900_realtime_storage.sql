@@ -3,37 +3,33 @@
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- Storage. Both buckets are private: images are served through short-lived
--- signed URLs, and only the server (service role) writes objects after it has
--- stripped metadata (EXIF/GPS) and resized the image.
---   photos/{user_id}/{photo_id}.jpg (+ _t.jpg thumbnail)
---   chat-media/{match_id}/{uuid}.jpg
+-- Storage. Only the server (service role) writes objects, after it has stripped
+-- metadata (EXIF/GPS), re-encoded and resized the image.
+--   photo-review/{user_id}/{photo_id}.jpg   private: pending moderation (owner + staff)
+--   photos/{user_id}/{photo_id}.jpg          public CDN: approved photos only
+--   chat-media/{match_id}/{uuid}.jpg         private: match participants, signed URLs
+-- Approval moves the files from photo-review to photos, so nothing reaches the
+-- public CDN until it passes review. Paths contain random UUIDs (unguessable),
+-- and the public bucket cannot be listed.
 -- -----------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
-  ('photos', 'photos', false, 5242880, array['image/jpeg']),
+  ('photos', 'photos', true, 5242880, array['image/jpeg']),
+  ('photo-review', 'photo-review', false, 5242880, array['image/jpeg']),
   ('chat-media', 'chat-media', false, 5242880, array['image/jpeg'])
 on conflict (id) do update
 set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
     allowed_mime_types = excluded.allowed_mime_types;
 
-create or replace function public.can_read_photo_object(p_name text)
+create or replace function public.can_read_review_object(p_name text)
 returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select
-    split_part(p_name, '/', 1) = (select auth.uid())::text
-    or public.is_admin()
-    or exists (
-      select 1 from public.photos ph
-      where (ph.path = p_name or ph.thumb_path = p_name)
-        and ph.status = 'approved'
-        and public.can_view_profile(ph.user_id)
-    );
+  select split_part(p_name, '/', 1) = (select auth.uid())::text or public.is_admin();
 $$;
 
 create or replace function public.can_read_chat_object(p_name text)
@@ -46,12 +42,12 @@ as $$
   select public.is_match_participant(public.try_uuid(split_part(p_name, '/', 1))) or public.is_admin();
 $$;
 
-grant execute on function public.can_read_photo_object(text) to authenticated;
+grant execute on function public.can_read_review_object(text) to authenticated;
 grant execute on function public.can_read_chat_object(text) to authenticated;
 
-create policy "spotter photos: read when visible" on storage.objects
+create policy "spotter photo review: owner and staff read" on storage.objects
   for select to authenticated
-  using (bucket_id = 'photos' and public.can_read_photo_object(name));
+  using (bucket_id = 'photo-review' and public.can_read_review_object(name));
 
 create policy "spotter chat media: participants read" on storage.objects
   for select to authenticated

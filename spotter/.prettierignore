@@ -1,0 +1,5 @@
+.next
+node_modules
+supabase/migrations/*_cities_data.sql
+package-lock.json
+public/sw.js

@@ -244,10 +244,10 @@ begin
 end;
 $$;
 
--- Deletes the row and returns the storage paths for the server to remove.
+-- Deletes the row and returns the storage paths (and status, which says which bucket) for the server to remove.
 -- Onboarded members must keep at least 3 photos.
 create or replace function public.delete_photo(p_photo_id uuid)
-returns text[]
+returns jsonb
 language plpgsql
 security definer
 set search_path = ''
@@ -267,7 +267,7 @@ begin
   end if;
   delete from public.photos where id = v_photo.id;
   perform private.compact_photo_positions(v_profile.id);
-  return array[v_photo.path, v_photo.thumb_path];
+  return jsonb_build_object('status', v_photo.status, 'paths', jsonb_build_array(v_photo.path, v_photo.thumb_path));
 end;
 $$;
 

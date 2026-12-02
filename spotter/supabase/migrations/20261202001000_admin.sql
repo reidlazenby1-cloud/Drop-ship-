@@ -260,14 +260,16 @@ begin
       perform private.notify(v_photo.user_id, 'photo_approved', null, null, jsonb_build_object('photo_id', p_photo_id), false);
     end if;
     perform private.audit('photo.approve', v_photo.user_id, p_photo_id::text, '{}'::jsonb);
-    return jsonb_build_object('status', 'approved', 'remove_paths', '[]'::jsonb);
+    -- The server moves the files from photo-review to the public photos bucket.
+    return jsonb_build_object('status', 'approved', 'previous_status', v_photo.status, 'paths', jsonb_build_array(v_photo.path, v_photo.thumb_path));
   end if;
 
   delete from public.photos where id = p_photo_id;
   perform private.compact_photo_positions(v_photo.user_id);
   perform private.notify(v_photo.user_id, 'photo_rejected', null, null, jsonb_build_object('reason', coalesce(p_reason, 'guidelines')), false);
   perform private.audit('photo.reject', v_photo.user_id, p_photo_id::text, jsonb_build_object('reason', p_reason));
-  return jsonb_build_object('status', 'rejected', 'remove_paths', jsonb_build_array(v_photo.path, v_photo.thumb_path));
+  -- The server removes the files from whichever bucket they were in.
+  return jsonb_build_object('status', 'rejected', 'previous_status', v_photo.status, 'paths', jsonb_build_array(v_photo.path, v_photo.thumb_path));
 end;
 $$;
 

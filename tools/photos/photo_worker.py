@@ -9,7 +9,7 @@ the address stays in this process's environment and is never written to disk:
         > tools/photos/cache/worker.log 2>&1 &
 
 What it does:
-  1. waits until search_candidates.py has gathered every model family,
+  1. gathers candidate photos for every model family (resumable),
   2. downloads a preview of every candidate (for review on contact sheets),
   3. then, each time tools/photos/cache/fetch.request appears (after photos have
      been chosen in selection.json), downloads the chosen originals with
@@ -45,15 +45,20 @@ def main():
         sys.exit(1)
     deadline = time.time() + 4 * 3600
     pools_path = os.path.join(CACHE, 'pools.json')
-    log('worker started; waiting for the candidate search to finish')
-    while time.time() < deadline:
-        want = expected_families()
-        pools = json.load(open(pools_path)) if os.path.exists(pools_path) else {}
-        if want and want.issubset(pools.keys()):
+    os.makedirs(search_candidates.PREVIEWS, exist_ok=True)
+    log('worker started; gathering candidates for every model family')
+    for attempt in range(6):
+        try:
+            pools = search_candidates.gather_pools()
             break
-        time.sleep(30)
+        except commons.RobotPolicyError as e:
+            log('Wikimedia asked us to slow down (%s); pausing 5 minutes' % e)
+            time.sleep(300)
+    else:
+        log('gave up gathering after repeated rate limits')
+        sys.exit(2)
+    open(os.path.join(CACHE, 'gather.done'), 'w').write('ok')
     log('downloading previews')
-    pools = json.load(open(pools_path))
     ok = search_candidates.download_previews(pools, pools_path)
     open(os.path.join(CACHE, 'previews.done'), 'w').write('ok' if ok else 'partial')
     log('previews finished:', 'complete' if ok else 'partial')

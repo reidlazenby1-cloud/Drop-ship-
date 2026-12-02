@@ -150,43 +150,52 @@ def download_previews(pools, out_path):
     return True
 
 
+def gather_pools(only=None):
+    """Phase 1: collect candidate metadata for every model family (resumable)."""
+    catalog = json.load(open(os.path.join(CACHE, 'catalog.json')))
+    out_path = os.path.join(CACHE, 'pools.json')
+    pools = json.load(open(out_path)) if os.path.exists(out_path) else {}
+    fams = families(catalog, only)
+    print('%d model families' % len(fams), flush=True)
+    for i, (slug, f) in enumerate(sorted(fams.items())):
+        if slug in pools and pools[slug].get('candidates') is not None and not only:
+            continue  # resume: already gathered
+        found = gather(f)
+        brand_word = {'audemars-piguet': 'audemars', 'richard-mille': 'richard mille', 'tag-heuer': 'heuer'}.get(f['brand'], f['brandName'].lower())
+        keep = []
+        for c in found.values():
+            text = ' '.join([c['title'], c['description'], c['object'], ' '.join(c.get('categories', []))])
+            low = text.lower()
+            if not c['licence_ok'] or c['mime'] not in MIMES or min(c['width'], c['height']) < 700:
+                continue
+            if brand_word not in low or SKIP.search(c['title']):
+                continue
+            if f['brand'] == 'omega' and not WATCHY.search(text):
+                continue
+            c['refs'] = refs_in(text, list(f['refs'].keys()))
+            c['score'] = 10 * len(c['refs']) + min(4, min(c['width'], c['height']) // 700) + (2 if any(cat.lower().startswith(q.lower()) for q in f['queries'] for cat in c.get('categories', [])) else 0)
+            keep.append(c)
+        keep.sort(key=lambda c: (-c['score'], c['title']))
+        f['candidates'] = keep[:MAX_PER_POOL]
+        pools[slug] = f
+        print('[%d/%d] %s: %d candidates (%d mention a reference)' % (i + 1, len(fams), slug, len(f['candidates']), sum(1 for c in f['candidates'] if c['refs'])), flush=True)
+        json.dump(pools, open(out_path, 'w'), indent=1)
+    return pools
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     only = args[0] if args else None
     previews_only = '--previews-only' in sys.argv
     no_previews = '--no-previews' in sys.argv
-    if not commons.CONTACT and not no_previews:
-        print('note: WIKIMEDIA_CONTACT is not set; Wikimedia will probably refuse most preview downloads.')
+    if not commons.CONTACT:
+        print('note: WIKIMEDIA_CONTACT is not set; Wikimedia may throttle or refuse requests.')
     os.makedirs(PREVIEWS, exist_ok=True)
-    catalog = json.load(open(os.path.join(CACHE, 'catalog.json')))
     out_path = os.path.join(CACHE, 'pools.json')
-    pools = json.load(open(out_path)) if os.path.exists(out_path) else {}
-    if not previews_only:
-        fams = families(catalog, only)
-        print('%d model families' % len(fams), flush=True)
-        for i, (slug, f) in enumerate(sorted(fams.items())):
-            if slug in pools and pools[slug].get('candidates') is not None and not only:
-                continue  # resume: already gathered
-            found = gather(f)
-            brand_word = {'audemars-piguet': 'audemars', 'richard-mille': 'richard mille', 'tag-heuer': 'heuer'}.get(f['brand'], f['brandName'].lower())
-            keep = []
-            for c in found.values():
-                text = ' '.join([c['title'], c['description'], c['object'], ' '.join(c.get('categories', []))])
-                low = text.lower()
-                if not c['licence_ok'] or c['mime'] not in MIMES or min(c['width'], c['height']) < 700:
-                    continue
-                if brand_word not in low or SKIP.search(c['title']):
-                    continue
-                if f['brand'] == 'omega' and not WATCHY.search(text):
-                    continue
-                c['refs'] = refs_in(text, list(f['refs'].keys()))
-                c['score'] = 10 * len(c['refs']) + min(4, min(c['width'], c['height']) // 700) + (2 if any(cat.lower().startswith(q.lower()) for q in f['queries'] for cat in c.get('categories', [])) else 0)
-                keep.append(c)
-            keep.sort(key=lambda c: (-c['score'], c['title']))
-            f['candidates'] = keep[:MAX_PER_POOL]
-            pools[slug] = f
-            print('[%d/%d] %s: %d candidates (%d mention a reference)' % (i + 1, len(fams), slug, len(f['candidates']), sum(1 for c in f['candidates'] if c['refs'])), flush=True)
-            json.dump(pools, open(out_path, 'w'), indent=1)
+    if previews_only:
+        pools = json.load(open(out_path))
+    else:
+        pools = gather_pools(only)
     if not no_previews:
         download_previews(pools, out_path)
 

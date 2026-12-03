@@ -85,20 +85,22 @@
   function optionHTML(g, o) {
     var id = 'f-' + g.key + '-' + String(o[0]).replace(/\W/g, '');
     var checked = state[g.key].indexOf(o[0]) > -1 ? ' checked' : '';
-    if (g.type === 'swatch') return '<label class="swatch" data-opt="' + esc(o[0]) + '"><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '><i style="background:' + C.dialSwatch[o[0]] + '"></i>' + esc(o[1].split(' / ')[0]) + '</label>';
-    if (g.type === 'chip') return '<label class="chip" data-opt="' + esc(o[0]) + '"><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '>' + esc(o[1]) + '</label>';
-    return '<label class="check" data-opt="' + esc(o[0]) + '"' + (o[2] ? ' data-brand="' + esc(o[2]) + '"' : '') + '><input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '>' + esc(o[1]) + '<span class="n"></span></label>';
+    var input = '<input type="checkbox" id="' + id + '" value="' + esc(o[0]) + '"' + checked + '>';
+    if (g.type === 'swatch') return '<label class="cx-check" data-opt="' + esc(o[0]) + '">' + input + '<i style="background:' + C.dialSwatch[o[0]] + '"></i>' + esc(o[1].split(' / ')[0]) + '<span class="n"></span></label>';
+    if (g.type === 'chip') return '<label class="cx-size" data-opt="' + esc(o[0]) + '">' + input + esc(o[1]) + '</label>';
+    return '<label class="cx-check" data-opt="' + esc(o[0]) + '"' + (o[2] ? ' data-brand="' + esc(o[2]) + '"' : '') + '>' + input + esc(o[1]) + '<span class="n"></span></label>';
   }
   function buildFilters() {
-    var html = '<div class="f-head"><h3>Filter</h3><button class="close-x" data-fclose aria-label="Close filters">' + A.I.close + '</button></div>';
+    var html = '<div class="cx-fhead"><h2 id="f-title">Refine</h2><button type="button" class="cx-reset" id="f-reset" hidden>Reset all</button><button type="button" class="cx-fclose" data-fclose aria-label="Close filters">' + A.I.close + '</button></div><div class="cx-fscroll">';
     GROUPS.forEach(function (g) {
       var closed = CLOSED[g.key] && !state[g.key].length;
-      html += '<div class="fgroup' + (closed ? ' closed' : '') + '" data-group="' + g.key + '"><button type="button" aria-expanded="' + !closed + '">' + g.label + A.I.chev + '</button><div class="fbody">';
-      if (g.type === 'swatch') html += '<div class="swatches">';
-      if (g.type === 'chip') html += '<div class="sizes">';
+      var bid = 'fg-' + g.key;
+      html += '<div class="cx-group' + (closed ? ' closed' : '') + '" data-group="' + g.key + '"><button type="button" aria-expanded="' + !closed + '" aria-controls="' + bid + '">' + g.label + '<span class="cx-sel"></span><i aria-hidden="true"></i></button><div class="cx-gbody" id="' + bid + '">';
+      if (g.type === 'swatch') html += '<div class="cx-swatches">';
+      if (g.type === 'chip') html += '<div class="cx-sizes">';
       if (g.grouped) {
         C.brands.forEach(function (b) {
-          html += '<div class="fsub" data-brand-block="' + b.slug + '"><span class="fsub-h">' + esc(b.name) + '</span>';
+          html += '<div class="cx-sub" data-brand-block="' + b.slug + '"><span class="cx-sub-h">' + esc(b.name) + '</span>';
           g.options.filter(function (o) { return o[2] === b.slug; }).forEach(function (o) { html += optionHTML(g, o); });
           html += '</div>';
         });
@@ -108,11 +110,11 @@
       if (g.type) html += '</div>';
       html += '</div></div>';
     });
-    html += '<div class="fgroup" data-group="price"><button type="button" aria-expanded="true">Price' + A.I.chev + '</button><div class="fbody"><div class="range-row">' +
+    html += '<div class="cx-group" data-group="price"><button type="button" aria-expanded="true" aria-controls="fg-price">Price<span class="cx-sel"></span><i aria-hidden="true"></i></button><div class="cx-gbody" id="fg-price"><div class="cx-range">' +
       '<label class="sr-only" for="pmin">Minimum price</label><input id="pmin" type="number" inputmode="numeric" min="0" step="500" placeholder="Min $" value="' + (state.min != null ? state.min : '') + '">' +
-      '<span aria-hidden="true">&ndash;</span><label class="sr-only" for="pmax">Maximum price</label><input id="pmax" type="number" inputmode="numeric" min="0" step="500" placeholder="Max $" value="' + (state.max != null ? state.max : '') + '"></div>' +
-      '<p class="form-note" style="margin-top:10px">Watches priced on request are hidden when a price range is set.</p></div></div>';
-    html += '<div class="mobile-only" style="padding-top:20px"><button class="btn block" data-fclose id="f-apply">Show results</button></div>';
+      '<span aria-hidden="true">to</span><label class="sr-only" for="pmax">Maximum price</label><input id="pmax" type="number" inputmode="numeric" min="0" step="500" placeholder="Max $" value="' + (state.max != null ? state.max : '') + '"></div>' +
+      '<p class="cx-note">Watches priced on request are hidden when a price range is set.</p></div></div>';
+    html += '</div><div class="cx-ffoot"><button type="button" data-fclose id="f-apply">Show results</button></div>';
     $('#filters').innerHTML = html;
   }
 
@@ -125,13 +127,86 @@
         var nEl = el.querySelector('.n');
         if (nEl) nEl.textContent = n;
         var checked = el.querySelector('input').checked;
-        el.style.opacity = n || checked ? '' : '.4';
+        el.classList.toggle('is-empty', !n && !checked);
       });
+      var sel = $('[data-group="' + g.key + '"] .cx-sel');
+      if (sel) sel.textContent = state[g.key].length ? '(' + state[g.key].length + ')' : '';
     });
+    var ps = $('[data-group="price"] .cx-sel');
+    if (ps) ps.textContent = state.min != null || state.max != null ? '(1)' : '';
     // only show the collections of the selected brands
     $$('[data-brand-block]').forEach(function (blk) {
       blk.hidden = state.brand.length > 0 && state.brand.indexOf(blk.dataset.brandBlock) === -1 && !$$('input:checked', blk).length;
     });
+    var n = activeCount();
+    $('#fcount').textContent = n ? n : '';
+    $('#f-reset').hidden = !n;
+  }
+  function activeCount() {
+    var n = 0;
+    GROUPS.forEach(function (g) { n += state[g.key].length; });
+    if (state.tag) n++;
+    if (state.q) n++;
+    if (state.min != null || state.max != null) n++;
+    return n;
+  }
+
+  /* ---------------- house + collection index ---------------- */
+  function indexRows() {
+    var oneBrand = state.brand.length === 1 ? state.brand[0] : (state.collection.length === 1 && !state.brand.length ? C.collection(state.collection[0]).brand : null);
+    var noneSel = !state.brand.length && !state.collection.length;
+    var h = '<a class="cx-pill" href="shop.html" data-house=""' + (noneSel ? ' aria-current="true"' : '') + '>All houses <small>' + C.all.length + '</small></a>';
+    C.brands.forEach(function (b) {
+      h += '<a class="cx-pill" href="' + A.shopUrl({ brand: b.slug }) + '" data-house="' + b.slug + '"' + (oneBrand === b.slug ? ' aria-current="true"' : '') + '>' + esc(b.name) + ' <small>' + BRAND_N[b.slug] + '</small></a>';
+    });
+    $('#houses').innerHTML = h;
+    var row = $('#colls-row');
+    if (!oneBrand) { row.hidden = true; return; }
+    var br = C.brand(oneBrand);
+    var allOn = !state.collection.length;
+    var c = '<a class="cx-pill" href="' + A.shopUrl({ brand: br.slug }) + '" data-house="' + br.slug + '"' + (allOn ? ' aria-current="true"' : '') + '>All ' + esc(br.name) + '</a>';
+    C.collectionsOf(br.slug).forEach(function (co) {
+      var on = state.collection.length === 1 && state.collection[0] === co.slug;
+      c += '<a class="cx-pill" href="' + A.shopUrl({ collection: co.slug }) + '" data-coll="' + co.slug + '"' + (on ? ' aria-current="true"' : '') + '>' + esc(co.name) + ' <small>' + COLL_N[co.slug] + '</small></a>';
+    });
+    $('#colls-k').textContent = br.name;
+    $('#colls').innerHTML = c;
+    row.hidden = false;
+    var cur = $('#colls [aria-current="true"]');
+    if (cur && cur.offsetLeft > $('#colls').clientWidth - 60) $('#colls').scrollLeft = cur.offsetLeft - 40;
+  }
+  var BRAND_N = {}, COLL_N = {};
+  C.all.forEach(function (w) { BRAND_N[w.brand] = (BRAND_N[w.brand] || 0) + 1; COLL_N[w.collection] = (COLL_N[w.collection] || 0) + 1; });
+
+  /* ---------------- view: grid or catalogue list ---------------- */
+  var VIEW_KEY = 'mrd.shopView';
+  var view = (function () { try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch (e) { return 'grid'; } })();
+  function pad(n) { return n < 10 ? '00' + n : n < 100 ? '0' + n : String(n); }
+  function statusCell(w) {
+    var word = w.status === 'current' ? 'Current' : w.status === 'vintage' ? 'Vintage' : 'Discontinued';
+    var yrs = w.status === 'current' ? 'Since ' + w.year : (w.endYear ? w.year + '–' + w.endYear : 'From ' + w.year);
+    return '<span class="cx-status ' + w.status + '"><b>' + word + '</b><span>' + yrs + '</span></span>';
+  }
+  function row(w, i) {
+    var b = A.brandOf(w), c = A.collOf(w);
+    return '<a class="cx-row" href="' + A.watchUrl(w) + '" aria-label="' + esc(A.label(w) + ', reference ' + w.ref + ', ' + w.dial + ' dial, ' + A.price(w.price)) + '">' +
+      '<span class="cx-lot" aria-hidden="true">No. <b>' + pad(i + 1) + '</b></span>' +
+      '<span class="cx-thumb" aria-hidden="true">' + A.placeholder(w, 'dial') + '</span>' +
+      '<span class="cx-name"><span class="cx-house">' + esc(b.name) + ' · ' + esc(c.name) + '</span><span class="cx-model">' + esc(w.name) + (w.nickname ? ' <em>' + esc(w.nickname) + '</em>' : '') + '</span></span>' +
+      '<span class="cx-ref"><b>' + esc(w.ref) + '</b><span>' + esc(w.sizeLabel || w.size + ' mm') + '</span></span>' +
+      '<span class="cx-desc"><span>' + esc(w.dial) + ' dial</span><span>' + esc(w.material) + '</span></span>' +
+      statusCell(w) +
+      '<span class="cx-price' + (w.price == null ? ' por' : '') + '">' + esc(A.price(w.price)) + '</span>' +
+      '<span class="cx-arrow" aria-hidden="true">' + A.I.arrow + '</span>' +
+    '</a>';
+  }
+  var LHEAD = '<div class="cx-lhead" aria-hidden="true"><span>Lot</span><span></span><span>Watch</span><span>Reference</span><span>Dial &amp; case</span><span class="h-status">Status</span><span>Price</span><span></span></div>';
+  function setView(v) {
+    view = v;
+    try { localStorage.setItem(VIEW_KEY, v); } catch (e) { /* storage unavailable */ }
+    $$('.cx-views button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.view === v); });
+    var g = $('#grid');
+    g.className = v === 'list' ? 'cx-list' : 'cx-grid';
   }
 
   /* ---------------- results ---------------- */
@@ -140,27 +215,35 @@
     if (resetPage) shown = PAGE;
     results = C.all.filter(function (w) { return pass(w); });
     results = state.sort === 'featured' || !SORTS[state.sort] ? featuredSort(results) : results.sort(SORTS[state.sort]);
+    render();
+    $('#f-apply').textContent = 'Show ' + results.length + ' watch' + (results.length === 1 ? '' : 'es');
+    updateCounts();
+    indexRows();
+    chips();
+    heading();
+    sync();
+  }
+
+  function render() {
     var grid = $('#grid');
+    var vis = results.slice(0, shown);
     if (!results.length) {
       grid.innerHTML = '';
       $('#empty').hidden = false;
     } else {
       $('#empty').hidden = true;
-      grid.innerHTML = results.slice(0, shown).map(A.card).join('');
+      grid.innerHTML = view === 'list' ? LHEAD + vis.map(row).join('') : vis.map(function (w) { return A.card(w); }).join('');
       A.hydrate(grid);
     }
-    $('#count').innerHTML = '<strong>' + results.length + '</strong> watch' + (results.length === 1 ? '' : 'es');
+    var n = Math.min(shown, results.length);
+    $('#count').innerHTML = results.length ? 'Showing <strong>' + (n === results.length ? 'all ' + n : '1–' + n) + '</strong> of ' + results.length : 'No watches';
+    $('#ph-count').textContent = '(' + results.length + ')';
     var lm = $('#load-more');
     if (results.length > shown) {
       lm.hidden = false;
-      $('#lm-text').textContent = 'Showing ' + Math.min(shown, results.length) + ' of ' + results.length;
-      $('#lm-bar').style.width = (Math.min(shown, results.length) / results.length * 100) + '%';
+      $('#lm-text').textContent = n + ' of ' + results.length + ' watches';
+      $('#lm-bar').style.transform = 'scaleX(' + (n / results.length).toFixed(4) + ')';
     } else lm.hidden = true;
-    $('#f-apply').textContent = 'Show ' + results.length + ' result' + (results.length === 1 ? '' : 's');
-    updateCounts();
-    chips();
-    heading();
-    sync();
   }
 
   function chips() {
@@ -202,14 +285,14 @@
     } else if (state.metal.length === 1) {
       title = C.materialLabels[state.metal[0]]; eyebrow = 'Shop by material';
     }
-    if (state.q) { title = 'Results for “' + state.q + '”'; eyebrow = 'Search'; crumbs = []; }
-    $('#ph-title').textContent = title;
+    if (state.q) { title = 'Results for “' + state.q + '”'; eyebrow = 'Search the catalogue'; lede = ''; crumbs = []; }
+    $('#ph-title').innerHTML = state.q ? 'Results for <em>“' + esc(state.q) + '”</em>' : esc(title);
     $('#ph-eyebrow').textContent = eyebrow;
     $('#ph-lede').textContent = lede;
     var cr = '<a href="index.html">Home</a><span aria-hidden="true">/</span><a href="shop.html">Watches</a>';
     if (crumbs.length) crumbs.forEach(function (c2, i) { cr += '<span aria-hidden="true">/</span>' + (c2[1] && i < crumbs.length - 1 ? '<a href="' + c2[1] + '">' + esc(c2[0]) + '</a>' : '<span>' + esc(c2[0]) + '</span>'); });
     else if (title !== 'All watches') cr += '<span aria-hidden="true">/</span><span>' + esc(title) + '</span>';
-    $('#crumbs').innerHTML = cr;
+    $('#crumbs').innerHTML = cr.replace('<a href="shop.html">Watches</a>', title === 'All watches' && !crumbs.length ? '<span>Watches</span>' : '<a href="shop.html">Watches</a>');
     document.title = title + ' | ' + window.SITE.name;
   }
 
@@ -226,6 +309,27 @@
   }
 
   /* ---------------- events ---------------- */
+  function clearAll() {
+    GROUPS.forEach(function (g) { state[g.key] = []; });
+    state.tag = ''; state.q = ''; state.min = state.max = null; $('#qs').value = '';
+  }
+  var lastFocus = null;
+  function openFilters() {
+    var f = $('#filters');
+    lastFocus = document.activeElement;
+    f.classList.add('open'); $('#fscrim').classList.add('on'); document.body.classList.add('locked');
+    $('#ftoggle').setAttribute('aria-expanded', 'true');
+    f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-labelledby', 'f-title');
+    setTimeout(function () { var x = $('#filters [data-fclose]'); if (x) x.focus(); }, 60);
+  }
+  function closeFilters() {
+    var f = $('#filters');
+    if (!f.classList.contains('open')) return;
+    f.classList.remove('open'); $('#fscrim').classList.remove('on'); document.body.classList.remove('locked');
+    $('#ftoggle').setAttribute('aria-expanded', 'false');
+    f.removeAttribute('role'); f.removeAttribute('aria-modal');
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
   function bind() {
     $('#filters').addEventListener('change', function (e) {
       var g = e.target.closest('[data-group]');
@@ -245,19 +349,35 @@
       apply(true);
     });
     $('#filters').addEventListener('click', function (e) {
-      var b = e.target.closest('.fgroup > button');
+      var b = e.target.closest('.cx-group > button');
       if (b) { var g = b.parentNode; g.classList.toggle('closed'); b.setAttribute('aria-expanded', !g.classList.contains('closed')); }
-      if (e.target.closest('[data-fclose]')) { $('#filters').classList.remove('open'); document.body.classList.remove('locked'); }
+      if (e.target.closest('#f-reset')) {
+        clearAll(); buildFilters(); apply(true);
+        var h = $('#f-title'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+      }
+      if (e.target.closest('[data-fclose]')) closeFilters();
     });
+    $('#fscrim').addEventListener('click', closeFilters);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFilters(); });
     $('#active').addEventListener('click', function (e) {
       var b = e.target.closest('[data-chip]');
       if (!b) return;
       var k = b.dataset.chip;
-      if (k === 'all') { GROUPS.forEach(function (g) { state[g.key] = []; }); state.tag = ''; state.q = ''; state.min = state.max = null; $('#qs').value = ''; }
+      if (k === 'all') clearAll();
       else if (k === 'tag') state.tag = '';
       else if (k === 'q') { state.q = ''; $('#qs').value = ''; }
       else if (k === 'price') { state.min = state.max = null; }
       else { var v = b.dataset.v; state[k] = state[k].filter(function (x) { return x !== v; }); }
+      buildFilters(); apply(true);
+    });
+    $('#empty-clear').addEventListener('click', function () { clearAll(); buildFilters(); apply(true); });
+    // house / collection quick switch (real links, enhanced in place)
+    $('.cx-index').addEventListener('click', function (e) {
+      var a = e.target.closest('a.cx-pill');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      if (a.dataset.coll != null) { state.collection = [a.dataset.coll]; state.brand = []; }
+      else { state.brand = a.dataset.house ? [a.dataset.house] : []; state.collection = []; }
       buildFilters(); apply(true);
     });
     $('#sort').value = state.sort;
@@ -267,14 +387,29 @@
     qs.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { state.q = qs.value.trim(); apply(true); }, 160); });
     $('#lm-btn').addEventListener('click', function () {
       var before = shown;
-      shown += PAGE; apply(false);
-      var next = $$('#grid .card')[before];
-      if (next) next.querySelector('a').focus({ preventScroll: true });
+      shown += PAGE; render();
+      var items = view === 'list' ? $$('#grid .cx-row') : $$('#grid .card');
+      var next = items[before];
+      if (next) (next.matches('a') ? next : next.querySelector('a')).focus({ preventScroll: true });
     });
-    $('#ftoggle').addEventListener('click', function () { $('#filters').classList.add('open'); document.body.classList.add('locked'); });
+    $('#ftoggle').addEventListener('click', openFilters);
+    $$('.cx-views button').forEach(function (b) {
+      b.addEventListener('click', function () { if (view !== b.dataset.view) { setView(b.dataset.view); render(); } });
+    });
+    window.addEventListener('resize', measure);
+  }
+
+  // sticky offset for the filter column: the height of the sticky site header
+  function measure() {
+    var h = document.querySelector('.site-header'), top = 0;
+    if (h) { var cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') top = Math.round(h.getBoundingClientRect().height); }
+    document.documentElement.style.setProperty('--cat-top', top + 'px');
+    if (window.innerWidth > 980) closeFilters();
   }
 
   buildFilters();
+  setView(view);
   bind();
+  measure();
   apply(true);
 })();

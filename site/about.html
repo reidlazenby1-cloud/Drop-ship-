@@ -5,56 +5,171 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About | Meridian</title>
   <meta name="description" content="An independent retailer of authentic Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG Heuer watches: how we source, authenticate and guarantee every watch.">
-  <meta name="theme-color" content="#111112">
+  <meta name="theme-color" content="#0b0b0c">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/content.css">
 </head>
-<body data-page="about">
+<body data-page="about" data-header="overlay">
   <a class="skip" href="#main">Skip to content</a>
   <div id="app-header"></div>
 
-  <main id="main">
-    <header class="page-head">
+  <main id="main" class="cx">
+    <!-- Hero -->
+    <header class="cx-hero dark grain">
+      <div class="cx-meridian" aria-hidden="true"><span>0&deg;</span></div>
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>About</span></nav>
-        <div style="margin-top:28px"><span class="eyebrow">Our house</span></div>
-        <h1 class="display h1" style="margin-top:14px;max-width:14ch">Independent, by design.</h1>
-        <p class="lede">We are an independent retailer of fine Swiss watches, specialising in six houses: Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG Heuer. Our purpose is simple: to make their catalogues, past and present, available to collectors with the transparency and care such watches deserve.</p>
+        <div class="cx-hero-meta">
+          <nav class="cx-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">About</span></nav>
+          <span class="cx-hide-sm">Six houses &middot; One standard</span>
+        </div>
+        <div class="cx-hero-main">
+          <h1 class="display t-hero cx-title lines reveal">
+            <span class="ln"><span>Independent,</span></span>
+            <span class="ln" style="--i:1"><span><em>by design.</em></span></span>
+          </h1>
+          <nav class="cx-toc reveal" style="--d:.3s" aria-label="On this page">
+            <span class="label">Contents</span>
+            <ol>
+              <li><a href="#purpose"><span>01</span>Our purpose</a></li>
+              <li><a href="#principles"><span>02</span>Principles</a></li>
+              <li><a href="#meridian"><span>03</span>The meridian</a></li>
+              <li><a href="#authenticity"><span>04</span>Authenticity</a></li>
+              <li><a href="#warranty"><span>05</span>Warranty</a></li>
+              <li><a href="#independent"><span>06</span>Disclaimer</a></li>
+            </ol>
+          </nav>
+        </div>
+        <div class="cx-hero-foot">
+          <p class="cx-lede reveal" style="--d:.25s">We are an independent retailer of fine Swiss watches, specialising in six houses: Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG Heuer.</p>
+          <dl class="cx-facts reveal" style="--d:.35s" id="about-facts"></dl>
+        </div>
       </div>
     </header>
 
-    <section class="section">
-      <div class="wrap values">
-        <div class="reveal"><div class="n">01</div><h3>Every reference</h3><p>Current production, recently discontinued models and vintage icons from six houses in one catalogue, with full specifications for each reference so you can compare with confidence.</p></div>
-        <div class="reveal"><div class="n">02</div><h3>Verified, always</h3><p>No watch leaves us without a full authentication: reference and serial, case, dial, hands, bezel, bracelet and movement are checked for originality and consistency.</p></div>
-        <div class="reveal"><div class="n">03</div><h3>Discretion</h3><p>Private enquiries, insured delivery in unmarked packaging and a concierge who knows the watch you&rsquo;re asking about.</p></div>
+    <!-- (01) Manifesto + principles -->
+    <section class="cx-sec" id="purpose" aria-labelledby="manifesto-h">
+      <div class="wrap">
+        <div class="cx-manifesto">
+          <div class="cx-kicker"><span class="idx">(01)</span><span class="label" id="manifesto-h">Our purpose</span></div>
+          <p class="cx-statement reveal">Our purpose is simple: to make the catalogues of six great houses, <em>past and present,</em> available to collectors with the transparency and care such watches deserve.</p>
+        </div>
+
+        <div class="cx-head" id="principles" style="margin-top:clamp(88px,10vw,150px)">
+          <span class="idx">(02)</span>
+          <h2 class="display t-2">Three <em>principles.</em></h2>
+          <span class="label cx-head-aside">Held to every watch</span>
+        </div>
+        <ol class="cx-rows" data-stagger>
+          <li class="cx-row reveal">
+            <span class="cx-row-n">No. 01</span>
+            <h3 class="display t-3">Every reference</h3>
+            <p>Current production, recently discontinued models and vintage icons from six houses in one catalogue, with full specifications for each reference so you can compare with confidence.</p>
+          </li>
+          <li class="cx-row reveal" style="--d:.08s">
+            <span class="cx-row-n">No. 02</span>
+            <h3 class="display t-3">Verified, <em>always</em></h3>
+            <p>No watch leaves us without a full authentication: reference and serial, case, dial, hands, bezel, bracelet and movement are checked for originality and consistency.</p>
+          </li>
+          <li class="cx-row reveal" style="--d:.16s">
+            <span class="cx-row-n">No. 03</span>
+            <h3 class="display t-3">Discretion</h3>
+            <p>Private enquiries, insured delivery in unmarked packaging and a concierge who knows the watch you&rsquo;re asking about.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="split" id="authenticity">
-      <div class="art" id="about-art"></div>
-      <div class="copy reveal">
-        <span class="eyebrow">Authenticity</span>
-        <h2 class="display h2">How we authenticate.</h2>
-        <div class="prose">
-          <ul>
-            <li><strong>Provenance:</strong> every watch is sourced from trusted dealers, collectors and partners, with its history recorded.</li>
-            <li><strong>Exterior:</strong> case, engravings, bezel, crystal, dial printing, hands and bracelet codes are checked against the reference.</li>
-            <li><strong>Movement:</strong> the calibre is inspected, timed on a timegrapher and its amplitude and beat error recorded.</li>
-            <li><strong>Water resistance:</strong> modern watches are pressure-tested before dispatch.</li>
-          </ul>
+    <!-- (03) The meridian: live time -->
+    <section class="cx-sec dark grain cx-live" id="meridian" aria-labelledby="meridian-h">
+      <div class="wrap">
+        <div class="cx-live-grid">
+          <div class="cx-live-copy">
+            <div class="cx-kicker"><span class="idx">(03)</span><span class="label">The name</span></div>
+            <h2 class="display t-1 lines reveal" id="meridian-h"><span class="ln"><span>One</span></span><span class="ln" style="--i:1"><span><em>meridian.</em></span></span></h2>
+            <p class="cx-body reveal">A meridian is the line that time is measured from. The prime meridian at Greenwich is where the world&rsquo;s clocks begin, and it gives us our name: one fixed standard, held to every watch we offer.</p>
+            <p class="cx-body cx-muted reveal">The watch beside this text keeps your local time. Its 24-hour hand reads Greenwich.</p>
+            <dl class="cx-readout reveal">
+              <div><dt>Your time</dt><dd><time data-clock>--:--:--</time></dd></div>
+              <div><dt>Your zone</dt><dd id="zone-name">&nbsp;</dd></div>
+              <div><dt>Greenwich</dt><dd><time data-utc>--:--</time> UTC</dd></div>
+            </dl>
+          </div>
+          <figure class="cx-live-fig reveal">
+            <div class="cx-live-watch" id="live-watch"></div>
+            <figcaption class="cx-cap" id="live-cap"></figcaption>
+          </figure>
+        </div>
+        <div class="cx-scale" id="tz-scale" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- (04) Authenticity -->
+    <section class="cx-sec" id="authenticity" aria-labelledby="auth-h">
+      <div class="wrap cx-auth">
+        <figure class="cx-auth-fig reveal">
+          <div class="cx-auth-media" id="about-art"></div>
+          <figcaption class="cx-cap" id="about-cap"></figcaption>
+        </figure>
+        <div class="cx-auth-body">
+          <div class="cx-kicker"><span class="idx">(04)</span><span class="label">Authenticity</span></div>
+          <h2 class="display t-2 lines reveal" id="auth-h"><span class="ln"><span>How we</span></span><span class="ln" style="--i:1"><span><em>authenticate.</em></span></span></h2>
+          <ol class="cx-steps">
+            <li class="reveal"><span class="cx-step-n">01</span><div><h3>Provenance</h3><p>Every watch is sourced from trusted dealers, collectors and partners, with its history recorded.</p></div></li>
+            <li class="reveal"><span class="cx-step-n">02</span><div><h3>Exterior</h3><p>Case, engravings, bezel, crystal, dial printing, hands and bracelet codes are checked against the reference.</p></div></li>
+            <li class="reveal"><span class="cx-step-n">03</span><div><h3>Movement</h3><p>The calibre is inspected, timed on a timegrapher and its amplitude and beat error recorded.</p></div></li>
+            <li class="reveal"><span class="cx-step-n">04</span><div><h3>Water resistance</h3><p>Modern watches are pressure-tested before dispatch.</p></div></li>
+          </ol>
         </div>
       </div>
     </section>
 
-    <section class="section stone" id="warranty">
-      <div class="wrap prose" style="max-width:900px">
-        <span class="eyebrow">Our warranty</span>
-        <h2 style="margin-top:14px">24 months of cover.</h2>
-        <p>Every watch we sell carries our 24-month warranty against mechanical defects in the movement, in addition to any remaining manufacturer&rsquo;s warranty on recent pieces. If something isn&rsquo;t right, our concierge arranges inspection and repair with an experienced independent watchmaker at no cost to you.</p>
-        <p>The warranty excludes damage from accidents, water ingress on vintage watches, and normal wear to straps, crystals and finishes.</p>
-        <h3>Independent retailer</h3>
-        <p>We are not affiliated with Rolex, Audemars Piguet, Richard Mille, Omega, Panerai or TAG Heuer, nor an authorised dealer of any of them. All brand and model names are trademarks of their respective owners and are used here only to identify the watches we sell. Watches bought from us are covered by our warranty rather than the manufacturer&rsquo;s international guarantee unless the original card is included and still valid.</p>
+    <!-- (05) Warranty -->
+    <section class="cx-sec bone" id="warranty" aria-labelledby="warranty-h">
+      <div class="wrap cx-warranty">
+        <div class="cx-big reveal" aria-hidden="true">
+          <span class="cx-big-n" data-site="warrantyMonths">24</span>
+          <span class="cx-big-l">Months &middot; Movement cover</span>
+        </div>
+        <div class="cx-warranty-body">
+          <div class="cx-kicker"><span class="idx">(05)</span><span class="label">Our warranty</span></div>
+          <h2 class="display t-2 reveal" id="warranty-h"><span data-site="warrantyMonths">24</span> months of <em>cover.</em></h2>
+          <p class="cx-body reveal">Every watch we sell carries our <span data-site="warrantyMonths">24</span>-month warranty against mechanical defects in the movement, in addition to any remaining manufacturer&rsquo;s warranty on recent pieces. If something isn&rsquo;t right, our concierge arranges inspection and repair with an experienced independent watchmaker at no cost to you.</p>
+          <dl class="cx-terms reveal">
+            <div><dt>Covered</dt><dd>Mechanical defects in the movement</dd></div>
+            <div><dt>In addition</dt><dd>Any remaining manufacturer&rsquo;s warranty on recent pieces</dd></div>
+            <div><dt>Excluded</dt><dd>Damage from accidents, water ingress on vintage watches, and normal wear to straps, crystals and finishes</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- (06) Independent retailer -->
+    <section class="cx-sec tight" id="independent" aria-labelledby="indep-h">
+      <div class="wrap">
+        <div class="cx-notice reveal">
+          <div class="cx-kicker"><span class="idx">(06)</span><span class="label">Disclaimer</span></div>
+          <div>
+            <h3 class="display t-3" id="indep-h">Independent retailer</h3>
+            <p>We are not affiliated with Rolex, Audemars Piguet, Richard Mille, Omega, Panerai or TAG Heuer, nor an authorised dealer of any of them. All brand and model names are trademarks of their respective owners and are used here only to identify the watches we sell. Watches bought from us are covered by our warranty rather than the manufacturer&rsquo;s international guarantee unless the original card is included and still valid.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing -->
+    <section class="cx-sec cx-cta" aria-labelledby="cta-h">
+      <div class="wrap">
+        <div class="cx-cta-inner">
+          <h2 class="display t-1 lines reveal" id="cta-h"><span class="ln"><span>Looking for a</span></span><span class="ln" style="--i:1"><span><em>particular</em> reference?</span></span></h2>
+          <div class="cx-cta-side reveal">
+            <p class="cx-body cx-muted">Tell the concierge the reference, dial or year you have in mind. We reply to every enquiry personally.</p>
+            <div class="cx-actions">
+              <a class="btn" href="contact.html">Contact the concierge</a>
+              <a class="btn ghost" href="collections.html">Brands &amp; collections</a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -74,9 +189,7 @@
   <script src="assets/js/photos.js"></script>
   <script src="assets/js/app.js"></script>
   <script>App.boot();</script>
-  <script>
-  App.$('#about-art').innerHTML = App.placeholder(Catalog.find('6239'));
-  App.hydrate(document); App.reveal(document);
-  </script>
+  <script src="assets/js/pages/content.js"></script>
+  <script src="assets/js/pages/about.js"></script>
 </body>
 </html>

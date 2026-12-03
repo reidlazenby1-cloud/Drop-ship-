@@ -5,179 +5,192 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Meridian | Rolex, Audemars Piguet, Richard Mille, Omega, Panerai &amp; TAG Heuer</title>
   <meta name="description" content="Authentic Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG Heuer watches: current, discontinued and vintage. Authenticity guaranteed, insured shipping.">
-  <meta name="theme-color" content="#111112">
+  <meta name="theme-color" content="#0B0B0C">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/home.css">
 </head>
-<body data-page="home">
+<body data-page="home" data-header="overlay">
   <a class="skip" href="#main">Skip to content</a>
   <div id="app-header"></div>
 
   <main id="main">
-    <!-- Hero -->
-    <section class="hero" aria-label="Featured watches">
-      <div class="wrap">
-        <div class="copy">
-          <span class="eyebrow">Six houses · one address</span>
-          <h1 class="display h1">Every icon.<br><em>One address.</em></h1>
-          <p class="lede">Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG Heuer: <strong id="stat-total" style="color:#f0ebe2;font-weight:500">350</strong> references across <span id="stat-coll">39</span> collections, current, discontinued and vintage. Each watch is authenticated, inspected and delivered fully insured.</p>
-          <div class="actions">
+
+    <!-- Hero: live time, one watch per house -->
+    <section class="h-hero" aria-labelledby="hero-h">
+      <div class="wrap h-hero-in">
+        <div class="h-hero-top">
+          <span class="label">51°28′38″N · 0°00′05″W</span>
+          <span class="label h-hero-top-mid">Longitude 0°, the prime meridian</span>
+          <span class="label h-hero-clock"><span class="h-dot" aria-hidden="true"></span>Your time <time id="hero-time" class="h-hero-time">--:--:--</time> <span id="hero-tz"></span></span>
+        </div>
+
+        <div class="h-hero-copy">
+          <p class="label brass h-hero-kicker"><span id="hero-total">353</span> references · six houses</p>
+          <h1 class="display t-hero lines reveal h-hero-title" id="hero-h">
+            <span class="ln"><span>Measured</span></span>
+            <span class="ln"><span>from <em>here.</em></span></span>
+          </h1>
+          <p class="h-hero-lede reveal">Greenwich gave the world a line to set its clocks by. Meridian gathers the watches the world sets its standards by: Rolex, Audemars Piguet, Richard Mille, Omega, Panerai and TAG&nbsp;Heuer. Current, discontinued and vintage, each authenticated before it ships.</p>
+          <div class="h-hero-cta reveal">
             <a class="btn light" href="shop.html">Shop all watches</a>
-            <a class="btn ghost-light" href="collections.html">Explore the brands</a>
+            <a class="btn ghost" href="#houses">Explore the houses</a>
           </div>
         </div>
-        <div class="hero-art" id="hero-art"></div>
+
+        <div class="h-hero-stage" id="hero-stage">
+          <div class="h-hero-meridian" aria-hidden="true"></div>
+          <svg class="h-ring" viewBox="0 0 600 600" aria-hidden="true" id="hero-ring"></svg>
+          <div class="h-hero-slides" id="hero-slides"></div>
+        </div>
       </div>
-      <div class="hero-meta">
-        <div class="wrap">
-          <div class="hero-caption" id="hero-caption" aria-live="polite"></div>
-          <div class="hero-dots" id="hero-dots"></div>
+
+      <div class="wrap h-hero-foot">
+        <div class="h-hero-count label"><span id="hero-n">01</span><span class="h-sep">/</span><span id="hero-of">06</span></div>
+        <div class="h-hero-progress" id="hero-dots" role="group" aria-label="Choose a featured watch"></div>
+        <div class="h-hero-caption" id="hero-caption" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Marquee of houses -->
+    <section class="h-marquee" aria-label="The six houses">
+      <div class="marquee"><div class="marquee-track" id="marquee-track"></div></div>
+    </section>
+
+    <!-- (01) The houses -->
+    <section class="section h-houses" id="houses" aria-labelledby="houses-h">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="idx">(01)</span>
+          <h2 class="display t-2" id="houses-h">The <em>houses</em></h2>
+          <p class="aside">Six names that set the standard in their field, from Geneva to Florence. Choose a house to see every reference we hold.</p>
+        </div>
+        <div class="h-house-wrap" id="house-wrap">
+          <ol class="h-house-list" id="house-list"></ol>
+          <div class="h-house-preview" id="house-preview" aria-hidden="true"></div>
         </div>
       </div>
     </section>
 
-    <!-- Trust strip -->
-    <section class="trust" aria-label="Our guarantees">
+    <!-- (02) New arrivals -->
+    <section class="section h-new" aria-labelledby="new-h">
       <div class="wrap">
-        <div class="item"><svg viewBox="0 0 32 32"><path d="M16 3 5 7v8c0 7 4.7 11.6 11 14 6.3-2.4 11-7 11-14V7L16 3z"/><path d="m11 16 3.5 3.5L21 13"/></svg><div><strong>Authenticity guaranteed</strong><span>Every watch verified before dispatch</span></div></div>
-        <div class="item"><svg viewBox="0 0 32 32"><circle cx="16" cy="13" r="7"/><path d="m11.5 18.5-2.5 10 7-3.5 7 3.5-2.5-10"/><path d="m13 13 2 2 4-4"/></svg><div><strong>24-month warranty</strong><span>On every watch we sell</span></div></div>
-        <div class="item"><svg viewBox="0 0 32 32"><path d="M3 8h16v14H3zM19 13h6l4 5v4h-10"/><circle cx="9" cy="24" r="2.5"/><circle cx="24" cy="24" r="2.5"/></svg><div><strong>Insured delivery</strong><span>Complimentary, signature required</span></div></div>
-        <div class="item"><svg viewBox="0 0 32 32"><path d="M6 12h15a6 6 0 0 1 0 12h-9"/><path d="m11 7-5 5 5 5"/></svg><div><strong>14-day returns</strong><span>Unworn, in original condition</span></div></div>
-      </div>
-    </section>
-
-    <!-- Brands -->
-    <section class="section" aria-labelledby="brands-h">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow">The houses</span>
-            <h2 class="display h2" id="brands-h">Shop by brand</h2>
-          </div>
-          <a class="link-arrow" href="collections.html">Brands &amp; collections <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
-        </div>
-        <div class="brand-grid" id="brand-grid"></div>
-      </div>
-    </section>
-
-    <!-- New releases -->
-    <section class="section stone" aria-labelledby="new-h">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow">Novelties 2025 &ndash; 2026</span>
-            <h2 class="display h2" id="new-h">New releases</h2>
-          </div>
-          <div style="display:flex;gap:26px;align-items:center">
-            <a class="link-arrow" href="shop.html?tag=new">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
-            <div class="rail-nav" data-rail="rail-new"><button data-dir="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-dir="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        <div class="sec-head reveal">
+          <span class="idx">(02)</span>
+          <h2 class="display t-2" id="new-h">New <em>arrivals</em></h2>
+          <div class="aside h-aside-row">
+            <a class="link-arrow" href="shop.html?tag=new">View all novelties</a>
+            <div class="rail-nav" data-rail="rail-new"><button data-dir="prev" aria-label="Previous watches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-dir="next" aria-label="Next watches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
           </div>
         </div>
         <div class="rail" id="rail-new"></div>
       </div>
     </section>
 
-    <!-- Collections -->
-    <section class="section" aria-labelledby="coll-h">
+    <!-- (03) The icons: sticky showcase -->
+    <section class="section dark h-icons" aria-labelledby="icons-h">
       <div class="wrap">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow">Shop by collection</span>
-            <h2 class="display h2" id="coll-h">The icons</h2>
+        <div class="sec-head reveal">
+          <span class="idx">(03)</span>
+          <h2 class="display t-2" id="icons-h">The <em>icons</em></h2>
+          <p class="aside">Seven watches that defined their categories, and the reasons they still do.</p>
+        </div>
+        <div class="h-icons-grid">
+          <div class="h-icons-stage" aria-hidden="true">
+            <div class="h-icons-sticky">
+              <svg class="h-ring" viewBox="0 0 600 600" id="icons-ring"></svg>
+              <div class="h-icons-renders" id="icons-renders"></div>
+              <div class="h-icons-meta">
+                <span class="label"><span id="icons-n">01</span> / <span id="icons-of">07</span></span>
+                <span class="label" id="icons-name"></span>
+              </div>
+            </div>
           </div>
-          <a class="link-arrow" href="collections.html">All collections <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
+          <ol class="h-chapters" id="icons-chapters"></ol>
         </div>
-        <div class="coll-grid" id="coll-grid"></div>
       </div>
     </section>
 
-    <!-- Icons split -->
-    <section class="split" aria-labelledby="icons-h">
-      <div class="art" id="icons-art"></div>
-      <div class="copy reveal">
-        <span class="eyebrow">Tool watches</span>
-        <h2 class="display h2" id="icons-h">Built for a purpose.<br>Kept for a lifetime.</h2>
-        <p class="lede">Watches designed for divers, astronauts and racing drivers set the standards their categories are still measured by. We hold every generation, from the first ceramic bezels to today&rsquo;s chronometer movements.</p>
-        <div class="icons-list">
-          <a href="shop.html?collection=submariner"><strong>Submariner</strong><span>Rolex &middot; since 1953</span></a>
-          <a href="shop.html?collection=speedmaster"><strong>Speedmaster</strong><span>Omega &middot; since 1957</span></a>
-          <a href="shop.html?collection=monaco"><strong>Monaco</strong><span>TAG Heuer &middot; since 1969</span></a>
-        </div>
-        <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="shop.html?style=diver">Divers&rsquo; watches</a><a class="btn outline" href="shop.html?style=chronograph">Chronographs</a></div>
-      </div>
-    </section>
-
-    <!-- Most wanted -->
-    <section class="section" aria-labelledby="best-h">
+    <!-- Numbers -->
+    <section class="section bone tight h-numbers" aria-label="Meridian in numbers">
       <div class="wrap">
-        <div class="section-head center reveal">
-          <span class="eyebrow">Most wanted</span>
-          <h2 class="display h2" id="best-h">The references everyone asks for</h2>
-          <p class="lede">The watches with the longest waiting lists at authorised dealers, available now, unworn or in excellent pre-owned condition.</p>
-        </div>
-        <div class="grid" id="grid-best"></div>
+        <div class="h-stats" id="stats"></div>
       </div>
     </section>
 
-    <!-- Vintage -->
-    <section class="section dark" aria-labelledby="vint-h">
+    <!-- (04) Most wanted -->
+    <section class="section h-best" aria-labelledby="best-h">
       <div class="wrap">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow">Vintage &amp; collectables</span>
-            <h2 class="display h2" id="vint-h">Watches with a past.</h2>
-            <p class="lede" style="margin-top:14px">Tropical dials, gilt printing, patinated tritium. Each vintage piece is documented individually, with detailed photographs and provenance on request.</p>
+        <div class="sec-head reveal">
+          <span class="idx">(04)</span>
+          <h2 class="display t-2" id="best-h">Most <em>wanted</em></h2>
+          <div class="aside h-aside-row">
+            <p>The references with the longest waiting lists, available now.</p>
+            <a class="link-arrow" href="shop.html?tag=bestseller">Shop the list</a>
           </div>
-          <div style="display:flex;gap:26px;align-items:center">
-            <a class="link-arrow" href="shop.html?status=vintage" style="color:var(--paper)">Shop vintage <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
-            <div class="rail-nav" data-rail="rail-vintage"><button data-dir="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-dir="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        </div>
+        <div class="h-grid" id="grid-best"></div>
+      </div>
+    </section>
+
+    <!-- (05) Vintage -->
+    <section class="section dark grain h-vintage" aria-labelledby="vint-h">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="idx">(05)</span>
+          <h2 class="display t-2" id="vint-h">Watches with <em>a past</em></h2>
+        </div>
+        <div class="h-vint-intro">
+          <p class="h-vint-lede reveal">Tropical dials that faded to brown in the sun. Gilt printing, tritium that has turned the colour of old ivory, bezels worn soft at the edges. A vintage watch is a document of the years it has lived through, and no two are alike.</p>
+          <div class="h-vint-side reveal">
+            <p>Each piece is described individually, with detailed photographs and provenance available on request.</p>
+            <div class="h-aside-row">
+              <a class="link-arrow" href="shop.html?status=vintage">Shop vintage</a>
+              <div class="rail-nav" data-rail="rail-vintage"><button data-dir="prev" aria-label="Previous vintage watches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-dir="next" aria-label="Next vintage watches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+            </div>
           </div>
         </div>
         <div class="rail" id="rail-vintage"></div>
       </div>
     </section>
 
-    <!-- Royal Oak split -->
-    <section class="split reverse" aria-labelledby="ro-h">
-      <div class="art" id="ro-art"></div>
-      <div class="copy reveal">
-        <span class="eyebrow">Audemars Piguet Royal Oak</span>
-        <h2 class="display h2" id="ro-h">The steel watch<br>that changed everything.</h2>
-        <p class="lede">G&eacute;rald Genta&rsquo;s 1972 design: an octagonal bezel held by eight hexagonal screws, a hand-finished integrated bracelet and the Tapisserie dial. From the Jumbo Extra-Thin to the Offshore chronographs.</p>
-        <div style="display:flex;gap:14px;flex-wrap:wrap"><a class="btn" href="shop.html?collection=royal-oak">Shop Royal Oak</a><a class="btn outline" href="shop.html?brand=audemars-piguet">All Audemars Piguet</a></div>
-      </div>
-    </section>
-
-    <!-- How it works -->
-    <section class="section stone" aria-labelledby="how-h">
+    <!-- (06) Concierge clocks -->
+    <section class="section h-concierge" aria-labelledby="conc-h">
       <div class="wrap">
-        <div class="section-head reveal">
-          <div>
-            <span class="eyebrow">How it works</span>
-            <h2 class="display h2" id="how-h">From our hands to your wrist.</h2>
+        <div class="sec-head reveal">
+          <span class="idx">(06)</span>
+          <h2 class="display t-2" id="conc-h">Concierge in every <em>time zone</em></h2>
+          <p class="aside">Wherever the watch is, and wherever you are, one conversation handles the sourcing, the paperwork and the insured delivery.</p>
+        </div>
+        <div class="h-clocks" id="clocks"></div>
+        <div class="h-conc-cta reveal">
+          <p class="display t-3">Looking for a specific reference, dial or year? <em>Ask us.</em></p>
+          <div class="h-conc-actions">
+            <a class="btn" href="contact.html">Contact the concierge</a>
+            <span class="label" id="conc-hours"></span>
           </div>
         </div>
-        <div class="steps">
-          <div class="step reveal"><div class="n">01</div><h3>Choose</h3><p>Browse the full catalogue or ask our concierge to source a specific reference, dial or year.</p></div>
-          <div class="step reveal"><div class="n">02</div><h3>Authenticate</h3><p>Serial and reference checked, movement inspected, and the watch timed and pressure-tested before it leaves.</p></div>
-          <div class="step reveal"><div class="n">03</div><h3>Deliver</h3><p>Shipped fully insured in discreet packaging, signature required, with tracking door to door.</p></div>
-          <div class="step reveal"><div class="n">04</div><h3>Enjoy</h3><p>Covered by our 24-month warranty, with 14 days to return any unworn watch in original condition.</p></div>
-        </div>
       </div>
     </section>
 
-    <!-- Newsletter -->
-    <section class="section newsletter" aria-labelledby="nl-h">
-      <div class="wrap reveal">
-        <span class="eyebrow">Private list</span>
-        <h2 class="display h2" id="nl-h" style="margin-top:14px">First access to rare arrivals.</h2>
-        <p class="lede" style="margin:16px auto 0">Allocation pieces, vintage finds and new releases from all six houses are offered to our list before they appear online.</p>
-        <form data-newsletter>
-          <label class="sr-only" for="nl">Email address</label>
-          <input id="nl" type="email" placeholder="Your email address" required>
-          <button type="submit">Subscribe</button>
-        </form>
-        <p class="form-note">No spam. Unsubscribe at any time.</p>
+    <!-- (07) Private list -->
+    <section class="section bone h-list" aria-labelledby="nl-h">
+      <div class="wrap h-list-in">
+        <div class="h-list-head">
+          <span class="idx">(07)</span>
+          <h2 class="display t-1 lines reveal" id="nl-h"><span class="ln"><span>First word on</span></span><span class="ln"><span><em>rare arrivals.</em></span></span></h2>
+        </div>
+        <div class="h-list-form reveal">
+          <p>Allocation pieces, vintage finds and new releases from all six houses go to the private list before they appear online.</p>
+          <form data-newsletter class="h-form">
+            <label class="label" for="nl">Email address</label>
+            <div class="h-form-row">
+              <input id="nl" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+              <button class="btn" type="submit">Join the list</button>
+            </div>
+            <p class="label h-form-note">No spam. Unsubscribe at any time.</p>
+          </form>
+        </div>
       </div>
     </section>
   </main>

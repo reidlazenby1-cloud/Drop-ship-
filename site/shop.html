@@ -8,55 +8,70 @@
   <meta name="theme-color" content="#111112">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
-  <style>@media (min-width: 981px) { .mobile-only { display: none; } }</style>
+  <link rel="stylesheet" href="assets/css/catalog.css">
 </head>
 <body data-page="shop">
   <a class="skip" href="#grid">Skip to results</a>
   <div id="app-header"></div>
 
-  <main id="main">
-    <header class="page-head">
+  <main id="main" class="cx">
+    <header class="cx-head">
       <div class="wrap">
-        <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>All watches</span></nav>
-        <div style="margin-top:28px"><span class="eyebrow" id="ph-eyebrow">The complete catalogue</span></div>
-        <h1 class="display h2" id="ph-title">All watches</h1>
-        <p class="lede" id="ph-lede"></p>
+        <div class="cx-head-top">
+          <nav class="cx-crumbs" id="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Watches</span></nav>
+          <span class="cx-coord" aria-hidden="true">51&deg;28&prime;38&Prime;N &middot; 0&deg;00&prime;05&Prime;W</span>
+        </div>
+        <div class="cx-intro">
+          <h1 class="cx-title"><span id="ph-title">All watches</span><span class="cx-count" id="ph-count"></span></h1>
+          <div class="cx-aside">
+            <span class="cx-eyebrow" id="ph-eyebrow">The complete catalogue</span>
+            <p id="ph-lede"></p>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <nav class="cx-index" aria-label="Houses and collections">
+          <div class="cx-index-row"><span class="cx-k">House</span><div class="cx-pills" id="houses"></div></div>
+          <div class="cx-index-row" id="colls-row" hidden><span class="cx-k" id="colls-k">Collections</span><div class="cx-pills" id="colls"></div></div>
+        </nav>
       </div>
     </header>
 
-    <div class="wrap shop">
-      <aside class="filters" id="filters" aria-label="Filters"></aside>
-      <section aria-label="Results">
-        <div class="toolbar">
-          <div style="display:flex;gap:16px;align-items:center">
-            <button class="btn outline filter-toggle" id="ftoggle" style="height:42px;padding:0 18px">Filter</button>
-            <span class="count" id="count" aria-live="polite"></span>
-          </div>
-          <div class="right">
-            <label class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="sr-only">Search within results</span><input id="qs" type="search" placeholder="Brand, model, reference or nickname"></label>
-            <label class="select"><span class="sr-only">Sort by</span>
-              <select id="sort">
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="ref">Reference</option>
-              </select>
-            </label>
+    <div class="wrap cx-body">
+      <aside class="cx-filters" id="filters" aria-label="Filters"></aside>
+      <div class="cx-scrim" id="fscrim" aria-hidden="true"></div>
+      <section class="cx-results" aria-label="Results">
+        <div class="cx-toolbar">
+          <button class="cx-ftoggle" id="ftoggle" type="button" aria-controls="filters" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filter<b id="fcount"></b></button>
+          <span class="cx-shown" id="count" aria-live="polite"></span>
+          <label class="cx-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="sr-only">Search within results</span><input id="qs" type="search" placeholder="Model, reference or nickname" autocomplete="off"></label>
+          <label class="cx-sort"><span class="cx-k">Sort</span><span class="sr-only">Sort by</span>
+            <select id="sort">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price, low to high</option>
+              <option value="price-desc">Price, high to low</option>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="ref">Reference</option>
+            </select>
+          </label>
+          <div class="cx-views" role="group" aria-label="View">
+            <button type="button" data-view="grid" aria-pressed="true" title="Grid view"><span class="sr-only">Grid view</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="1.5" width="5" height="5"/><rect x="1.5" y="9.5" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/></svg></button>
+            <button type="button" data-view="list" aria-pressed="false" title="Catalogue list view"><span class="sr-only">List view</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3.5h14M1 8h14M1 12.5h14"/></svg></button>
           </div>
         </div>
-        <div class="active-filters" id="active"></div>
-        <div class="grid cols-3" id="grid" tabindex="-1"></div>
-        <div class="empty" id="empty" hidden>
-          <h3>No watches match these filters</h3>
-          <p class="lede" style="margin:0 auto 24px">Try removing a filter, or ask our concierge to source the exact reference you&rsquo;re looking for.</p>
-          <a class="btn outline" href="contact.html">Contact the concierge</a>
+        <div class="cx-chips" id="active"></div>
+        <div class="cx-grid" id="grid" tabindex="-1"></div>
+        <div class="cx-empty" id="empty" hidden>
+          <span class="cx-mono" style="color:var(--brass)">No matches</span>
+          <h2>Nothing in the catalogue matches <em>these filters.</em></h2>
+          <p>Try removing a filter, or ask our concierge to source the exact reference you&rsquo;re looking for.</p>
+          <div class="cx-btns"><button class="cx-btn-ghost" type="button" data-chip="all" id="empty-clear">Clear all filters</button><a class="cx-btn-ghost" href="contact.html">Contact the concierge</a></div>
         </div>
-        <div class="load-more" id="load-more" hidden>
-          <span id="lm-text"></span>
-          <div class="bar"><i id="lm-bar"></i></div>
-          <button class="btn outline" id="lm-btn">Load more</button>
+        <div class="cx-more" id="load-more" hidden>
+          <span class="cx-shown2" id="lm-text"></span>
+          <div class="cx-bar" aria-hidden="true"><i id="lm-bar"></i></div>
+          <button class="cx-btn-ghost" id="lm-btn" type="button">Load more watches</button>
         </div>
       </section>
     </div>

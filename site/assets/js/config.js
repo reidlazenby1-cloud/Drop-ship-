@@ -13,6 +13,11 @@ window.SITE = {
   // Set to 'external' and fill checkoutUrl to hand off to Shopify, Stripe, etc.
   checkoutMode: 'enquiry',
   checkoutUrl: '',
+  // TEMPORARY: shows one flat price for every watch of a brand. The real catalogue
+  // prices are untouched in assets/js/catalog/<brand>.js; delete a line here to restore them.
+  priceOverride: {
+    'rolex': 515
+  },
   freeShippingNote: 'Complimentary insured shipping',
   warrantyMonths: 24,
   returnDays: 14

@@ -53,6 +53,9 @@
     e.collectionName = c.name || e.collection;
     // drop a nickname that the model name already spells out ("RM 011 Felipe Massa" + "Felipe Massa")
     if (e.nickname && e.name.toLowerCase().indexOf(e.nickname.split(' \u00b7 ')[0].toLowerCase()) > -1) e.nickname = '';
+    // temporary flat prices per brand (SITE.priceOverride); the catalogue price is kept in listPrice
+    var flat = (global.SITE && global.SITE.priceOverride || {})[e.brand];
+    if (flat != null) { e.listPrice = e.price; e.price = flat; }
     byId[e.id] = e;
   });
 

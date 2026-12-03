@@ -1417,10 +1417,10 @@
     ctx.add('<filter id="' + shadow + '" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.6" dy="2.6" stdDeviation="1.6" flood-color="#000" flood-opacity=".45"/></filter>');
     var hourA = 304.8, minA = 57.6, secA = s.chrono ? 0 : 216;
     var out = '<g filter="url(#' + shadow + ')">';
-    if (s.gmt) out += handGroup(gmtHand(ctx, s, D), 105);
-    out += handGroup(handShape(ctx, s, D, 'hour'), hourA);
-    out += handGroup(handShape(ctx, s, D, 'minute'), minA);
-    if (!s.noSeconds && !s.smallSeconds9 && !(s.smallSeconds && !s.chrono)) out += handGroup(secondsHand(ctx, s, D), secA);
+    if (s.gmt) out += handGroup(gmtHand(ctx, s, D), 105).replace('<g ', '<g data-hand="gmt" ');
+    out += handGroup(handShape(ctx, s, D, 'hour'), hourA).replace('<g ', '<g data-hand="h" ');
+    out += handGroup(handShape(ctx, s, D, 'minute'), minA).replace('<g ', '<g data-hand="m" ');
+    if (!s.noSeconds && !s.smallSeconds9 && !(s.smallSeconds && !s.chrono)) out += handGroup(secondsHand(ctx, s, D), secA).replace('<g ', '<g data-hand="' + (s.chrono ? 'c' : 's') + '" ');
     out += '<circle cx="' + CX + '" cy="' + CY + '" r="' + f(D * 0.05) + '" fill="' + ctx.grad(s.hands.metal, 'polish') + '"/>';
     out += '<circle cx="' + CX + '" cy="' + CY + '" r="' + f(D * 0.018) + '" fill="' + ctx.flat(s.hands.metal, 2) + '"/>';
     out += '</g>';
@@ -1699,5 +1699,35 @@
     return '<svg ' + attrs + '><defs>' + ctx.defs.join('') + '</defs>' + body + '</svg>';
   }
 
-  global.WatchRender = { svg: svg, METALS: METALS, mix: mix };
+  /*
+   * Live time: WatchRender.live(container) sets the hands of every watch inside
+   * the container to the current local time and keeps them moving (seconds sweep
+   * smoothly). Returns a stop() function. Hands rotate about the dial centre, so
+   * a watch drawn with the default viewBox keeps its centre at (CX, CY).
+   */
+  function live(root) {
+    var stopped = false, reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function set(g, deg) {
+      var t = g.getAttribute('transform') || '', m = t.match(/rotate\([^ ]+ ([^ ]+) ([^)]+)\)/);
+      if (m) g.setAttribute('transform', 'rotate(' + deg.toFixed(2) + ' ' + m[1] + ' ' + m[2] + ')');
+    }
+    function frame() {
+      if (stopped) return;
+      var d = new Date(), ms = d.getMilliseconds(), sec = d.getSeconds() + (reduce ? 0 : ms / 1000);
+      var min = d.getMinutes() + sec / 60, hr = (d.getHours() % 12) + min / 60;
+      var nodes = root.querySelectorAll('[data-hand]');
+      for (var i = 0; i < nodes.length; i++) {
+        var k = nodes[i].getAttribute('data-hand');
+        if (k === 'h') set(nodes[i], hr * 30);
+        else if (k === 'm') set(nodes[i], min * 6);
+        else if (k === 's') set(nodes[i], sec * 6);
+        else if (k === 'gmt') set(nodes[i], ((d.getUTCHours() + min / 60) % 24) * 15);
+      }
+      if (reduce) setTimeout(frame, 1000); else global.requestAnimationFrame(frame);
+    }
+    frame();
+    return function stop() { stopped = true; };
+  }
+
+  global.WatchRender = { svg: svg, live: live, METALS: METALS, mix: mix };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -124,6 +124,7 @@
   function updateCounts() {
     $$('[data-count="bag"]').forEach(function (e) { e.textContent = bag.length || ''; e.dataset.n = bag.length; });
     $$('[data-count="wish"]').forEach(function (e) { e.textContent = wish.length || ''; e.dataset.n = wish.length; });
+    $$('[data-count-label="bag"]').forEach(function (e) { e.textContent = bag.length ? '(' + bag.length + ')' : ''; });
   }
 
   /* ---------------- cards ---------------- */
@@ -135,20 +136,22 @@
     else if (b.length === 0 && w.condition === 'Unworn') b.push('<span class="badge">Unworn</span>');
     return b.slice(0, 2).join('');
   }
-  function card(w) {
+  function card(w, opts) {
+    if (typeof opts !== 'object' || opts === null) opts = {}; // also safe as an Array.map callback
     var hasPhoto = photosOf(w).length > 0;
-    return '<article class="card' + (hasPhoto ? ' has-photo' : '') + '">' +
+    return '<article class="card' + (hasPhoto ? ' has-photo' : '') + (opts.dark ? ' on-dark' : '') + '">' +
       '<a class="media" href="' + watchUrl(w) + '" aria-label="' + esc(label(w)) + ', ' + esc(w.dial) + '">' +
         '<div class="badges">' + badges(w) + '</div>' +
         placeholder(w, null, null, true) +
-        '<span class="quick">View details</span>' +
+        '<span class="quick">View ' + I.arrow + '</span>' +
       '</a>' +
       '<button class="wish' + (inWish(w.id) ? ' on' : '') + '" data-wish="' + esc(w.id) + '" aria-pressed="' + inWish(w.id) + '" aria-label="Save to wishlist">' + I.heart + '</button>' +
       '<a class="body" href="' + watchUrl(w) + '" tabindex="-1">' +
-        '<span class="coll"><strong>' + esc(brandOf(w).name) + '</strong> · ' + esc(collOf(w).name) + '</span>' +
+        '<span class="coll"><strong>' + esc(brandOf(w).name) + '</strong> — ' + esc(collOf(w).name) + '</span>' +
         '<span class="title">' + esc(w.name) + (w.nickname ? ' <span class="nick">' + esc(w.nickname) + '</span>' : '') + '</span>' +
-        '<span class="spec">Ref. ' + esc(w.ref) + ' · ' + esc(w.sizeLabel || (w.size + ' mm')) + ' · ' + esc(w.dial) + '</span>' +
-        '<span class="price">' + (w.price == null ? '<span class="por">Price on request</span>' : price(w.price)) + '</span>' +
+        '<span class="spec">Ref. ' + esc(w.ref) + ' · ' + esc(w.dial) + '</span>' +
+        '<span class="foot"><span class="price">' + (w.price == null ? '<span class="por">Price on request</span>' : price(w.price)) + '</span>' +
+        '<span class="size">' + esc(w.sizeLabel || (w.size + ' mm')) + '</span></span>' +
       '</a>' +
     '</article>';
   }
@@ -160,33 +163,38 @@
     return Catalog.collectionsOf(brand).map(function (c) { return [c, countIn(c.slug)]; })
       .sort(function (a, b) { return b[1] - a[1]; }).slice(0, n).map(function (x) { return x[0]; });
   }
+  var COORD = '51°28′38″N · 0°00′05″W';
+  var MARK = '<svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><line x1="13" y1="0.5" x2="13" y2="25.5"/></svg>';
+  function logo() {
+    return '<a class="logo" href="index.html" aria-label="' + esc(SITE.name) + ' home">' + MARK + '<span class="word">' + esc(SITE.name) + '</span><span class="sub">' + esc(SITE.tagline) + '</span></a>';
+  }
   function header(page) {
     var a = function (p) { return page === p ? ' active' : ''; };
     var cols = Catalog.brands.map(function (b) {
-      return '<div class="mega-col"><a class="mega-brand" href="' + shopUrl({ brand: b.slug }) + '">' + esc(b.name) + '<small>' + countBrand(b.slug) + ' watches</small></a><ul>' +
+      return '<div class="mega-col"><a class="mega-brand" href="' + shopUrl({ brand: b.slug }) + '">' + esc(b.name) + '<small>' + countBrand(b.slug) + ' watches · ' + esc(b.origin || '') + '</small></a><ul>' +
         topCollections(b.slug, 6).map(function (c) { return '<li><a href="' + shopUrl({ collection: c.slug }) + '">' + esc(c.name) + '</a></li>'; }).join('') +
-        '<li class="all"><a href="' + shopUrl({ brand: b.slug }) + '">All ' + esc(b.name) + '</a></li></ul></div>';
+        '<li class="all"><a href="' + shopUrl({ brand: b.slug }) + '">All ' + esc(b.name) + ' →</a></li></ul></div>';
     }).join('');
-    var announce = '<div class="announce" role="note"><div class="wrap">' +
-      '<span>' + esc(SITE.freeShippingNote) + '</span>' +
-      '<span>' + SITE.warrantyMonths + '-month warranty</span>' +
-      '<span>Authenticity guaranteed</span>' +
-      '<span>' + SITE.returnDays + '-day returns</span></div></div>';
-    return announce + '<header class="site-header"><div class="wrap bar">' +
+    var utility = '<div class="utility" role="note"><div class="wrap">' +
+      '<span class="u-left">' + COORD + '</span>' +
+      '<span class="u-mid"><span>' + esc(SITE.freeShippingNote) + '</span><span><i>/</i>' + SITE.warrantyMonths + '-month warranty</span><span><i>/</i>' + SITE.returnDays + '-day returns</span></span>' +
+      '<span class="u-right"><span class="dot-live" aria-hidden="true"></span><span>Local time <span data-clock>--:--:--</span></span></span>' +
+      '</div></div>';
+    return utility + '<header class="site-header"><div class="wrap bar">' +
       '<nav class="nav-left" aria-label="Primary">' +
         '<button class="icon-btn menu-toggle" data-open="mnav" aria-label="Open menu">' + I.menu + '</button>' +
-        '<a class="nav-link' + a('shop') + '" href="shop.html">Shop all</a>' +
-        '<div class="has-mega"><a class="nav-link' + a('collections') + '" href="collections.html">Brands</a>' +
-          '<div class="mega" role="region" aria-label="Brands and collections"><div class="wrap mega-brands">' + cols + '</div></div>' +
+        '<a class="nav-link' + a('shop') + '" href="shop.html">Watches</a>' +
+        '<div class="has-mega"><a class="nav-link' + a('collections') + '" href="collections.html">Houses</a>' +
+          '<div class="mega" role="region" aria-label="Houses and collections"><div class="wrap mega-brands">' + cols + '</div></div>' +
         '</div>' +
         '<a class="nav-link' + a('new') + '" href="' + shopUrl({ tag: 'new' }) + '">New</a>' +
         '<a class="nav-link' + a('vintage') + '" href="' + shopUrl({ status: 'vintage' }) + '">Vintage</a>' +
       '</nav>' +
-      '<a class="logo" href="index.html" aria-label="' + esc(SITE.name) + ' home"><span class="word">' + esc(SITE.name) + '</span><span class="sub">' + esc(SITE.tagline) + '</span></a>' +
+      logo() +
       '<div class="nav-right">' +
-        '<a class="nav-link' + a('about') + '" href="about.html">About</a>' +
-        '<a class="nav-link' + a('contact') + '" href="contact.html">Contact</a>' +
-        '<button class="icon-btn" data-open="search" aria-label="Search">' + I.search + '</button>' +
+        '<a class="nav-link' + a('about') + '" href="about.html">Maison</a>' +
+        '<a class="nav-link' + a('contact') + '" href="contact.html">Concierge</a>' +
+        '<button class="icon-btn search-btn" data-open="search" aria-label="Search">' + I.search + '<span>Search</span><kbd>/</kbd></button>' +
         '<a class="icon-btn" href="wishlist.html" aria-label="Wishlist">' + I.heart + '<span class="count" data-count="wish"></span></a>' +
         '<button class="icon-btn" data-open="bag" aria-label="Shopping bag">' + I.bag + '<span class="count" data-count="bag"></span></button>' +
       '</div>' +
@@ -200,8 +208,9 @@
     }).join('');
     return '<div class="mobile-nav" id="mnav" aria-hidden="true"><div class="scrim" data-close></div><div class="panel" role="dialog" aria-label="Menu">' +
       '<button class="close-x close" data-close aria-label="Close menu">' + I.close + '</button>' +
-      '<nav><a href="shop.html">Shop all</a><a href="' + shopUrl({ tag: 'new' }) + '">New arrivals</a><a href="' + shopUrl({ status: 'vintage' }) + '">Vintage</a><a href="collections.html">Brands</a><a href="wishlist.html">Wishlist</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>' +
-      '<div class="mnav-brands"><span class="eyebrow muted">Shop by brand</span>' + brands + '</div>' +
+      '<p class="m-coord">' + COORD + '</p>' +
+      '<nav><a href="shop.html">Watches <small>' + Catalog.all.length + '</small></a><a href="collections.html">Houses <small>' + Catalog.brands.length + '</small></a><a href="' + shopUrl({ tag: 'new' }) + '">New arrivals</a><a href="' + shopUrl({ status: 'vintage' }) + '">Vintage</a><a href="about.html">Maison</a><a href="contact.html">Concierge</a><a href="wishlist.html">Wishlist</a></nav>' +
+      '<div class="mnav-brands"><span class="label">Shop by house</span>' + brands + '</div>' +
     '</div></div>';
   }
 
@@ -210,16 +219,18 @@
     var names = Catalog.brands.map(function (b) { return b.name; });
     var owners = 'Rolex SA, Audemars Piguet Holding SA, Richard Mille SA, Omega SA (Swatch Group), Officine Panerai (Richemont) and TAG Heuer (LVMH)';
     return '<footer class="site-footer"><div class="wrap">' +
-      '<div class="top">' +
-        '<div><a class="logo" href="index.html"><span class="word">' + esc(SITE.name) + '</span><span class="sub">' + esc(SITE.tagline) + '</span></a>' +
-          '<p class="about">An independent destination for authentic fine watches from ' + esc(names.slice(0, -1).join(', ')) + ' and ' + esc(names[names.length - 1]) + ': current production, recently discontinued references and collectable vintage, each one inspected before it ships.</p>' +
-          '<form class="news" data-newsletter><label class="sr-only" for="fnews">Email address</label><input id="fnews" type="email" placeholder="Join our private list" required><button type="submit">Subscribe</button></form>' +
+      '<div class="f-top">' +
+        '<div class="f-intro"><h3>The line time is <em>measured</em> from.</h3>' +
+          '<p>An independent house for fine watches from ' + esc(names.slice(0, -1).join(', ')) + ' and ' + esc(names[names.length - 1]) + ': current production, recently discontinued references and collectable vintage, each one inspected before it ships.</p>' +
+          '<form class="news" data-newsletter><label class="sr-only" for="fnews">Email address</label><input id="fnews" type="email" placeholder="Join the private list" required><button type="submit">Subscribe ' + I.arrow + '</button></form>' +
         '</div>' +
-        '<div><h4>Brands</h4><ul>' + Catalog.brands.map(function (b) { return '<li><a href="' + shopUrl({ brand: b.slug }) + '">' + esc(b.name) + '</a></li>'; }).join('') + '</ul></div>' +
-        '<div><h4>Shop</h4><ul><li><a href="shop.html">All watches</a></li><li><a href="' + shopUrl({ tag: 'new' }) + '">New releases</a></li><li><a href="' + shopUrl({ status: 'current' }) + '">Current catalogue</a></li><li><a href="' + shopUrl({ status: 'discontinued' }) + '">Discontinued</a></li><li><a href="' + shopUrl({ status: 'vintage' }) + '">Vintage</a></li><li><a href="collections.html">Brands &amp; collections</a></li></ul></div>' +
-        '<div><h4>Client services</h4><ul><li><a href="contact.html">Contact the concierge</a></li><li><a href="contact.html#faq">Shipping &amp; returns</a></li><li><a href="about.html#authenticity">Authenticity</a></li><li><a href="about.html#warranty">Warranty</a></li><li><a href="contact.html#sell">Sell or trade</a></li><li><a href="credits.html">Image credits</a></li><li><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + '</a></li><li><a href="tel:' + esc(SITE.phone.replace(/[^+\d]/g, '')) + '">' + esc(SITE.phone) + '</a></li></ul></div>' +
+        '<div><h4>Houses</h4><ul>' + Catalog.brands.map(function (b) { return '<li><a href="' + shopUrl({ brand: b.slug }) + '">' + esc(b.name) + '</a></li>'; }).join('') + '</ul></div>' +
+        '<div><h4>Watches</h4><ul><li><a href="shop.html">All watches</a></li><li><a href="' + shopUrl({ tag: 'new' }) + '">New releases</a></li><li><a href="' + shopUrl({ status: 'current' }) + '">Current catalogue</a></li><li><a href="' + shopUrl({ status: 'discontinued' }) + '">Discontinued</a></li><li><a href="' + shopUrl({ status: 'vintage' }) + '">Vintage</a></li><li><a href="collections.html">Houses &amp; collections</a></li></ul></div>' +
+        '<div><h4>Client services</h4><ul><li><a href="contact.html">Concierge</a></li><li><a href="contact.html#faq">Shipping &amp; returns</a></li><li><a href="about.html#authenticity">Authenticity</a></li><li><a href="about.html#warranty">Warranty</a></li><li><a href="contact.html#sell">Sell or trade</a></li><li><a href="credits.html">Image credits</a></li><li><a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + '</a></li><li><a href="tel:' + esc(SITE.phone.replace(/[^+\d]/g, '')) + '">' + esc(SITE.phone) + '</a></li></ul></div>' +
       '</div>' +
-      '<div class="legal"><p>© ' + yr + ' ' + esc(SITE.name) + '. ' + esc(SITE.name) + ' is an independent retailer and is not affiliated with, authorised, sponsored or endorsed by ' + owners + ', or any of their subsidiaries. All brand and model names are trademarks of their respective owners and are used only to identify the watches offered. Photographs credited to Wikimedia Commons are reference images of the model, used under their free licences; drawings are illustrative renderings. Photographs of the exact watch are available on request. Prices are subject to change.</p>' +
+      '<div class="f-word" aria-hidden="true">Meri<em>d</em>ian</div>' +
+      '<div class="f-bar"><span>© ' + yr + ' ' + esc(SITE.name) + ' ' + esc(SITE.tagline) + '</span><span>' + COORD + '</span><span class="clock"><span class="dot-live" aria-hidden="true"></span>Local time <span data-clock>--:--:--</span></span></div>' +
+      '<div class="legal"><p>' + esc(SITE.name) + ' is an independent retailer and is not affiliated with, authorised, sponsored or endorsed by ' + owners + ', or any of their subsidiaries. All brand and model names are trademarks of their respective owners and are used only to identify the watches offered. Photographs credited to Wikimedia Commons are reference images of the model, used under their free licences; drawings are illustrative renderings. Photographs of the exact watch are available on request. Prices are subject to change.</p>' +
       '<div class="pay" aria-label="Accepted payments"><span>VISA</span><span>MC</span><span>AMEX</span><span>WIRE</span></div></div>' +
     '</div></footer>';
   }
@@ -227,7 +238,7 @@
   /* ---------------- bag drawer ---------------- */
   function drawerHTML() {
     return '<div class="drawer" id="bag" aria-hidden="true"><div class="scrim" data-close></div><aside class="panel" role="dialog" aria-label="Shopping bag">' +
-      '<div class="d-head"><h3>Your bag</h3><button class="close-x" data-close aria-label="Close bag">' + I.close + '</button></div>' +
+      '<div class="d-head"><h3>Your bag <span class="label" data-count-label="bag"></span></h3><button class="close-x" data-close aria-label="Close bag">' + I.close + '</button></div>' +
       '<div class="d-body" id="bag-body"></div><div class="d-foot" id="bag-foot"></div></aside></div>';
   }
   function bagTotals() {
@@ -239,7 +250,7 @@
     var body = $('#bag-body'), foot = $('#bag-foot');
     if (!body) return;
     if (!bag.length) {
-      body.innerHTML = '<div class="empty-bag"><h4>Your bag is empty</h4><p>Discover the full collection, from the Submariner to the Royal Oak.</p><a class="btn outline" href="shop.html">Shop all watches</a></div>';
+      body.innerHTML = '<div class="empty-bag"><h4>Your bag is empty</h4><p>From the Submariner to the Royal Oak, every reference is a click away.</p><a class="btn" href="shop.html">Explore the watches ' + I.arrow + '</a></div>';
       foot.innerHTML = '';
       return;
     }
@@ -254,7 +265,7 @@
       '<div class="totals"><span>Insured shipping</span><span>Complimentary</span></div>' +
       '<div class="totals grand"><span>Total</span><span>' + fmt.format(t.sum) + '</span></div>' +
       '<p class="form-note" style="margin:6px 0 16px">Taxes and duties are confirmed with your order. Each watch is reserved for you for 48 hours once your order request is received.</p>' +
-      '<a class="btn block" href="bag.html">Checkout</a>';
+      '<a class="btn block" href="bag.html">Checkout ' + I.arrow + '</a>';
     hydrate(body);
   }
 
@@ -321,6 +332,11 @@
     var ob = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); ob.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
+    $$('[data-stagger]', root).forEach(function (p) {
+      var step = parseFloat(p.dataset.stagger) || 0.08;
+      $$('.reveal', p).forEach(function (c, i) { if (!c.style.getPropertyValue('--d')) c.style.setProperty('--d', (i * step).toFixed(2) + 's'); });
+    });
+    $$('.lines', root).forEach(function (l) { $$('.ln > span', l).forEach(function (s, i) { s.style.setProperty('--i', i); }); });
     $$('.reveal:not(.in)', root).forEach(function (e) { ob.observe(e); });
   }
   function rails(root) {
@@ -369,6 +385,25 @@
     hydrate(document);
     reveal(document);
     rails(document);
+    clocks();
+    headerScroll();
+  }
+
+  /* ---------------- live clocks & header state ---------------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function clocks() {
+    function tick() {
+      var d = new Date(), t = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+      $$('[data-clock]').forEach(function (e) { e.textContent = t; });
+    }
+    tick(); setInterval(tick, 1000);
+  }
+  function headerScroll() {
+    var h = $('.site-header');
+    if (!h) return;
+    var y0 = h.getBoundingClientRect().top + global.pageYOffset;
+    function on() { h.classList.toggle('is-solid', global.pageYOffset > y0 + 40); }
+    on(); global.addEventListener('scroll', on, { passive: true });
   }
 
   global.App = {
@@ -377,7 +412,7 @@
     photosOf: photosOf, photoImg: photoImg, credit: credit, reveal: reveal, rails: rails,
     bag: function () { return bag.slice(); }, bagTotals: bagTotals, addToBag: addToBag, removeFromBag: removeFromBag, inBag: inBag,
     wish: function () { return wish.slice(); }, inWish: inWish, toggleWish: toggleWish,
-    search: search, toast: toast, openDrawer: openDrawer, closeAll: closeAll, countIn: countIn, countBrand: countBrand, boot: boot,
+    search: search, toast: toast, live: function (el) { return WR.live(el); }, logo: logo, COORD: COORD, openDrawer: openDrawer, closeAll: closeAll, countIn: countIn, countBrand: countBrand, boot: boot,
     clearBag: function () { bag = []; save(BAG_KEY, bag); updateCounts(); renderBag(); }
   };
 })(window);

@@ -11,7 +11,7 @@ export default function NotificationsPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-2xl px-4 pt-4 lg:px-8 lg:pt-6">
-          <h1 className="font-display text-4xl leading-none font-black uppercase">Notifications</h1>
+          <h1 className="font-display text-4xl leading-none font-semibold">Notifications</h1>
           <div className="mt-6 space-y-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="skeleton h-16 rounded-2xl" />

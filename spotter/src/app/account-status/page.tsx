@@ -36,13 +36,13 @@ async function StatusContent() {
   return (
     <div className="flex flex-1 flex-col justify-center">
       <ShieldAlert className="text-destructive size-12" />
-      <h1 className="font-display mt-6 text-6xl leading-[0.9] font-black uppercase">
-        {status === 'suspended' ? 'Benched.' : 'Account closed.'}
+      <h1 className="font-display mt-6 text-5xl leading-[1.02] font-semibold">
+        {status === 'suspended' ? 'Account paused.' : 'Account closed.'}
       </h1>
       <p className="text-muted-foreground mt-5 text-lg">
         {status === 'suspended'
           ? `Your account is suspended${until ? ` until ${until}` : ''} for breaking our Community Guidelines.`
-          : 'Your account was closed for breaking our Community Guidelines. You can no longer use Spotter.'}
+          : `Your account was closed for breaking our Community Guidelines. You can no longer use ${brand.name}.`}
       </p>
       {status_reason && status_reason !== 'underage_self_reported' ? (
         <p className="bg-muted mt-3 rounded-2xl p-4 text-sm">Reason: {status_reason}</p>

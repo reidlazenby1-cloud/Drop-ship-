@@ -46,7 +46,7 @@ import { friendlyError } from '@/lib/errors'
 import { publicPhotoUrl } from '@/lib/photos'
 import { downscaleToBlob } from '@/lib/crop'
 import { buildIcebreakers } from '@/lib/icebreakers'
-import { syncFacts } from '@/lib/training'
+import { GOALS } from '@/lib/compat'
 import { cn } from '@/lib/utils'
 import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { fire } from '@/lib/client/fire'
@@ -64,10 +64,11 @@ type Props = {
   initialMessages: ChatMessage[]
   initialReactions: ReactionMap
   showSafety: boolean
+  interestLabels: Record<string, string>
 }
 
 export function ChatThread(props: Props) {
-  const { matchId, other, viewer } = props
+  const { matchId, other, viewer, interestLabels } = props
   const router = useRouter()
   const supabase = getSupabaseBrowser()
   const [messages, setMessages] = useState<ChatMessage[]>(props.initialMessages)
@@ -100,15 +101,10 @@ export function ChatThread(props: Props) {
   const firstContact = !theyReplied
   const hasLink = firstContact && LINK_RE.test(text)
 
-  const facts = useMemo(
-    () =>
-      syncFacts(
-        { split: viewer.split, window: viewer.train_window, styles: viewer.train_styles },
-        { split: other.split, window: other.train_window, styles: other.train_styles },
-      ),
-    [viewer, other],
+  const icebreakers = useMemo(
+    () => buildIcebreakers(other.name, other.prompts, other.score, (id) => interestLabels[id] ?? id),
+    [other, interestLabels],
   )
-  const icebreakers = useMemo(() => buildIcebreakers(other.name, other.prompts, facts), [other, facts])
 
   const scrollToBottom = useCallback((smooth = true) => {
     requestAnimationFrame(() => {
@@ -411,7 +407,7 @@ export function ChatThread(props: Props) {
               className="bg-muted size-10 rounded-full object-cover"
             />
             {online ? (
-              <span className="border-background bg-volt-400 absolute right-0 bottom-0 size-3 rounded-full border-2" />
+              <span className="border-background bg-brand-400 absolute right-0 bottom-0 size-3 rounded-full border-2" />
             ) : null}
           </span>
           <span className="min-w-0">
@@ -422,7 +418,7 @@ export function ChatThread(props: Props) {
                 : online
                   ? 'Active now'
                   : other.score
-                    ? `${other.score.total}% match · Split Sync ${other.score.sync}`
+                    ? `${other.score.total}% match${other.looking_for ? ` · ${GOALS[other.looking_for].short}` : ''}`
                     : other.city}
             </span>
           </span>
@@ -473,7 +469,7 @@ export function ChatThread(props: Props) {
         ) : (
           <div className="flex flex-col items-center px-4 pt-6 pb-4 text-center">
             <ScoreRing value={other.score?.total ?? 0} label="match" />
-            <p className="font-display mt-3 text-3xl leading-none font-black uppercase">
+            <p className="font-display mt-3 text-3xl leading-none font-semibold">
               You matched with {other.name}
             </p>
             <p className="text-muted-foreground mt-1 text-sm">
@@ -658,7 +654,7 @@ export function ChatThread(props: Props) {
               whileTap={{ scale: 0.85 }}
               disabled={!text.trim() || hasLink}
               aria-label="Send"
-              className="bg-primary text-primary-foreground shadow-volt mb-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-35 disabled:shadow-none"
+              className="bg-primary text-primary-foreground shadow-glow mb-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-35 disabled:shadow-none"
             >
               <ArrowUp className="size-5" strokeWidth={3} />
             </motion.button>

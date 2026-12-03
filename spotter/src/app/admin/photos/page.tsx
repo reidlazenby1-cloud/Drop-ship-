@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Photo review' }
 export default function PhotosPage() {
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="font-display text-5xl leading-none font-black uppercase">Photo review</h1>
+      <h1 className="font-display text-4xl leading-none font-semibold">Photo review</h1>
       <p className="text-muted-foreground mt-1 text-sm">
         New photos stay private until approved. Auto-approve can be switched on in Settings.
       </p>

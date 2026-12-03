@@ -18,7 +18,7 @@ const TABS = [
 export default function ReportsPage(props: PageProps<'/admin/reports'>) {
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="font-display text-5xl leading-none font-black uppercase">Reports</h1>
+      <h1 className="font-display text-4xl leading-none font-semibold">Reports</h1>
       <p className="text-muted-foreground mt-1 text-sm">
         Minors first, then harassment, hate and offline harm. Every action is audit-logged.
       </p>

@@ -21,6 +21,7 @@ import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 import { REPORT_REASONS, type ReportReason } from '@/config/reports'
+import { brand } from '@/config/brand'
 
 type Reason = ReportReason
 
@@ -82,8 +83,8 @@ export function SafetyMenu({
         <AlertDialogContent>
           <AlertDialogTitle>Block {name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            You won&apos;t see each other anywhere on Spotter again, and any match or chat disappears. They won&apos;t
-            be told. This can&apos;t be undone.
+            You won&apos;t see each other anywhere on {brand.name} again, and any match or chat disappears. They
+            won&apos;t be told. This can&apos;t be undone.
           </AlertDialogDescription>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

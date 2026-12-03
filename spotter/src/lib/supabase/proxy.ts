@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { publicEnv } from '@/lib/env'
 import type { Database } from './database.types'
+import { AGE_BLOCK_COOKIE } from '@/lib/cookies'
 
 const PROTECTED_PREFIXES = [
   '/discover',
@@ -63,10 +64,11 @@ export async function updateSession(request: NextRequest) {
   if (!signedIn && isProtected(pathname)) {
     return redirectTo('/login', { next: `${pathname}${search}` })
   }
-  if (signedIn && AUTH_PAGES.includes(pathname)) {
+  // Members skip the marketing page and the auth pages: the app is their home.
+  if (signedIn && (pathname === '/' || AUTH_PAGES.includes(pathname))) {
     return redirectTo('/discover')
   }
-  if (!signedIn && pathname === '/signup' && request.cookies.get('sp_age_block')) {
+  if (!signedIn && pathname === '/signup' && request.cookies.get(AGE_BLOCK_COOKIE)) {
     return redirectTo('/age-restricted')
   }
 

@@ -50,7 +50,7 @@ async function ProfileLoader() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-10 lg:px-8 lg:pt-6">
       <header className="flex items-center justify-between">
-        <h1 className="font-display text-4xl leading-none font-black uppercase">You</h1>
+        <h1 className="font-display text-4xl leading-none font-semibold">You</h1>
         <div className="flex items-center gap-1">
           <NotificationBell className="lg:hidden" />
           <Link
@@ -73,13 +73,13 @@ async function ProfileLoader() {
               ) : null}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-display text-3xl leading-none font-black uppercase">
+              <p className="font-display text-3xl leading-none font-semibold">
                 {p.display_name} <span className="text-muted-foreground">{card.age}</span>
               </p>
               <p className="text-muted-foreground mt-1 text-sm">{p.city_label}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {entitlements.premium ? (
-                  <Badge tone="volt">
+                  <Badge tone="brand">
                     <Crown className="size-3" /> {brand.premiumName}
                   </Badge>
                 ) : null}
@@ -109,19 +109,17 @@ async function ProfileLoader() {
           {!entitlements.premium ? (
             <Link
               href="/premium"
-              className="group bg-iron-950 text-iron-50 relative overflow-hidden rounded-3xl p-5 transition-transform active:scale-[0.99]"
+              className="group bg-ink-950 text-ink-50 relative overflow-hidden rounded-3xl p-5 transition-transform active:scale-[0.99]"
             >
               <div
                 aria-hidden
-                className="bg-volt-400/25 absolute -top-10 -right-10 size-40 rounded-full blur-3xl transition-opacity group-hover:opacity-80"
+                className="bg-brand-400/25 absolute -top-10 -right-10 size-40 rounded-full blur-3xl transition-opacity group-hover:opacity-80"
               />
-              <p className="text-volt-400 relative flex items-center gap-2 text-xs font-black tracking-[0.2em] uppercase">
+              <p className="text-brand-400 relative flex items-center gap-2 text-xs font-black tracking-[0.2em] uppercase">
                 <Crown className="size-4" /> {brand.premiumName}
               </p>
-              <p className="font-display relative mt-1 text-3xl leading-none font-black uppercase">
-                See who spotted you
-              </p>
-              <p className="text-iron-300 relative mt-1 text-sm">
+              <p className="font-display relative mt-1 text-3xl leading-none font-semibold">See who likes you</p>
+              <p className="text-ink-300 relative mt-1 text-sm">
                 Unlimited likes, weekly boost, rewind, advanced filters.
               </p>
             </Link>
@@ -152,7 +150,7 @@ async function ProfileLoader() {
             </div>
           ) : (
             <div className="shadow-card aspect-[4/5.4] overflow-hidden rounded-[2rem]">
-              <SelfPreview card={publicCard} viewer={summary} interests={catalog.interests} styles={catalog.styles} />
+              <SelfPreview card={publicCard} viewer={summary} interests={catalog.interests} />
             </div>
           )}
         </section>

@@ -38,10 +38,10 @@ export async function createMember(opts: {
       show_me: opts.showMe,
       city_id: opts.cityId ?? 4671654,
       interests: ['coffee', 'dogs', 'tacos', 'hiking'],
-      split: ['push', 'pull', 'legs', 'push', 'pull', 'legs', 'rest'],
-      train_window: 'early',
-      train_styles: ['powerlifting'],
-      train_level: 'consistent',
+      looking_for: 'long_term',
+      kids: 'open',
+      drinking: 'sometimes',
+      smoking: 'never',
       status: 'active',
       onboarded_at: new Date().toISOString(),
       guidelines_accepted_at: new Date().toISOString(),
@@ -52,12 +52,12 @@ export async function createMember(opts: {
     .eq('id', id)
   if (profileError) throw profileError
   await admin.from('profile_prompts').insert([
-    { user_id: id, position: 0, prompt_id: 'walkout_song', answer: 'Till I Collapse' },
-    { user_id: id, position: 1, prompt_id: 'rest_day', answer: 'Sauna and tacos' },
-    { user_id: id, position: 2, prompt_id: 'first_date', answer: 'Partner workout then breakfast' },
+    { user_id: id, position: 0, prompt_id: 'karaoke_song', answer: 'Dancing Queen, with feeling' },
+    { user_id: id, position: 1, prompt_id: 'typical_sunday', answer: 'Farmers market, then tacos' },
+    { user_id: id, position: 2, prompt_id: 'first_date', answer: 'Coffee that turns into a long walk' },
   ])
   const svg = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><rect width="1080" height="1350" fill="#2F6FEB"/><text x="540" y="700" font-size="400" text-anchor="middle" fill="#fff" font-family="sans-serif">${opts.name[0]}</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350"><rect width="1080" height="1350" fill="#e11d52"/><text x="540" y="700" font-size="400" text-anchor="middle" fill="#fff" font-family="sans-serif">${opts.name[0]}</text></svg>`,
   )
   const full = await sharp(svg).jpeg().toBuffer()
   const photoId = randomUUID()

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { grantPremiumAction, setUserStatusAction } from '@/app/admin/actions'
+import { brand } from '@/config/brand'
 
 export function UserActions({
   userId,
@@ -93,7 +94,7 @@ export function UserActions({
         {hidden ? 'Unhide from discovery' : 'Hide from discovery'}
       </Button>
 
-      <p className="text-muted-foreground mt-2 text-xs font-black tracking-widest uppercase">Comp Spotter Max</p>
+      <p className="text-muted-foreground mt-2 text-xs font-bold tracking-widest uppercase">Comp {brand.premiumName}</p>
       <p className="text-muted-foreground text-xs">
         {premiumCompUntil && new Date(premiumCompUntil) > new Date()
           ? `Comped until ${new Date(premiumCompUntil).toLocaleDateString()}`

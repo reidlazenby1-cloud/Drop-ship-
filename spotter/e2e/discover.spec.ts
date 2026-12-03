@@ -10,12 +10,12 @@ test('likes page: free members see blurred likes, premium members match instantl
   const likers = await demoIds('man', 'woman', 3)
   expect(likers.length).toBeGreaterThan(0)
   for (const liker of likers) {
-    await admin.from('swipes').insert({ swiper_id: liker, target_id: me, action: 'like', comment: 'Leg day twins?' })
+    await admin.from('swipes').insert({ swiper_id: liker, target_id: me, action: 'like', comment: 'Your Sunday sounds perfect' })
   }
 
   await signInWithEmail(page, email, '/likes')
   await expect(page.getByRole('heading', { name: 'Likes you' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'See who spotted you' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'See who likes you' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Locked like/ }).first()).toBeVisible()
 
   await admin
@@ -23,10 +23,10 @@ test('likes page: free members see blurred likes, premium members match instantl
     .update({ premium_comp_until: new Date(Date.now() + 86400000).toISOString() })
     .eq('id', me)
   await page.reload()
-  await expect(page.getByText('“Leg day twins?”').first()).toBeVisible()
-  await page.getByText('“Leg day twins?”').first().click()
-  await page.getByRole('button', { name: 'Spot', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Superset.' })).toBeVisible()
+  await expect(page.getByText('“Your Sunday sounds perfect”').first()).toBeVisible()
+  await page.getByText('“Your Sunday sounds perfect”').first().click()
+  await page.getByRole('button', { name: 'Like', exact: true }).click()
+  await expect(page.getByRole('heading', { name: "It's kismet." })).toBeVisible()
   // First match shows the first-date safety card before chatting.
   await page.getByRole('button', { name: 'Send a message' }).click()
   await expect(page.getByRole('heading', { name: 'Before you meet' })).toBeVisible()
@@ -42,7 +42,7 @@ test('discover: drag to pass, grid toggle, and the free like cap opens the paywa
     await expect(card).toBeVisible()
     const firstId = await card.getAttribute('data-card-id')
 
-    // Drag left = Rerack
+    // Drag left = Pass
     const box = (await card.boundingBox())!
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
@@ -51,10 +51,10 @@ test('discover: drag to pass, grid toggle, and the free like cap opens the paywa
     await expect(page.locator('[data-state="top"]')).not.toHaveAttribute('data-card-id', firstId!)
 
     // Two likes allowed, the third hits the cap, even when tapped in quick succession.
-    await page.getByRole('button', { name: 'Spot', exact: true }).click()
-    await page.getByRole('button', { name: 'Spot', exact: true }).click()
-    await page.getByRole('button', { name: 'Spot', exact: true }).click()
-    await expect(page.getByRole('heading', { name: "You're out of spots" })).toBeVisible()
+    await page.getByRole('button', { name: 'Like', exact: true }).click()
+    await page.getByRole('button', { name: 'Like', exact: true }).click()
+    await page.getByRole('button', { name: 'Like', exact: true }).click()
+    await expect(page.getByRole('heading', { name: "You're out of likes for today" })).toBeVisible()
     await page.getByRole('button', { name: 'Not now' }).click()
 
     await page.getByRole('tab', { name: 'Grid view' }).click()

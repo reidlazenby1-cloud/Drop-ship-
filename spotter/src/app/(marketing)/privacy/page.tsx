@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { DocPage, DraftNotice, LEGAL_UPDATED, Section } from '@/components/marketing/legal'
+import { DocPage, DraftNotice, Section } from '@/components/marketing/legal'
+import { LEGAL_UPDATED } from '@/config/legal'
 import { brand } from '@/config/brand'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Privacy Policy',
   description: `What ${brand.name} collects, why, who we share it with, and the choices you have.`,
-  alternates: { canonical: '/privacy' },
-}
+  path: '/privacy',
+})
 
 export default function PrivacyPage() {
   const name = brand.name
@@ -27,8 +29,13 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Profile:</strong> first name, gender and who you want to see, photos, prompt answers, interests,
-            height and job if you add them, and your training split, schedule window, styles and experience level (Split
-            Sync).
+            height and job if you add them, and what you’re looking for (for example long-term or short-term).
+          </li>
+          <li>
+            <strong>Optional lifestyle details:</strong> whether you want children, and how often you drink and smoke.
+            You choose whether to share these, they’re shown on your profile and used only for matching, and you can
+            remove them anytime in Edit profile. Some of what you share, like who you want to date, can reveal
+            sensitive information such as your sexual orientation; we use it only to run {name} and never sell it.
           </li>
           <li>
             <strong>Location:</strong> the city you choose. If you tap “Use my location”, your device shares approximate
@@ -63,7 +70,10 @@ export default function PrivacyPage() {
       <Section title="How we use it">
         <ul>
           <li>To run your account and show your profile to compatible members.</li>
-          <li>To calculate compatibility (Split Sync, shared interests and prompts) and rank who you see.</li>
+          <li>
+            To calculate compatibility ({brand.signatureFeature}: what you’re looking for, lifestyle, shared interests
+            and prompts) and rank who you see.
+          </li>
           <li>To deliver messages and notifications, including email notifications you can turn off anytime.</li>
           <li>
             To keep the community safe: photo review, filtering openers, investigating reports, preventing spam and
@@ -77,9 +87,10 @@ export default function PrivacyPage() {
 
       <Section title="What other members see">
         <p>
-          Your first name, age (never your birthday), approved photos, prompts, interests, training info, city, and an
+          Your first name, age (never your birthday), approved photos, prompts, interests, what you’re looking for,
+          the lifestyle details you chose to share, city, and an
           approximate, rounded distance between your city and theirs. Members never see your email, exact location or
-          date of birth. Free members can’t see who liked them; a Max Out (super like) is shown to the person you send
+          date of birth. Free members can’t see who liked them; a star (super like) is shown to the person you send
           it to.
         </p>
       </Section>

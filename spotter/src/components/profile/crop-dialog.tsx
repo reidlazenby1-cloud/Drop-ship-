@@ -40,7 +40,7 @@ export function CropDialog({
           <DialogTitle>Frame it</DialogTitle>
           <DialogDescription>Drag to position, pinch or slide to zoom. Faces first.</DialogDescription>
         </DialogHeader>
-        <div className="bg-iron-900 relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
+        <div className="bg-ink-900 relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
           {src ? (
             <Cropper
               image={src}
@@ -52,7 +52,7 @@ export function CropDialog({
               onCropComplete={onComplete}
               objectFit="cover"
               showGrid={false}
-              style={{ cropAreaStyle: { border: '3px solid #D4FF3A', borderRadius: 18 } }}
+              style={{ cropAreaStyle: { border: '3px solid #fb7190', borderRadius: 18 } }}
             />
           ) : null}
         </div>

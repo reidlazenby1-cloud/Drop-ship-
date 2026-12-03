@@ -1,5 +1,5 @@
 -- =============================================================================
--- Spotter: foundation
+-- Foundation
 -- Extensions, enums, secure defaults, app config, reference catalogs and the
 -- text-moderation helpers every other migration relies on.
 -- =============================================================================
@@ -33,13 +33,13 @@ create type public.report_status as enum ('open', 'actioned', 'dismissed');
 create type public.notification_type as enum (
   'match', 'message', 'like', 'superlike', 'photo_approved', 'photo_rejected', 'account', 'premium'
 );
--- Split Sync: what someone trains on a given day of the week.
-create type public.training_focus as enum (
-  'rest', 'push', 'pull', 'legs', 'upper', 'lower', 'full_body', 'chest', 'back', 'shoulders', 'arms',
-  'glutes', 'core', 'cardio', 'hiit', 'run', 'mobility', 'sport', 'skill'
+-- What someone is looking for, ordered from most to least committed (compatibility measures the distance).
+create type public.relationship_goal as enum (
+  'long_term', 'long_term_open', 'figuring_out', 'short_term_open', 'short_term'
 );
-create type public.training_window as enum ('early', 'morning', 'midday', 'afternoon', 'evening', 'late');
-create type public.training_level as enum ('new', 'consistent', 'advanced', 'competitor');
+-- Lifestyle basics. All optional: null means "prefer not to say".
+create type public.kids_plan as enum ('want', 'open', 'not_sure', 'dont_want', 'have_want_more', 'have_done');
+create type public.habit as enum ('never', 'sometimes', 'often');
 
 -- -----------------------------------------------------------------------------
 -- App config (singleton row, admin-editable)
@@ -109,7 +109,7 @@ grant select on public.cities to anon, authenticated;
 create policy "cities: public reference data" on public.cities for select to anon, authenticated using (true);
 
 -- -----------------------------------------------------------------------------
--- Catalogs: prompts, interests, training styles
+-- Catalogs: prompts, interests
 -- -----------------------------------------------------------------------------
 create table public.prompts (
   id text primary key,
@@ -131,23 +131,12 @@ create table public.interests (
   constraint interests_id_format check (id ~ '^[a-z0-9_]+$')
 );
 
-create table public.training_styles (
-  id text primary key,
-  label text not null,
-  emoji text not null,
-  sort_order smallint not null default 0,
-  is_active boolean not null default true,
-  constraint training_styles_id_format check (id ~ '^[a-z0-9_]+$')
-);
-
 alter table public.prompts enable row level security;
 alter table public.interests enable row level security;
-alter table public.training_styles enable row level security;
-revoke all on public.prompts, public.interests, public.training_styles from anon, authenticated;
-grant select on public.prompts, public.interests, public.training_styles to anon, authenticated;
+revoke all on public.prompts, public.interests from anon, authenticated;
+grant select on public.prompts, public.interests to anon, authenticated;
 create policy "prompts: public catalog" on public.prompts for select to anon, authenticated using (true);
 create policy "interests: public catalog" on public.interests for select to anon, authenticated using (true);
-create policy "training_styles: public catalog" on public.training_styles for select to anon, authenticated using (true);
 
 -- -----------------------------------------------------------------------------
 -- Moderation helpers
@@ -210,7 +199,7 @@ as $$
   );
 $$;
 
--- Emails and phone numbers. Deliberately conservative so lifting stats ("315 405 495") don't trip it.
+-- Emails and phone numbers. Deliberately conservative so everyday numbers ("5'11, 29, 3 kids") don't trip it.
 create or replace function public.contains_contact_info(p_text text)
 returns boolean
 language sql

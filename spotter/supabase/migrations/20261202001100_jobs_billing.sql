@@ -1,5 +1,5 @@
 -- =============================================================================
--- Spotter: billing (Stripe webhook sink), email worker queue, scheduled jobs
+-- Billing (Stripe webhook sink), email worker queue, scheduled jobs
 -- =============================================================================
 
 create extension if not exists pg_net with schema extensions;
@@ -215,8 +215,8 @@ $$;
 -- -----------------------------------------------------------------------------
 -- Scheduled jobs (pg_cron). The email worker runs on your Vercel deployment and is
 -- invoked every minute with two Vault secrets you set once after deploying:
---   select vault.create_secret('https://your-domain.com', 'spotter_app_url');
---   select vault.create_secret('<CRON_SECRET from Vercel>', 'spotter_cron_secret');
+--   select vault.create_secret('https://your-domain.com', 'app_url');
+--   select vault.create_secret('<CRON_SECRET from Vercel>', 'cron_secret');
 -- Until both exist the job is a no-op.
 -- -----------------------------------------------------------------------------
 create or replace function private.invoke_email_worker()
@@ -229,8 +229,8 @@ declare
   v_url text;
   v_secret text;
 begin
-  select decrypted_secret into v_url from vault.decrypted_secrets where name = 'spotter_app_url' limit 1;
-  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'spotter_cron_secret' limit 1;
+  select decrypted_secret into v_url from vault.decrypted_secrets where name = 'app_url' limit 1;
+  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cron_secret' limit 1;
   if v_url is null or v_secret is null then
     return;
   end if;
@@ -272,8 +272,8 @@ begin
 end;
 $$;
 
-select cron.schedule('spotter-email-worker', '* * * * *', 'select private.invoke_email_worker()');
-select cron.schedule('spotter-maintenance', '17 * * * *', 'select private.maintenance()');
+select cron.schedule('email-worker', '* * * * *', 'select private.invoke_email_worker()');
+select cron.schedule('maintenance', '17 * * * *', 'select private.maintenance()');
 
 grant execute on function
   public.record_stripe_event(text, text),

@@ -1,4 +1,6 @@
-import type { TrainingFocus, TrainingLevel, TrainingWindow, Gender } from '@/lib/training'
+import type { CompatScore, Gender, Habit, KidsPlan, RelationshipGoal } from '@/lib/compat'
+
+export type { CompatScore }
 
 export type CardPhoto = {
   id: string
@@ -12,18 +14,6 @@ export type CardPhoto = {
 
 export type CardPrompt = { prompt_id: string; prompt: string; answer: string }
 
-export type CompatScore = {
-  total: number
-  sync: number
-  interests: number
-  prompts: number
-  same_days: number
-  related_days: number
-  shared_rest: number
-  shared_interests: number
-  shared_prompts: number
-}
-
 /** The safe shape returned by the database for another member (never DOB, email or coordinates). */
 export type ProfileCard = {
   id: string
@@ -36,10 +26,10 @@ export type ProfileCard = {
   height_cm: number | null
   job_title: string | null
   interests: string[]
-  split: TrainingFocus[]
-  train_window: TrainingWindow | null
-  train_styles: string[]
-  train_level: TrainingLevel | null
+  looking_for: RelationshipGoal | null
+  kids: KidsPlan | null
+  drinking: Habit | null
+  smoking: Habit | null
   active_recently: boolean
   photos: CardPhoto[]
   prompts: CardPrompt[]
@@ -54,9 +44,10 @@ export type ProfileCard = {
 export type ViewerSummary = {
   id: string
   name: string
-  split: TrainingFocus[]
-  train_window: TrainingWindow | null
-  train_styles: string[]
+  looking_for: RelationshipGoal | null
+  kids: KidsPlan | null
+  drinking: Habit | null
+  smoking: Habit | null
   interests: string[]
   distance_unit: 'mi' | 'km'
   thumb_url: string | null

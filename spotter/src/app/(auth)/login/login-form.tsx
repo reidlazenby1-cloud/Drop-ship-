@@ -6,6 +6,7 @@ import { GoogleButton } from '@/components/auth/google-button'
 import { OtpForm } from '@/components/auth/otp-form'
 import { OrDivider } from '@/components/auth/auth-shell'
 import { safeNextClient } from '@/lib/navigation'
+import { brand } from '@/config/brand'
 
 const ERRORS: Record<string, string> = {
   link: 'That sign-in link expired or was already used. Sign in again.',
@@ -30,7 +31,7 @@ export function LoginForm() {
       <p className="text-muted-foreground mt-8 text-center text-sm">
         New here?{' '}
         <Link href="/signup" className="text-link font-bold hover:underline">
-          Join Spotter
+          Join {brand.name}
         </Link>
       </p>
     </div>

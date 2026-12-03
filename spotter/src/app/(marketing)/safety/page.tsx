@@ -15,13 +15,14 @@ import {
 import { DocPage, Section } from '@/components/marketing/legal'
 import { FirstDateSafetyTips } from '@/components/safety/first-date-safety'
 import { brand } from '@/config/brand'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Safety center',
   description:
-    'How Spotter keeps you safe: photo review, filtered openers, report and block, and dating safety tips for meeting in person.',
-  alternates: { canonical: '/safety' },
-}
+    `How ${brand.name} keeps you safe: photo review, filtered openers, report and block, and dating safety tips for meeting in person.`,
+  path: '/safety',
+})
 
 const BUILT_IN = [
   {
@@ -60,8 +61,8 @@ export default function SafetyPage() {
   return (
     <DocPage
       eyebrow="Safety center"
-      title="Spot each other safely"
-      intro="Spotter is built so the gym-floor rules apply online too: respect, consent, and somebody always has your back."
+      title="Date with confidence"
+      intro={`${brand.name} is built around a simple idea: you should feel safe from the first like to the first date, and know exactly what to do if something feels off.`}
     >
       <div className="grid gap-3 sm:grid-cols-2">
         {BUILT_IN.map(({ icon: Icon, title, body }) => (
@@ -76,7 +77,7 @@ export default function SafetyPage() {
       <Section id="online" title="Before you meet">
         <ul>
           <li>
-            <strong>Keep it on Spotter until you’re ready.</strong> Moving to text or social media early gives away your
+            <strong>Keep it on {brand.name} until you’re ready.</strong> Moving to text or social media early gives away your
             number and handles. There’s no rush.
           </li>
           <li>
@@ -87,8 +88,8 @@ export default function SafetyPage() {
             <strong>Video call first.</strong> A two-minute call confirms they’re the person in the photos.
           </li>
           <li>
-            <strong>Protect your details.</strong> Don’t share your home address, workplace, daily schedule or the exact
-            gym you train at until you trust someone.
+            <strong>Protect your details.</strong> Don’t share your home address, workplace, daily routine or the places
+            you go every week until you trust someone.
           </li>
           <li>
             <strong>Watch for red flags:</strong> refusing to video chat, pushing to meet somewhere private, pressure,
@@ -101,7 +102,7 @@ export default function SafetyPage() {
         <FirstDateSafetyTips tone="default" />
         <ul>
           <li>Keep your drink in sight and stay clear-headed. It’s okay to leave at any point, for any reason.</li>
-          <li>Partner workouts are great second dates. For a first meet, pick a busy public place you know.</li>
+          <li>Save the hike or the home-cooked dinner for later. For a first meet, pick a busy public place you know.</li>
           <li>Consent is ongoing and can be withdrawn anytime. No means no; only yes means yes.</li>
         </ul>
       </Section>

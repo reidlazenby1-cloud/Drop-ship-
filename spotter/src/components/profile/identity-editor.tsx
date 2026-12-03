@@ -2,7 +2,7 @@
 
 import { Check } from 'lucide-react'
 import { Input, Label } from '@/components/ui/input'
-import { GENDERS, type Gender } from '@/lib/training'
+import { GENDERS, type Gender } from '@/lib/compat'
 import { cn } from '@/lib/utils'
 
 export type IdentityDraft = { gender: Gender | null; genderIdentity: string; showMe: Gender[] }

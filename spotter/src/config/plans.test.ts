@@ -30,8 +30,8 @@ describe('withSavings', () => {
   })
 
   it('never shows a negative saving and skips savings without a monthly plan', () => {
-    const pricey = defaults.map((p) => (p.key === 'spotter_max_annual' ? { ...p, amountCents: 30000 } : p))
-    expect(withSavings(pricey).find((p) => p.key === 'spotter_max_annual')?.savingsPct).toBe(0)
+    const pricey = defaults.map((p) => (p.key === 'premium_annual' ? { ...p, amountCents: 30000 } : p))
+    expect(withSavings(pricey).find((p) => p.key === 'premium_annual')?.savingsPct).toBe(0)
     expect(withSavings(defaults.slice(1)).every((p) => p.savingsPct === 0)).toBe(true)
   })
 })

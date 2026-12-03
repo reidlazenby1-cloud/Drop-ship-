@@ -41,7 +41,7 @@ type Metrics = {
 export default function AdminOverviewPage(props: PageProps<'/admin'>) {
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="font-display text-5xl leading-none font-black uppercase">Overview</h1>
+      <h1 className="font-display text-4xl leading-none font-semibold">Overview</h1>
       <p className="text-muted-foreground mt-1 text-sm">Demo profiles are excluded from every number.</p>
       <div className="mt-6">
         <Suspense fallback={<div className="skeleton h-96 rounded-3xl" />}>
@@ -163,12 +163,12 @@ function QueueTile({ href, label, value }: { href: string; label: string; value:
       href={href}
       className={cn(
         'group hover:bg-foreground/5 flex items-center justify-between rounded-3xl border p-4 transition',
-        attention ? 'border-plate-yellow/60' : 'border-border',
+        attention ? 'border-gold/60' : 'border-border',
       )}
     >
       <span>
         <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-bold">
-          {attention ? <AlertTriangle className="text-plate-yellow size-3.5" aria-label="Needs attention" /> : null}
+          {attention ? <AlertTriangle className="text-gold size-3.5" aria-label="Needs attention" /> : null}
           {label}
         </span>
         <span className="mt-1 block text-3xl font-extrabold">{value.toLocaleString('en-US')}</span>

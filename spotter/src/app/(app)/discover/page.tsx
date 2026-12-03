@@ -43,15 +43,14 @@ async function DiscoverLoader() {
         pref_age_min: p.pref_age_min,
         pref_age_max: p.pref_age_max,
         pref_distance_km: p.pref_distance_km,
+        pref_goals: p.pref_goals,
         pref_interests: p.pref_interests,
-        pref_windows: p.pref_windows,
-        pref_styles: p.pref_styles,
-        pref_levels: p.pref_levels,
-        pref_min_sync: p.pref_min_sync,
-        pref_shared_rest: p.pref_shared_rest,
+        pref_kids: p.pref_kids,
+        pref_drinking: p.pref_drinking,
+        pref_smoking: p.pref_smoking,
+        pref_min_match: p.pref_min_match,
       }}
       interests={catalog.interests}
-      styles={catalog.styles}
       firstMatch={!p.first_match_seen_at}
       approvedPhotos={approved.count ?? 0}
       paused={p.status === 'paused'}
@@ -63,7 +62,7 @@ function DeckSkeleton() {
   return (
     <div className="flex h-[calc(100dvh-4.5rem)] flex-col lg:h-dvh">
       <div className="flex items-center justify-between px-4 pt-4 lg:px-8 lg:pt-6">
-        <div className="font-display text-3xl font-black uppercase">Discover</div>
+        <div className="font-display text-3xl font-semibold">Discover</div>
       </div>
       <div className="mx-auto mt-3 w-full max-w-[28rem] flex-1 px-3 pb-3">
         <div className="skeleton flex size-full items-end rounded-[2rem] p-6">

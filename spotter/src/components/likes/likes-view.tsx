@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { Crown, Heart, Lock, MessageSquareQuote, Zap } from 'lucide-react'
+import { Crown, Heart, Lock, MessageSquareQuote, Star } from 'lucide-react'
 import { toast } from 'sonner'
 import { ProfileViewer } from '@/components/cards/profile-viewer'
 import { ScoreRing } from '@/components/cards/score-ring'
@@ -17,7 +17,7 @@ import { friendlyError } from '@/lib/errors'
 import { publicPhotoUrl } from '@/lib/photos'
 import { brand } from '@/config/brand'
 import type { Allowances, LikeItem, ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
-import type { InterestOption, StyleOption } from '@/lib/data/catalog'
+import type { InterestOption } from '@/lib/data/catalog'
 import { RelativeTime } from '@/components/ui/relative-time'
 
 type Unlocked = Extract<LikeItem, { locked: false }>
@@ -27,7 +27,6 @@ export function LikesView({
   premium,
   viewer,
   interests,
-  styles,
   firstMatch,
   allowances,
 }: {
@@ -35,7 +34,6 @@ export function LikesView({
   premium: boolean
   viewer: ViewerSummary
   interests: InterestOption[]
-  styles: StyleOption[]
   firstMatch: boolean
   allowances: Allowances
 }) {
@@ -48,10 +46,6 @@ export function LikesView({
   const interestLabels = useMemo(
     () => Object.fromEntries(interests.map((i) => [i.id, { label: i.label, emoji: i.emoji }])),
     [interests],
-  )
-  const styleLabels = useMemo(
-    () => Object.fromEntries(styles.map((s) => [s.id, { label: s.label, emoji: s.emoji }])),
-    [styles],
   )
 
   const unlocked = items.filter((i): i is Unlocked => !i.locked)
@@ -83,11 +77,11 @@ export function LikesView({
     <div className="mx-auto w-full max-w-3xl px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-10 lg:px-8 lg:pt-6">
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-4xl leading-none font-black uppercase">Likes you</h1>
+          <h1 className="font-display text-4xl leading-none font-semibold">Likes you</h1>
           <p className="text-muted-foreground mt-1 text-sm">
             {items.length === 0
               ? 'Nobody yet. Give it a day.'
-              : `${items.length} ${items.length === 1 ? 'person' : 'people'} spotted you.`}
+              : `${items.length} ${items.length === 1 ? 'person likes' : 'people like'} you.`}
           </p>
         </div>
         <NotificationBell className="lg:hidden" />
@@ -109,7 +103,7 @@ export function LikesView({
                 <button
                   type="button"
                   onClick={() => setOpen(item)}
-                  className="group bg-iron-900 relative block aspect-[4/5] w-full overflow-hidden rounded-3xl text-left text-white"
+                  className="group bg-ink-900 relative block aspect-[4/5] w-full overflow-hidden rounded-3xl text-left text-white"
                 >
                   {cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -121,19 +115,19 @@ export function LikesView({
                     />
                   ) : null}
                   {item.action === 'superlike' ? (
-                    <span className="bg-plate-red absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black uppercase">
-                      <Zap className="size-3 fill-current" /> Maxed out
+                    <span className="bg-gold text-ink-950 absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold">
+                      <Star className="size-3 fill-current" /> Starred you
                     </span>
                   ) : null}
                   {item.profile.score ? (
                     <ScoreRing value={item.profile.score.total} size="sm" className="absolute top-2 right-2" />
                   ) : null}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 pt-14">
-                    <p className="font-display text-2xl leading-none font-black uppercase">
+                    <p className="font-display text-2xl leading-none font-semibold">
                       {item.profile.name} <span className="text-white/80">{item.profile.age}</span>
                     </p>
                     {item.comment ? (
-                      <p className="text-volt-300 mt-1.5 line-clamp-2 text-xs font-semibold">“{item.comment}”</p>
+                      <p className="text-brand-300 mt-1.5 line-clamp-2 text-xs font-semibold">“{item.comment}”</p>
                     ) : item.liked ? (
                       <p className="mt-1 text-xs font-semibold text-white/75">
                         Liked your {item.liked.kind === 'photo' ? 'photo' : 'prompt'}
@@ -153,18 +147,18 @@ export function LikesView({
 
       {!premium && locked.length > 0 ? (
         <section className="mt-8">
-          <div className="bg-iron-950 text-iron-50 relative overflow-hidden rounded-[2rem] p-6">
-            <div aria-hidden className="bg-volt-400/25 absolute -top-16 -right-16 size-56 rounded-full blur-3xl" />
-            <div className="text-volt-400 relative flex items-center gap-2">
+          <div className="bg-ink-950 text-ink-50 relative overflow-hidden rounded-[2rem] p-6">
+            <div aria-hidden className="bg-brand-400/25 absolute -top-16 -right-16 size-56 rounded-full blur-3xl" />
+            <div className="text-brand-300 relative flex items-center gap-2">
               <Crown className="size-5" />
-              <span className="text-xs font-black tracking-[0.2em] uppercase">{brand.premiumName}</span>
+              <span className="text-xs font-extrabold tracking-[0.16em] uppercase">{brand.premiumName}</span>
             </div>
-            <h2 className="font-display relative mt-2 text-4xl leading-[0.9] font-black uppercase">
+            <h2 className="font-display relative mt-2 text-[2.1rem] leading-[1.04] font-semibold">
               {locked.length} {locked.length === 1 ? 'person is' : 'people are'} waiting on you
             </h2>
-            <p className="text-iron-300 relative mt-2">See everyone who liked you and match instantly.</p>
+            <p className="text-ink-300 relative mt-2">See everyone who liked you and match instantly.</p>
             <Button size="lg" className="relative mt-5" onClick={() => setPaywall(true)}>
-              See who spotted you
+              See who likes you
             </Button>
           </div>
           <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Hidden likes">
@@ -174,7 +168,7 @@ export function LikesView({
                   type="button"
                   onClick={() => setPaywall(true)}
                   className="bg-muted relative block aspect-[4/5] w-full overflow-hidden rounded-2xl"
-                  aria-label="Locked like. Unlock with Spotter Max"
+                  aria-label={`Locked like. Unlock with ${brand.premiumName}`}
                 >
                   {item.locked && item.blur ? (
                     <span
@@ -203,7 +197,6 @@ export function LikesView({
         card={open?.profile ?? null}
         viewer={viewer}
         interestLabels={interestLabels}
-        styleLabels={styleLabels}
         open={Boolean(open)}
         onOpenChange={(o) => (!o ? setOpen(null) : undefined)}
         onPass={() => open && void respond(open, 'pass')}
@@ -211,8 +204,8 @@ export function LikesView({
         onRemoved={() => open && remove(open.profile.id)}
         footer={
           open?.comment || open?.liked ? (
-            <div className="text-iron-950 absolute inset-x-4 bottom-28 z-40 rounded-2xl bg-white/95 p-3 shadow-xl">
-              <p className="text-iron-500 flex items-center gap-1.5 text-xs font-black tracking-wider uppercase">
+            <div className="text-ink-950 absolute inset-x-4 bottom-28 z-40 rounded-2xl bg-white/95 p-3 shadow-xl">
+              <p className="text-ink-500 flex items-center gap-1.5 text-xs font-black tracking-wider uppercase">
                 <MessageSquareQuote className="size-3.5" />
                 {open.liked?.kind === 'prompt'
                   ? `On “${open.liked.prompt}”`
@@ -230,6 +223,7 @@ export function LikesView({
         match={match}
         viewer={viewer}
         firstMatch={isFirstMatch}
+        interestLabels={interestLabels}
         onClose={() => {
           setMatch(null)
           setIsFirstMatch(false)
@@ -244,7 +238,7 @@ function EmptyLikes() {
   return (
     <div className="border-border mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-12 text-center">
       <Heart className="text-muted-foreground size-10" />
-      <h2 className="font-display mt-4 text-3xl font-black uppercase">No spots yet</h2>
+      <h2 className="font-display mt-4 text-3xl font-semibold">No likes yet</h2>
       <p className="text-muted-foreground mt-2 max-w-sm">
         Profiles with 4+ photos and specific prompt answers get way more likes. Give yours a once-over.
       </p>

@@ -1,17 +1,15 @@
 import type { Metadata, Viewport } from 'next'
-import { Big_Shoulders, Manrope } from 'next/font/google'
+import { Fraunces, Manrope } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { Toaster } from '@/components/ui/toaster'
 import { brand, SITE_URL } from '@/config/brand'
 import './globals.css'
 
-const display = Big_Shoulders({
+const display = Fraunces({
   subsets: ['latin'],
-  variable: '--font-big-shoulders',
-  axes: ['opsz'],
+  variable: '--font-fraunces',
+  axes: ['SOFT', 'WONK', 'opsz'],
   display: 'swap',
-  adjustFontFallback: false,
-  fallback: ['Impact', 'Arial Narrow', 'sans-serif'],
 })
 
 const sans = Manrope({
@@ -45,8 +43,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' },
-    { media: '(prefers-color-scheme: light)', color: '#f7f6f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#120e0f' },
+    { media: '(prefers-color-scheme: light)', color: '#fbf8f6' },
   ],
 }
 

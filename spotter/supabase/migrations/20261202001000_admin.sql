@@ -1,5 +1,5 @@
 -- =============================================================================
--- Spotter: admin (moderation, user management, metrics). Every function checks
+-- Admin (moderation, user management, metrics). Every function checks
 -- is_admin() itself and writes an audit row to admin_actions.
 -- =============================================================================
 

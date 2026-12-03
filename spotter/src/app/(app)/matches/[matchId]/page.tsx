@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getViewerSummary } from '@/lib/data/app'
+import { getCatalog } from '@/lib/data/catalog'
 import { ChatThread } from '@/components/chat/chat-thread'
 import type { ChatMessage, ReactionMap } from '@/components/chat/types'
 import type { ProfileCard } from '@/lib/types'
@@ -23,7 +24,7 @@ async function ChatLoader({ params }: { params: PageProps<'/matches/[matchId]'>[
   const { matchId } = await params
   const viewer = await requireMember(`/matches/${matchId}`)
   const supabase = await createClient()
-  const [matchResult, messagesResult, summary] = await Promise.all([
+  const [matchResult, messagesResult, summary, catalog] = await Promise.all([
     supabase.rpc('get_match', { p_match_id: matchId }),
     supabase
       .from('messages')
@@ -32,6 +33,7 @@ async function ChatLoader({ params }: { params: PageProps<'/matches/[matchId]'>[
       .order('created_at', { ascending: false })
       .limit(50),
     getViewerSummary(supabase, viewer),
+    getCatalog(),
   ])
 
   const match = matchResult.data as unknown as {
@@ -44,7 +46,7 @@ async function ChatLoader({ params }: { params: PageProps<'/matches/[matchId]'>[
   if (!match) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-5xl font-black uppercase">Set&apos;s over</h1>
+        <h1 className="font-display text-[2.75rem] leading-[1.02] font-semibold">This chat has ended</h1>
         <p className="text-muted-foreground mt-3">
           This conversation isn&apos;t available anymore. The match may have ended.
         </p>
@@ -80,6 +82,7 @@ async function ChatLoader({ params }: { params: PageProps<'/matches/[matchId]'>[
       initialMessages={messages}
       initialReactions={reactions}
       showSafety={match.first_match_safety}
+      interestLabels={Object.fromEntries(catalog.interests.map((i) => [i.id, i.label]))}
     />
   )
 }

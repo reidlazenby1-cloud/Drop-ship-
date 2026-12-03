@@ -1,5 +1,5 @@
 -- =============================================================================
--- Spotter: notification feed with safe actor details
+-- Notification feed with safe actor details
 -- Who liked you stays hidden for regular likes (that's a premium perk); matches,
 -- messages and superlikes show the person.
 -- =============================================================================

@@ -12,8 +12,8 @@ begin
   insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
   values (v_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', p_email, '', now(), '{"provider":"email"}', '{"birthdate":"1994-04-04"}', now(), now());
   update public.profiles set display_name = p_name, gender = p_gender, show_me = p_show, city_id = 4671654,
-    interests = array['coffee','dogs','hiking'], split = array['push','pull','legs','rest','push','pull','rest']::public.training_focus[],
-    train_window = 'early', train_styles = array['powerlifting'], train_level = 'consistent', status = 'active', onboarded_at = now()
+    interests = array['coffee','dogs','hiking'], looking_for = 'long_term', kids = 'open', drinking = 'sometimes', smoking = 'never',
+    status = 'active', onboarded_at = now()
   where id = v_id;
   insert into public.photos (user_id, path, thumb_path, blur_data_url, width, height, position, status)
   values (v_id, v_id || '/p.jpg', v_id || '/p_t.jpg', 'data:,', 1080, 1350, 0, 'approved');

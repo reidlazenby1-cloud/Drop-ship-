@@ -1,37 +1,37 @@
 /**
  * Brand + product copy in one place. Rename the product by editing this file
- * (and the email templates in supabase/templates).
+ * (and the email templates in supabase/templates; see the README's "Rename the brand" section).
  */
 export const brand = {
-  name: 'Spotter',
-  premiumName: 'Spotter Max',
-  tagline: 'Dating for people who lift.',
-  shortPitch: 'Match by training split, not just looks.',
+  name: 'Kismet',
+  premiumName: 'Kismet Plus',
+  tagline: 'Dating without the guesswork.',
+  shortPitch: 'See what they want before you match.',
   description:
-    'Spotter is the dating app for gym people. Split Sync matches you on how you actually train: same leg day, same 6am crew, same rest day for date night.',
-  signatureFeature: 'Split Sync',
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@spotter.app',
-  safetyEmail: process.env.NEXT_PUBLIC_SAFETY_EMAIL || 'safety@spotter.app',
-  legalEntity: process.env.NEXT_PUBLIC_LEGAL_ENTITY || 'Spotter Labs, Inc.',
-  themeColor: '#0b0b0c',
-  volt: '#d4ff3a',
+    'Kismet is the dating app that shows you what someone is looking for, what you have in common and how well you fit, before you match. No mixed signals.',
+  signatureFeature: 'Same Page',
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@kismet.app',
+  safetyEmail: process.env.NEXT_PUBLIC_SAFETY_EMAIL || 'safety@kismet.app',
+  legalEntity: process.env.NEXT_PUBLIC_LEGAL_ENTITY || 'Kismet Labs, Inc.',
+  themeColor: '#120e0f',
+  accent: '#e11d52',
 } as const
 
-/** Swipe vocabulary. Left = pass, right = like, up = super like. */
+/** Swipe vocabulary. Left = pass, right = like, up = star (a super like). */
 export const actionsCopy = {
-  pass: { label: 'Rerack', hint: 'Not my weight class' },
-  like: { label: 'Spot', hint: "I'd spot you" },
-  superlike: { label: 'Max Out', hint: "They'll know you went all in" },
-  match: { title: 'Superset.', subtitle: 'You both spotted each other.' },
+  pass: { label: 'Pass', hint: 'Not for me' },
+  like: { label: 'Like', hint: "I'm interested" },
+  superlike: { label: 'Star', hint: "You'll show up first in their likes" },
+  match: { title: "It's kismet.", subtitle: 'You both liked each other.' },
 } as const
 
 export const loadingLines = [
-  'Chalking up…',
-  'Loading plates…',
-  'Racking the bar…',
-  'Finding your spotter…',
-  'Warming up…',
-  'Adjusting the bench…',
+  'Consulting the stars…',
+  'Shuffling the deck…',
+  'Finding your people…',
+  'Lining things up…',
+  'Fixing our hair…',
+  'Warming up the chat…',
 ] as const
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')

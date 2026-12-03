@@ -8,6 +8,7 @@ import { FieldError, Input, Label } from '@/components/ui/input'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { preflightOtp } from '@/app/(auth)/actions'
 import { cn } from '@/lib/utils'
+import { brand } from '@/config/brand'
 
 type Intent = 'login' | 'signup'
 
@@ -15,7 +16,7 @@ function otpErrorCopy(message: string, intent: Intent): string {
   const m = message.toLowerCase()
   if (m.includes('signups not allowed') || m.includes('user not found')) {
     return intent === 'login'
-      ? 'No Spotter account with that email yet. Join instead?'
+      ? `No ${brand.name} account with that email yet. Join instead?`
       : "We can't create an account right now."
   }
   if (m.includes('database error')) return "We can't create an account with this email."
@@ -197,7 +198,7 @@ function CodeInput({
             <div
               key={i}
               className={cn(
-                'bg-card font-display flex aspect-[4/5] items-center justify-center rounded-2xl border-2 text-4xl font-black tabular-nums transition-colors',
+                'bg-card font-display flex aspect-[4/5] items-center justify-center rounded-2xl border-2 text-4xl font-semibold tabular-nums transition-colors',
                 char ? 'border-foreground/40' : 'border-input',
                 active && 'border-ring shadow-[0_0_0_4px_rgb(212_255_58/0.2)]',
               )}

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { homePathFor } from '@/lib/auth/viewer'
 import { safeNext } from '@/lib/auth/request'
 import { closeUnderageAccount } from '@/lib/server/underage'
+import { DOB_COOKIE } from '@/lib/cookies'
 
 /** OAuth (PKCE) callback: exchange the code, apply the birthday from the signup gate, route the member. */
 export async function GET(request: NextRequest) {
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
   }
 
   const store = await cookies()
-  const pendingDob = store.get('sp_dob')?.value
+  const pendingDob = store.get(DOB_COOKIE)?.value
   const { data: profile } = await supabase
     .from('profiles')
     .select('status, birthdate')
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
       await closeUnderageAccount(exchanged.user.id)
       return NextResponse.redirect(`${origin}/age-restricted`)
     }
-    store.delete('sp_dob')
+    store.delete(DOB_COOKIE)
   }
 
   if (profile?.status === 'banned') {

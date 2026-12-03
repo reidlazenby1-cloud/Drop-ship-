@@ -1,5 +1,5 @@
 -- =============================================================================
--- Spotter: storage buckets + policies, realtime channels + authorization
+-- Storage buckets + policies, realtime channels + authorization
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -45,11 +45,11 @@ $$;
 grant execute on function public.can_read_review_object(text) to authenticated;
 grant execute on function public.can_read_chat_object(text) to authenticated;
 
-create policy "spotter photo review: owner and staff read" on storage.objects
+create policy "photo review: owner and staff read" on storage.objects
   for select to authenticated
   using (bucket_id = 'photo-review' and public.can_read_review_object(name));
 
-create policy "spotter chat media: participants read" on storage.objects
+create policy "chat media: participants read" on storage.objects
   for select to authenticated
   using (bucket_id = 'chat-media' and public.can_read_chat_object(name));
 
@@ -88,11 +88,11 @@ $$;
 
 grant execute on function public.realtime_topic_allowed(text, boolean) to authenticated;
 
-create policy "spotter: subscribe to own channels" on realtime.messages
+create policy "realtime: subscribe to own channels" on realtime.messages
   for select to authenticated
   using (public.realtime_topic_allowed((select realtime.topic()), false));
 
-create policy "spotter: publish typing and presence" on realtime.messages
+create policy "realtime: publish typing and presence" on realtime.messages
   for insert to authenticated
   with check (public.realtime_topic_allowed((select realtime.topic()), true));
 

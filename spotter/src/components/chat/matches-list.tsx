@@ -31,17 +31,15 @@ export function MatchesList({ initial }: { initial: MatchListItem[] }) {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-10 lg:px-8 lg:pt-6">
       <header className="flex items-center justify-between">
-        <h1 className="font-display text-4xl leading-none font-black uppercase">Matches</h1>
+        <h1 className="font-display text-4xl leading-none font-semibold">Matches</h1>
         <NotificationBell className="lg:hidden" />
       </header>
 
       {matches.length === 0 ? (
         <div className="border-border mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-12 text-center">
           <MessageCircle className="text-muted-foreground size-10" />
-          <h2 className="font-display mt-4 text-3xl font-black uppercase">No matches yet</h2>
-          <p className="text-muted-foreground mt-2 max-w-sm">
-            Every superset starts with one spot. Get back on the floor.
-          </p>
+          <h2 className="font-display mt-4 text-3xl font-semibold">No matches yet</h2>
+          <p className="text-muted-foreground mt-2 max-w-sm">Every great story starts with one like. Go find yours.</p>
           <Button asChild className="mt-5">
             <Link href="/discover">Start swiping</Link>
           </Button>

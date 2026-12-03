@@ -21,7 +21,7 @@ import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import { formatCountdown, cn } from '@/lib/utils'
 import type { Entitlements, ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
-import type { InterestOption, StyleOption } from '@/lib/data/catalog'
+import type { InterestOption } from '@/lib/data/catalog'
 
 type Props = {
   initialDeck: ProfileCard[]
@@ -29,14 +29,13 @@ type Props = {
   entitlements: Entitlements
   prefs: DiscoveryPrefs
   interests: InterestOption[]
-  styles: StyleOption[]
   firstMatch: boolean
   approvedPhotos: number
   paused: boolean
 }
 
 export function DiscoverView(props: Props) {
-  const { viewer, interests, styles } = props
+  const { viewer, interests } = props
   const supabase = getSupabaseBrowser()
   const deckRef = useRef<SwipeDeckHandle>(null)
   const seen = useRef(new Set<string>())
@@ -58,10 +57,6 @@ export function DiscoverView(props: Props) {
   const interestLabels = useMemo(
     () => Object.fromEntries(interests.map((i) => [i.id, { label: i.label, emoji: i.emoji }])),
     [interests],
-  )
-  const styleLabels = useMemo(
-    () => Object.fromEntries(styles.map((s) => [s.id, { label: s.label, emoji: s.emoji }])),
-    [styles],
   )
 
   useWelcomeToast()
@@ -192,7 +187,7 @@ export function DiscoverView(props: Props) {
     const result = data as { status: string; ends_at?: string; available_at?: string }
     if (result.status === 'ok' || result.status === 'active') {
       setEnt((e) => ({ ...e, boost_active_until: result.ends_at ?? e.boost_active_until }))
-      toast.success("Pre-workout's kicking in. You're boosted for 30 minutes.")
+      toast.success("You're boosted. You'll be first in line nearby for 30 minutes.")
     } else if (result.status === 'cooldown' && result.available_at) {
       toast.message(`Next boost unlocks in ${formatCountdown(result.available_at)}.`)
     }
@@ -222,7 +217,7 @@ export function DiscoverView(props: Props) {
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2 lg:px-8 lg:pt-6">
         <div className="flex items-center gap-2">
           <LogoMark className="size-8 lg:hidden" />
-          <h1 className="font-display text-3xl font-black tracking-tight uppercase">Discover</h1>
+          <h1 className="font-display text-3xl font-semibold">Discover</h1>
         </div>
         <div className="flex items-center gap-1">
           <div className="bg-muted mr-1 flex rounded-full p-1" role="tablist" aria-label="View">
@@ -280,7 +275,6 @@ export function DiscoverView(props: Props) {
                     card={card}
                     viewer={viewer}
                     interestLabels={interestLabels}
-                    styleLabels={styleLabels}
                     mode="deck"
                     index={slideIndex[card.id] ?? 0}
                     onIndexChange={(i) => {
@@ -347,7 +341,6 @@ export function DiscoverView(props: Props) {
         card={openCard}
         viewer={viewer}
         interestLabels={interestLabels}
-        styleLabels={styleLabels}
         open={Boolean(openCard)}
         onOpenChange={(o) => (!o ? setOpenCard(null) : undefined)}
         onPass={() => {
@@ -392,6 +385,7 @@ export function DiscoverView(props: Props) {
         match={match}
         viewer={viewer}
         firstMatch={firstMatch}
+        interestLabels={interestLabels}
         onClose={() => {
           setMatch(null)
           setFirstMatch(false)
@@ -414,7 +408,6 @@ export function DiscoverView(props: Props) {
         premium={ent.premium}
         unit={viewer.distance_unit}
         interests={interests}
-        styles={styles}
         onSaved={(next) => {
           setPrefs(next)
           seen.current.clear()
@@ -436,17 +429,19 @@ function QuotaLine({ ent, boostActive }: { ent: Entitlements; boostActive: boole
     <div className="text-muted-foreground mt-2 flex items-center justify-center gap-3 text-xs font-bold">
       {ent.likes_left !== null ? (
         <span>
-          {ent.likes_left} {ent.likes_left === 1 ? 'spot' : 'spots'} left today
+          {ent.likes_left} {ent.likes_left === 1 ? 'like' : 'likes'} left today
         </span>
       ) : (
-        <span className="text-link">Unlimited spots</span>
+        <span className="text-link">Unlimited likes</span>
       )}
       <span aria-hidden>·</span>
-      <span>{ent.superlikes_left} Max Out left</span>
+      <span>
+        {ent.superlikes_left} {ent.superlikes_left === 1 ? 'star' : 'stars'} left
+      </span>
       {boostActive && ent.boost_active_until ? (
         <>
           <span aria-hidden>·</span>
-          <span className="text-plate-purple inline-flex items-center gap-1">
+          <span className="text-iris inline-flex items-center gap-1">
             <Rocket className="size-3.5" /> Boosted {formatCountdown(ent.boost_active_until)}
           </span>
         </>
@@ -471,14 +466,14 @@ function EmptyDeck({
         animate={{ opacity: 1, scale: 1 }}
         className="border-border flex size-full flex-col items-center justify-center rounded-[2rem] border-2 border-dashed px-8 text-center"
       >
-        <EmptyRack />
-        <h2 className="font-display mt-6 text-4xl leading-none font-black uppercase">
-          {exhausted ? "Gym's empty" : 'Loading plates…'}
+        <EmptyMark />
+        <h2 className="font-display mt-6 text-[2.1rem] leading-[1.04] font-semibold">
+          {exhausted ? "You've seen everyone" : 'Finding your people…'}
         </h2>
         <p className="text-muted-foreground mt-3 max-w-xs">
           {exhausted
-            ? "You've seen everyone who fits your filters right now. Widen them, or check back after your next session."
-            : 'Finding people who train like you.'}
+            ? 'That’s everyone who fits your filters right now. Widen them, or check back tomorrow: new people join every day.'
+            : 'Lining up people who want what you want.'}
         </p>
         {exhausted ? (
           <div className="mt-6 flex gap-2">
@@ -493,16 +488,22 @@ function EmptyDeck({
   )
 }
 
-function EmptyRack() {
+/** Two circles drifting toward each other: the logo mark, waiting for its other half. */
+function EmptyMark() {
   return (
-    <svg viewBox="0 0 160 90" className="text-foreground/80 w-40" aria-hidden>
-      <rect x="20" y="10" width="6" height="80" rx="3" fill="currentColor" opacity="0.5" />
-      <rect x="134" y="10" width="6" height="80" rx="3" fill="currentColor" opacity="0.5" />
-      <rect x="14" y="30" width="18" height="5" rx="2.5" fill="currentColor" opacity="0.5" />
-      <rect x="128" y="30" width="18" height="5" rx="2.5" fill="currentColor" opacity="0.5" />
-      <rect x="10" y="24" width="140" height="5" rx="2.5" fill="#D4FF3A" />
-      <rect x="22" y="12" width="9" height="29" rx="3" fill="#E5342B" />
-      <rect x="129" y="12" width="9" height="29" rx="3" fill="#E5342B" />
+    <svg viewBox="0 0 160 90" className="w-40" aria-hidden>
+      <circle cx="58" cy="45" r="32" fill="none" stroke="currentColor" strokeWidth="4" className="text-foreground/30" />
+      <circle
+        cx="102"
+        cy="45"
+        r="32"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeDasharray="7 9"
+        strokeLinecap="round"
+        className="text-brand-500"
+      />
     </svg>
   )
 }
@@ -513,8 +514,8 @@ function useWelcomeToast() {
   const welcome = params.get('welcome')
   useEffect(() => {
     if (welcome === '1') {
-      toast.success("You're in. Go get spotted.", {
-        description: 'Swipe right to Spot, left to Rerack, up to Max Out.',
+      toast.success("You're in. Welcome!", {
+        description: 'Swipe right to like, left to pass, up to star. Tap a card to see their whole profile.',
       })
       router.replace('/discover')
     }

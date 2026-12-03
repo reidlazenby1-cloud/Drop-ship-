@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/misc'
 import { RelativeTime } from '@/components/ui/relative-time'
 import { UserActions } from '@/components/admin/user-actions'
 import { REPORT_REASON_LABEL as REASON_LABEL } from '@/config/reports'
+import { brand } from '@/config/brand'
 
 export const metadata: Metadata = { title: 'Member' }
 
@@ -86,7 +87,7 @@ async function Detail({ params }: { params: PageProps<'/admin/users/[id]'>['para
     <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="grid gap-6">
         <header>
-          <h1 className="font-display text-5xl leading-none font-black uppercase">
+          <h1 className="font-display text-4xl leading-none font-semibold">
             {p.display_name ?? '(no name)'} <span className="text-muted-foreground">{user.age ?? ''}</span>
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -95,12 +96,12 @@ async function Detail({ params }: { params: PageProps<'/admin/users/[id]'>['para
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Badge
               tone={
-                p.status === 'active' ? 'volt' : p.status === 'banned' || p.status === 'suspended' ? 'red' : 'muted'
+                p.status === 'active' ? 'brand' : p.status === 'banned' || p.status === 'suspended' ? 'red' : 'muted'
               }
             >
               {p.status}
             </Badge>
-            {user.premium ? <Badge>Spotter Max</Badge> : null}
+            {user.premium ? <Badge>{brand.premiumName}</Badge> : null}
             {p.is_demo ? <Badge tone="muted">demo</Badge> : null}
             {p.hidden_pending_review ? <Badge tone="muted">hidden pending review</Badge> : null}
             {p.role === 'admin' ? <Badge tone="outline">admin</Badge> : null}

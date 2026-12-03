@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { BellOff, CheckCheck, Crown, Heart, ImageOff, ImagePlus, MessageCircle, ShieldAlert, Zap } from 'lucide-react'
+import { BellOff, CheckCheck, Crown, Heart, ImageOff, ImagePlus, MessageCircle, ShieldAlert, Star } from 'lucide-react'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { fire } from '@/lib/client/fire'
 import { publicPhotoUrl } from '@/lib/photos'
@@ -32,7 +32,7 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
   switch (item.type) {
     case 'match':
       return {
-        title: `You and ${name} are a superset.`,
+        title: `It's a match with ${name}.`,
         body: 'Send the first message while it’s hot.',
         href: `/matches/${item.match_id}`,
       }
@@ -44,14 +44,14 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
       }
     case 'like':
       return {
-        title: item.count > 1 ? `${item.count} people spotted you` : 'Someone spotted you',
+        title: item.count > 1 ? `${item.count} people liked you` : 'Someone liked you',
         body: `See who with ${brand.premiumName}, or keep swiping to find them.`,
         href: '/likes',
       }
     case 'superlike':
       return {
-        title: `${name} maxed out on you`,
-        body: 'That’s a super like. Spot them back?',
+        title: `${name} starred you`,
+        body: 'A star means they’re really interested. Like them back?',
         href: item.actor ? `/u/${item.actor.id}` : '/likes',
       }
     case 'photo_approved':
@@ -73,7 +73,7 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
     case 'premium':
       return {
         title: `Welcome to ${brand.premiumName}`,
-        body: 'Unlimited spots, weekly boost and more are live.',
+        body: 'Unlimited likes, a weekly boost and more are live.',
         href: '/discover',
       }
   }
@@ -81,13 +81,13 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
 
 const ICONS = {
   match: { icon: Heart, tone: 'bg-primary text-primary-foreground' },
-  message: { icon: MessageCircle, tone: 'bg-plate-blue text-white' },
-  like: { icon: Heart, tone: 'bg-plate-red text-white' },
-  superlike: { icon: Zap, tone: 'bg-plate-red text-white' },
+  message: { icon: MessageCircle, tone: 'bg-azure text-white' },
+  like: { icon: Heart, tone: 'bg-heart text-white' },
+  superlike: { icon: Star, tone: 'bg-gold text-ink-950' },
   photo_approved: { icon: ImagePlus, tone: 'bg-success text-white' },
   photo_rejected: { icon: ImageOff, tone: 'bg-destructive text-white' },
   account: { icon: ShieldAlert, tone: 'bg-destructive text-white' },
-  premium: { icon: Crown, tone: 'bg-iron-950 text-volt-400' },
+  premium: { icon: Crown, tone: 'bg-ink-950 text-brand-300' },
 } as const
 
 export function NotificationCenter({ initial }: { initial: FeedItem[] }) {
@@ -110,7 +110,7 @@ export function NotificationCenter({ initial }: { initial: FeedItem[] }) {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-10 lg:px-8 lg:pt-6">
       <header className="flex items-center justify-between">
-        <h1 className="font-display text-4xl leading-none font-black uppercase">Notifications</h1>
+        <h1 className="font-display text-4xl leading-none font-semibold">Notifications</h1>
         {items.length ? (
           <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-bold">
             <CheckCheck className="size-4" /> All caught up
@@ -121,7 +121,7 @@ export function NotificationCenter({ initial }: { initial: FeedItem[] }) {
       {items.length === 0 ? (
         <div className="border-border mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-12 text-center">
           <BellOff className="text-muted-foreground size-10" />
-          <h2 className="font-display mt-4 text-3xl font-black uppercase">Quiet gym</h2>
+          <h2 className="font-display mt-4 text-3xl font-semibold">Nothing yet</h2>
           <p className="text-muted-foreground mt-2 max-w-sm">
             Matches, messages and likes land here. Go make some noise.
           </p>

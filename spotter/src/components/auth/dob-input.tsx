@@ -52,7 +52,7 @@ export function DobInput({
               if (e.key === 'Backspace' && !value[field.key] && index > 0) refs.current[index - 1]?.focus()
             }}
             className={cn(
-              'border-input bg-card font-display placeholder:text-muted-foreground/40 focus:border-ring aria-invalid:border-destructive h-16 rounded-2xl border-2 text-center text-3xl font-extrabold tracking-wider tabular-nums focus:outline-none',
+              'border-input bg-card font-display placeholder:text-muted-foreground/40 focus:border-ring aria-invalid:border-destructive h-16 rounded-2xl border-2 text-center text-3xl font-semibold tabular-nums focus:outline-none',
               field.width,
             )}
           />

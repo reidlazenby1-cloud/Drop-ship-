@@ -14,7 +14,7 @@ export default function UnsubscribedPage() {
         <Logo />
       </Link>
       <div className="flex flex-1 flex-col justify-center">
-        <Suspense fallback={<h1 className="font-display text-6xl font-black uppercase">Email preferences</h1>}>
+        <Suspense fallback={<h1 className="font-display text-5xl font-semibold">Email preferences</h1>}>
           <UnsubscribedMessage />
         </Suspense>
         <div className="mt-8 flex gap-3">

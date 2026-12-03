@@ -1,24 +1,79 @@
-import Link from 'next/link'
-import { Logo } from '@/components/brand/logo'
-import { Button } from '@/components/ui/button'
-import { brand } from '@/config/brand'
+import type { Metadata } from 'next'
+import { Hero } from '@/components/marketing/landing/hero'
+import {
+  Faq,
+  FinalCta,
+  HowItWorks,
+  Marquee,
+  Pricing,
+  SafetySection,
+  SamePageSection,
+} from '@/components/marketing/landing/sections'
+import { brand, SITE_URL } from '@/config/brand'
+import { FAQ } from '@/config/faq'
+
+export const metadata: Metadata = {
+  title: { absolute: `${brand.name}: ${brand.tagline}` },
+  description: brand.description,
+  alternates: { canonical: '/' },
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: brand.name,
+      legalName: brand.legalEntity,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icons/icon-512.png`,
+      email: brand.supportEmail,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: brand.name,
+      url: SITE_URL,
+      description: brand.description,
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    },
+    {
+      '@type': 'WebApplication',
+      name: brand.name,
+      url: SITE_URL,
+      applicationCategory: 'LifestyleApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires a modern web browser',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      description: brand.description,
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQ.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
+}
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col px-6 py-8">
-      <Logo />
-      <div className="flex flex-1 flex-col justify-center">
-        <h1 className="font-display text-7xl leading-[0.85] font-black uppercase">{brand.tagline}</h1>
-        <p className="text-muted-foreground mt-4 max-w-xl text-lg">{brand.description}</p>
-        <div className="mt-8 flex gap-3">
-          <Button asChild size="lg">
-            <Link href="/signup">Get spotted</Link>
-          </Button>
-          <Button asChild size="lg" variant="outline">
-            <Link href="/login">Sign in</Link>
-          </Button>
-        </div>
-      </div>
-    </main>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <Hero />
+      <Marquee />
+      <HowItWorks />
+      <SamePageSection />
+      <Pricing />
+      <SafetySection />
+      <Faq />
+      <FinalCta />
+    </>
   )
 }

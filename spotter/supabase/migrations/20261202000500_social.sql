@@ -1,5 +1,5 @@
 -- =============================================================================
--- Spotter: social graph, messaging, safety, notifications, billing tables
+-- Social graph, messaging, safety, notifications, billing tables
 -- Writes to these tables happen through security-definer functions only, so
 -- quotas, filters and blocks are enforced in the database for every client.
 -- =============================================================================

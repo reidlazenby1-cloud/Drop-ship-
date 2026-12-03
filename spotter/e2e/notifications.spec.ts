@@ -11,13 +11,13 @@ test('notification center, pause and email preferences', async ({ page }) => {
   await admin.from('notifications').insert({ user_id: me, type: 'match', actor_id: other, match_id: match!.id })
 
   await signInWithEmail(page, email, '/notifications')
-  await expect(page.getByText('You and Theo are a superset.')).toBeVisible()
-  await page.getByText('You and Theo are a superset.').click()
+  await expect(page.getByText("It's a match with Theo.")).toBeVisible()
+  await page.getByText("It's a match with Theo.").click()
   await expect(page).toHaveURL(new RegExp(`/matches/${match!.id}`))
 
   await page.goto('/settings')
   await page.getByRole('switch', { name: 'Pause my profile' }).click()
-  await expect(page.getByText('Paused. Take your rest day.')).toBeVisible()
+  await expect(page.getByText('Paused. Take all the time you need.')).toBeVisible()
   await page.getByRole('switch', { name: 'Email me about new messages' }).click()
   await expect
     .poll(async () => (await admin.from('profiles').select('status, email_on_message').eq('id', me).single()).data)

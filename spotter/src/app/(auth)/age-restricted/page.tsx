@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Logo } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
+import { brand } from '@/config/brand'
 
 export const metadata: Metadata = {
   title: '18+ only',
@@ -15,12 +16,12 @@ export default function AgeRestrictedPage() {
         <Logo />
       </Link>
       <div className="flex flex-1 flex-col justify-center">
-        <h1 className="font-display text-7xl leading-[0.85] font-black uppercase">
-          18+ <span className="text-volt-600 dark:text-volt-400">only.</span>
+        <h1 className="font-display text-5xl leading-[1.02] font-semibold">
+          18+ <span className="text-brand-600 dark:text-brand-400">only.</span>
         </h1>
         <p className="text-muted-foreground mt-6 text-lg">
-          Spotter is for adults. We can&apos;t create an account for anyone under 18, no exceptions. Keep training, keep
-          getting stronger, and come back when you&apos;re 18.
+          {brand.name} is for adults. We can&apos;t create an account for anyone under 18, no exceptions. We&apos;ll be
+          here when you&apos;re 18.
         </p>
         <p className="text-muted-foreground mt-4 text-sm">
           If you entered your birthday by mistake, you can try again in 24 hours.

@@ -1,6 +1,6 @@
 // Regenerates supabase/migrations/*_cities_data.sql from GeoNames data.
 //
-// Usage (from spotter/):
+// Usage (from the project root):
 //   npm i --no-save all-the-cities@3.1.0 cities.json@1.1.67
 //   node scripts/data/generate-cities.mjs > supabase/migrations/20261202000200_cities_data.sql
 //

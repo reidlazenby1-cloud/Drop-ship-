@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: brand.premiumName }
 
 export default function PremiumPage(props: PageProps<'/premium'>) {
   return (
-    <Suspense fallback={<div className="bg-iron-950 min-h-dvh" />}>
+    <Suspense fallback={<div className="bg-ink-950 min-h-dvh" />}>
       <PremiumLoader searchParams={props.searchParams} />
     </Suspense>
   )
@@ -24,7 +24,7 @@ async function PremiumLoader({ searchParams }: { searchParams: PageProps<'/premi
   const [entitlements, { plans, live }] = await Promise.all([getEntitlements(supabase), getPlans()])
   const notice =
     params.canceled === '1'
-      ? 'No charge made. Your free spots refill every day either way.'
+      ? 'No charge made. Your free likes refill every day either way.'
       : params.error === 'checkout'
         ? "Checkout didn't start. Nothing was charged. Try again in a moment."
         : params.error === 'unavailable'

@@ -13,7 +13,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Prim
       )}
       {...props}
     >
-      <Primitive.Thumb className="dark:data-[state=checked]:bg-iron-950 pointer-events-none block size-6 rounded-full bg-white shadow-md ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0" />
+      <Primitive.Thumb className="dark:data-[state=checked]:bg-ink-950 pointer-events-none block size-6 rounded-full bg-white shadow-md ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0" />
     </Primitive.Root>
   )
 }

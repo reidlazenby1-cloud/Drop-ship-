@@ -41,12 +41,7 @@ async function OnboardingLoader() {
     interests: p.interests,
     heightCm: p.height_cm,
     jobTitle: p.job_title ?? '',
-    training: {
-      split: p.split.length === 7 ? p.split : ['rest', 'rest', 'rest', 'rest', 'rest', 'rest', 'rest'],
-      window: p.train_window,
-      styles: p.train_styles,
-      level: p.train_level,
-    },
+    intentions: { looking_for: p.looking_for, kids: p.kids, drinking: p.drinking, smoking: p.smoking },
   }
   return <OnboardingFlow initial={initial} catalog={catalog} />
 }

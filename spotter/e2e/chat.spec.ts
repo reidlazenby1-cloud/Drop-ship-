@@ -22,15 +22,15 @@ test('realtime chat between two matched members', async ({ browser }) => {
   // Icebreakers built from the other person's prompts.
   await expect(pageA.getByText('Icebreakers')).toBeVisible()
   // Openers can't carry links: the composer warns and blocks sending.
-  await pageA.getByLabel('Message').fill('find me at spotme.app/alexis')
+  await pageA.getByLabel('Message').fill('find me at meetalexis.app/hi')
   await expect(pageA.getByText('Links and contact info unlock once they reply.').first()).toBeVisible()
   await expect(pageA.getByRole('button', { name: 'Send', exact: true })).toBeDisabled()
   // Photos are locked until the other person replies.
   await expect(pageA.getByRole('button', { name: 'Photos unlock once they reply' })).toBeDisabled()
 
-  await pageA.getByLabel('Message').fill('Leg day twins? Which gym are you at?')
+  await pageA.getByLabel('Message').fill('Tacos Thursday? I know a place with live music.')
   await pageA.getByRole('button', { name: 'Send', exact: true }).click()
-  await expect(pageB.getByText('Leg day twins? Which gym are you at?')).toBeVisible()
+  await expect(pageB.getByText('Tacos Thursday? I know a place with live music.')).toBeVisible()
 
   // Typing indicator travels over the private typing channel.
   await pageB.getByLabel('Message').pressSequentially('Haha the one on 6th', { delay: 40 })

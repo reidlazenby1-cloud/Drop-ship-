@@ -5,6 +5,6 @@
 export function fire(request: PromiseLike<unknown>): void {
   request.then(
     () => undefined,
-    (error: unknown) => console.warn('[spotter] background request failed', error),
+    (error: unknown) => console.warn('[app] background request failed', error),
   )
 }

@@ -6,7 +6,7 @@ import { signInWithEmail, uniqueEmail } from './helpers'
 /**
  * The paywall always renders (Stripe or not). When the dev server and this runner share a
  * STRIPE_WEBHOOK_SECRET (and the server has any STRIPE_SECRET_KEY), the second half signs real
- * webhook payloads locally and checks that Max unlocks and locks again, without calling Stripe.
+ * webhook payloads locally and checks that premium unlocks and locks again, without calling Stripe.
  */
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET
 
@@ -41,7 +41,7 @@ function subscriptionEvent(userId: string, id: string, status: 'active' | 'cance
               price: {
                 id: 'price_e2e_monthly',
                 object: 'price',
-                lookup_key: 'spotter_max_monthly',
+                lookup_key: 'premium_monthly',
                 unit_amount: 1999,
                 currency: 'usd',
                 recurring: { interval: 'month', interval_count: 1 },
@@ -54,7 +54,7 @@ function subscriptionEvent(userId: string, id: string, status: 'active' | 'cance
   })
 }
 
-test('premium: plans render, a signed webhook unlocks Max, cancellation locks it again', async ({ page, request }) => {
+test('premium: plans render, a signed webhook unlocks premium, cancellation locks it again', async ({ page, request }) => {
   const email = uniqueEmail('premium')
   const me = await createMember({ email, name: 'Casey', gender: 'woman', showMe: ['man'] })
 
@@ -66,7 +66,7 @@ test('premium: plans render, a signed webhook unlocks Max, cancellation locks it
   await expect(page.getByRole('radio', { name: /3 months/ })).toBeChecked()
   await page.getByText('12 months').click()
   await expect(page.getByRole('radio', { name: /12 months/ })).toBeChecked()
-  await expect(page.getByRole('button', { name: /Go Max · \$119\.88/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Get Kismet Plus · \$119\.88/ })).toBeVisible()
 
   test.skip(!webhookSecret, 'Set STRIPE_WEBHOOK_SECRET for the dev server and the test runner to test the webhook.')
   const stripe = new Stripe('sk_test_e2e_placeholder')
@@ -86,7 +86,8 @@ test('premium: plans render, a signed webhook unlocks Max, cancellation locks it
   expect(await (await post(created)).json()).toMatchObject({ duplicate: true })
 
   await page.reload()
-  await expect(page.getByText('You’re Max')).toBeVisible()
+  // Role locators skip the hidden copy React streams in before swapping it into place.
+  await expect(page.getByRole('region', { name: 'Your membership' })).toContainText('You’re a member')
   await expect(page.getByRole('button', { name: 'Manage subscription' })).toBeVisible()
   const { data: premium } = await admin.rpc('is_premium', { p_user: me })
   expect(premium).toBe(true)

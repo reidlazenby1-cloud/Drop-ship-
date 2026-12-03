@@ -1,5 +1,5 @@
 -- =============================================================================
--- Spotter: profiles, photos, prompts
+-- Profiles, photos, prompts
 -- Other members never read these tables directly. Cross-user reads go through
 -- security-definer functions that return only safe fields (age, never DOB;
 -- rounded city distance, never location; never email).
@@ -26,11 +26,11 @@ create table public.profiles (
   height_cm smallint,
   job_title text,
   interests text[] not null default '{}',
-  -- Split Sync (signature feature): one training focus per day, Monday first.
-  split public.training_focus[] not null default '{}',
-  train_window public.training_window,
-  train_styles text[] not null default '{}',
-  train_level public.training_level,
+  -- Same Page (signature feature): what you're looking for plus lifestyle basics.
+  looking_for public.relationship_goal,
+  kids public.kids_plan,
+  drinking public.habit,
+  smoking public.habit,
   -- Derived from prompt answers for compatibility scoring.
   prompt_ids text[] not null default '{}',
   prompt_terms text[] not null default '{}',
@@ -38,12 +38,12 @@ create table public.profiles (
   pref_age_min smallint not null default 18,
   pref_age_max smallint not null default 45,
   pref_distance_km smallint not null default 80,
+  pref_goals public.relationship_goal[] not null default '{}',
   pref_interests text[] not null default '{}',
-  pref_windows public.training_window[] not null default '{}',
-  pref_styles text[] not null default '{}',
-  pref_levels public.training_level[] not null default '{}',
-  pref_min_sync smallint not null default 0,
-  pref_shared_rest boolean not null default false,
+  pref_kids public.kids_plan[] not null default '{}',
+  pref_drinking public.habit[] not null default '{}',
+  pref_smoking public.habit[] not null default '{}',
+  pref_min_match smallint not null default 0,
   distance_unit text not null default 'mi',
   email_on_match boolean not null default true,
   email_on_message boolean not null default true,
@@ -71,12 +71,10 @@ create table public.profiles (
   constraint profiles_height check (height_cm is null or height_cm between 120 and 230),
   constraint profiles_job_title check (job_title is null or char_length(job_title) between 1 and 60),
   constraint profiles_interests check (cardinality(interests) <= 10),
-  constraint profiles_split check (cardinality(split) in (0, 7)),
-  constraint profiles_train_styles check (cardinality(train_styles) <= 5),
   constraint profiles_pref_age check (pref_age_min >= 18 and pref_age_max <= 99 and pref_age_min <= pref_age_max),
   constraint profiles_pref_distance check (pref_distance_km between 5 and 500),
   constraint profiles_pref_interests check (cardinality(pref_interests) <= 10),
-  constraint profiles_pref_min_sync check (pref_min_sync between 0 and 95),
+  constraint profiles_pref_min_match check (pref_min_match between 0 and 95),
   constraint profiles_distance_unit check (distance_unit in ('mi', 'km'))
 );
 
@@ -266,7 +264,7 @@ begin
 
   -- Date of birth is set once (through set_birthdate). Only staff can correct it afterwards.
   if tg_op = 'UPDATE' and old.birthdate is not null and new.birthdate is distinct from old.birthdate
-     and coalesce(current_setting('spotter.allow_birthdate_change', true), '') <> 'on' then
+     and coalesce(current_setting('app.allow_birthdate_change', true), '') <> 'on' then
     raise exception 'birthdate_locked' using errcode = 'P0001';
   end if;
   if new.birthdate is not null and new.birthdate > (current_date - interval '18 years')::date then
@@ -404,8 +402,8 @@ revoke all on public.profiles, public.photos, public.profile_prompts from anon, 
 grant select on public.profiles to authenticated;
 grant update (
   display_name, gender_identity, height_cm, job_title,
-  pref_age_min, pref_age_max, pref_distance_km, pref_interests,
-  pref_windows, pref_styles, pref_levels, pref_min_sync, pref_shared_rest,
+  pref_age_min, pref_age_max, pref_distance_km, pref_goals, pref_interests,
+  pref_kids, pref_drinking, pref_smoking, pref_min_match,
   distance_unit, email_on_match, email_on_message
 ) on public.profiles to authenticated;
 

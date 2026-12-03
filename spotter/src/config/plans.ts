@@ -1,24 +1,24 @@
 /**
- * Spotter Max plans. Prices live in Stripe (created by `npm run stripe:setup`) and are looked up by
+ * Premium plans. Prices live in Stripe (created by `npm run stripe:setup`) and are looked up by
  * these lookup keys, so you can change amounts in Stripe without redeploying. The defaults below are
  * what the setup script creates and what the paywall shows if Stripe isn't configured yet.
  */
-export const PLAN_KEYS = ['spotter_max_monthly', 'spotter_max_quarterly', 'spotter_max_annual'] as const
+export const PLAN_KEYS = ['premium_monthly', 'premium_quarterly', 'premium_annual'] as const
 export type PlanKey = (typeof PLAN_KEYS)[number]
 
 export const PLAN_DEFAULTS: Record<
   PlanKey,
   { label: string; amountCents: number; interval: 'month' | 'year'; intervalCount: number; badge: string | null }
 > = {
-  spotter_max_monthly: { label: '1 month', amountCents: 1999, interval: 'month', intervalCount: 1, badge: null },
-  spotter_max_quarterly: {
+  premium_monthly: { label: '1 month', amountCents: 1999, interval: 'month', intervalCount: 1, badge: null },
+  premium_quarterly: {
     label: '3 months',
     amountCents: 4497,
     interval: 'month',
     intervalCount: 3,
     badge: 'Most popular',
   },
-  spotter_max_annual: {
+  premium_annual: {
     label: '12 months',
     amountCents: 11988,
     interval: 'year',
@@ -57,12 +57,12 @@ export function formatMoney(cents: number, currency = 'usd') {
 
 /** Adds the per-month price and the saving versus the monthly plan (rounded, never negative). */
 export function withSavings(plans: Omit<Plan, 'perMonthCents' | 'savingsPct'>[]): Plan[] {
-  const monthly = plans.find((p) => p.key === 'spotter_max_monthly')
+  const monthly = plans.find((p) => p.key === 'premium_monthly')
   const base = monthly ? monthly.amountCents / monthsIn(monthly.interval, monthly.intervalCount) : null
   return plans.map((p) => {
     const perMonthCents = Math.round(p.amountCents / monthsIn(p.interval, p.intervalCount))
     const savingsPct =
-      base && p.key !== 'spotter_max_monthly' ? Math.max(0, Math.round((1 - perMonthCents / base) * 100)) : 0
+      base && p.key !== 'premium_monthly' ? Math.max(0, Math.round((1 - perMonthCents / base) * 100)) : 0
     return { ...p, perMonthCents, savingsPct }
   })
 }

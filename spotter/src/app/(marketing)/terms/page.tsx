@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { DocPage, DraftNotice, LEGAL_UPDATED, Section } from '@/components/marketing/legal'
+import { DocPage, DraftNotice, Section } from '@/components/marketing/legal'
+import { LEGAL_UPDATED } from '@/config/legal'
 import { brand, SITE_URL } from '@/config/brand'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Terms of Service',
   description: `The terms that govern your use of ${brand.name}.`,
-  alternates: { canonical: '/terms' },
-}
+  path: '/terms',
+})
 
 export default function TermsPage() {
   const name = brand.name
@@ -100,7 +102,7 @@ export default function TermsPage() {
             where that applies, we honor it.
           </li>
           <li>We may change prices with advance notice; changes apply from your next renewal.</li>
-          <li>Daily allowances (likes, Max Outs) and boosts have no cash value and don’t carry over.</li>
+          <li>Daily allowances (likes, stars) and boosts have no cash value and don’t carry over.</li>
         </ul>
       </Section>
 

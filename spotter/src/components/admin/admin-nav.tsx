@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { BarChart3, Flag, Images, Settings2, Users, ArrowLeft } from 'lucide-react'
 import { LogoMark } from '@/components/brand/logo'
 import { cn } from '@/lib/utils'
+import { brand } from '@/config/brand'
 
 const ITEMS = [
   { href: '/admin', label: 'Overview', icon: BarChart3 },
@@ -30,7 +31,7 @@ function AdminNavView({ pathname }: { pathname: string | null }) {
     >
       <Link href="/admin" className="mb-6 hidden items-center gap-2 px-3 lg:flex">
         <LogoMark />
-        <span className="font-display text-xl font-black uppercase">Spotter HQ</span>
+        <span className="font-display text-xl font-semibold">{brand.name} HQ</span>
       </Link>
       {ITEMS.map(({ href, label, icon: Icon }) => {
         const active = pathname ? (href === '/admin' ? pathname === href : pathname.startsWith(href)) : false

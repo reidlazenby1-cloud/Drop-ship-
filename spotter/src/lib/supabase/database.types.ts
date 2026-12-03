@@ -543,6 +543,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           distance_unit: string
+          drinking: Database['public']['Enums']['habit'] | null
           email_on_match: boolean
           email_on_message: boolean
           first_match_seen_at: string | null
@@ -555,30 +556,29 @@ export type Database = {
           interests: string[]
           is_demo: boolean
           job_title: string | null
+          kids: Database['public']['Enums']['kids_plan'] | null
           last_active_at: string
           location: unknown
+          looking_for: Database['public']['Enums']['relationship_goal'] | null
           onboarded_at: string | null
           pref_age_max: number
           pref_age_min: number
           pref_distance_km: number
+          pref_drinking: Database['public']['Enums']['habit'][]
+          pref_goals: Database['public']['Enums']['relationship_goal'][]
           pref_interests: string[]
-          pref_levels: Database['public']['Enums']['training_level'][]
-          pref_min_sync: number
-          pref_shared_rest: boolean
-          pref_styles: string[]
-          pref_windows: Database['public']['Enums']['training_window'][]
+          pref_kids: Database['public']['Enums']['kids_plan'][]
+          pref_min_match: number
+          pref_smoking: Database['public']['Enums']['habit'][]
           premium_comp_until: string | null
           prompt_ids: string[]
           prompt_terms: string[]
           role: Database['public']['Enums']['app_role']
           show_me: Database['public']['Enums']['gender'][]
-          split: Database['public']['Enums']['training_focus'][]
+          smoking: Database['public']['Enums']['habit'] | null
           status: Database['public']['Enums']['profile_status']
           status_reason: string | null
           suspended_until: string | null
-          train_level: Database['public']['Enums']['training_level'] | null
-          train_styles: string[]
-          train_window: Database['public']['Enums']['training_window'] | null
           updated_at: string
         }
         ComputedFields: never
@@ -590,6 +590,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           distance_unit?: string
+          drinking?: Database['public']['Enums']['habit'] | null
           email_on_match?: boolean
           email_on_message?: boolean
           first_match_seen_at?: string | null
@@ -602,30 +603,29 @@ export type Database = {
           interests?: string[]
           is_demo?: boolean
           job_title?: string | null
+          kids?: Database['public']['Enums']['kids_plan'] | null
           last_active_at?: string
           location?: unknown
+          looking_for?: Database['public']['Enums']['relationship_goal'] | null
           onboarded_at?: string | null
           pref_age_max?: number
           pref_age_min?: number
           pref_distance_km?: number
+          pref_drinking?: Database['public']['Enums']['habit'][]
+          pref_goals?: Database['public']['Enums']['relationship_goal'][]
           pref_interests?: string[]
-          pref_levels?: Database['public']['Enums']['training_level'][]
-          pref_min_sync?: number
-          pref_shared_rest?: boolean
-          pref_styles?: string[]
-          pref_windows?: Database['public']['Enums']['training_window'][]
+          pref_kids?: Database['public']['Enums']['kids_plan'][]
+          pref_min_match?: number
+          pref_smoking?: Database['public']['Enums']['habit'][]
           premium_comp_until?: string | null
           prompt_ids?: string[]
           prompt_terms?: string[]
           role?: Database['public']['Enums']['app_role']
           show_me?: Database['public']['Enums']['gender'][]
-          split?: Database['public']['Enums']['training_focus'][]
+          smoking?: Database['public']['Enums']['habit'] | null
           status?: Database['public']['Enums']['profile_status']
           status_reason?: string | null
           suspended_until?: string | null
-          train_level?: Database['public']['Enums']['training_level'] | null
-          train_styles?: string[]
-          train_window?: Database['public']['Enums']['training_window'] | null
           updated_at?: string
         }
         Update: {
@@ -636,6 +636,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           distance_unit?: string
+          drinking?: Database['public']['Enums']['habit'] | null
           email_on_match?: boolean
           email_on_message?: boolean
           first_match_seen_at?: string | null
@@ -648,30 +649,29 @@ export type Database = {
           interests?: string[]
           is_demo?: boolean
           job_title?: string | null
+          kids?: Database['public']['Enums']['kids_plan'] | null
           last_active_at?: string
           location?: unknown
+          looking_for?: Database['public']['Enums']['relationship_goal'] | null
           onboarded_at?: string | null
           pref_age_max?: number
           pref_age_min?: number
           pref_distance_km?: number
+          pref_drinking?: Database['public']['Enums']['habit'][]
+          pref_goals?: Database['public']['Enums']['relationship_goal'][]
           pref_interests?: string[]
-          pref_levels?: Database['public']['Enums']['training_level'][]
-          pref_min_sync?: number
-          pref_shared_rest?: boolean
-          pref_styles?: string[]
-          pref_windows?: Database['public']['Enums']['training_window'][]
+          pref_kids?: Database['public']['Enums']['kids_plan'][]
+          pref_min_match?: number
+          pref_smoking?: Database['public']['Enums']['habit'][]
           premium_comp_until?: string | null
           prompt_ids?: string[]
           prompt_terms?: string[]
           role?: Database['public']['Enums']['app_role']
           show_me?: Database['public']['Enums']['gender'][]
-          split?: Database['public']['Enums']['training_focus'][]
+          smoking?: Database['public']['Enums']['habit'] | null
           status?: Database['public']['Enums']['profile_status']
           status_reason?: string | null
           suspended_until?: string | null
-          train_level?: Database['public']['Enums']['training_level'] | null
-          train_styles?: string[]
-          train_window?: Database['public']['Enums']['training_window'] | null
           updated_at?: string
         }
         Relationships: [
@@ -938,31 +938,6 @@ export type Database = {
           },
         ]
       }
-      training_styles: {
-        Row: {
-          emoji: string
-          id: string
-          is_active: boolean
-          label: string
-          sort_order: number
-        }
-        ComputedFields: never
-        Insert: {
-          emoji: string
-          id: string
-          is_active?: boolean
-          label: string
-          sort_order?: number
-        }
-        Update: {
-          emoji?: string
-          id?: string
-          is_active?: boolean
-          label?: string
-          sort_order?: number
-        }
-        Relationships: []
-      }
       user_activity: {
         Row: {
           day: string
@@ -1054,18 +1029,20 @@ export type Database = {
       claim_email_notifications: { Args: { p_limit?: number }; Returns: Json }
       compat_breakdown: {
         Args: {
+          a_drinking: Database['public']['Enums']['habit']
+          a_goal: Database['public']['Enums']['relationship_goal']
           a_interests: string[]
+          a_kids: Database['public']['Enums']['kids_plan']
           a_prompt_ids: string[]
-          a_split: Database['public']['Enums']['training_focus'][]
-          a_styles: string[]
+          a_smoking: Database['public']['Enums']['habit']
           a_terms: string[]
-          a_window: Database['public']['Enums']['training_window']
+          b_drinking: Database['public']['Enums']['habit']
+          b_goal: Database['public']['Enums']['relationship_goal']
           b_interests: string[]
+          b_kids: Database['public']['Enums']['kids_plan']
           b_prompt_ids: string[]
-          b_split: Database['public']['Enums']['training_focus'][]
-          b_styles: string[]
+          b_smoking: Database['public']['Enums']['habit']
           b_terms: string[]
-          b_window: Database['public']['Enums']['training_window']
         }
         Returns: Json
       }
@@ -1075,7 +1052,6 @@ export type Database = {
       delete_photo: { Args: { p_photo_id: string }; Returns: Json }
       discover_profiles: { Args: { p_exclude?: string[]; p_limit?: number }; Returns: Json }
       finish_email_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
-      focus_groups: { Args: { p_focus: Database['public']['Enums']['training_focus'] }; Returns: string[] }
       forget_stripe_event: { Args: { p_event_id: string }; Returns: undefined }
       get_entitlements: { Args: Record<PropertyKey, never>; Returns: Json }
       get_like_count: { Args: Record<PropertyKey, never>; Returns: number }
@@ -1086,11 +1062,17 @@ export type Database = {
       get_onboarding_state: { Args: Record<PropertyKey, never>; Returns: Json }
       get_profile: { Args: { p_user: string }; Returns: Json }
       get_unread_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      goal_index: { Args: { p_goal: Database['public']['Enums']['relationship_goal'] }; Returns: number }
+      habit_fit: {
+        Args: { p_a: Database['public']['Enums']['habit']; p_b: Database['public']['Enums']['habit'] }
+        Returns: number
+      }
       has_blocked_terms: { Args: { p_kinds: string[]; p_text: string }; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_blocked_pair: { Args: { p_a: string; p_b: string }; Returns: boolean }
       is_match_participant: { Args: { p_match_id: string }; Returns: boolean }
       is_premium: { Args: { p_user: string }; Returns: boolean }
+      kids_stance: { Args: { p_kids: Database['public']['Enums']['kids_plan'] }; Returns: number }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       mark_read: { Args: { p_match_id: string }; Returns: number }
       moderation_text: { Args: { p_text: string }; Returns: string }
@@ -1186,20 +1168,20 @@ export type Database = {
       }
       set_birthdate: { Args: { p_birthdate: string }; Returns: string }
       set_email_preference: { Args: { p_enabled: boolean; p_kind: string; p_user: string }; Returns: undefined }
+      set_intentions: {
+        Args: {
+          p_drinking?: Database['public']['Enums']['habit']
+          p_kids?: Database['public']['Enums']['kids_plan']
+          p_looking_for: Database['public']['Enums']['relationship_goal']
+          p_smoking?: Database['public']['Enums']['habit']
+        }
+        Returns: undefined
+      }
       set_interests: { Args: { p_height_cm?: number; p_interests: string[]; p_job_title?: string }; Returns: undefined }
       set_location: { Args: { p_city_id: number }; Returns: string }
       set_paused: { Args: { p_paused: boolean }; Returns: string }
       set_prompts: { Args: { p_answers: Json }; Returns: undefined }
       set_stripe_customer: { Args: { p_customer: string; p_user: string }; Returns: undefined }
-      set_training: {
-        Args: {
-          p_level: Database['public']['Enums']['training_level']
-          p_split: Database['public']['Enums']['training_focus'][]
-          p_styles: string[]
-          p_window: Database['public']['Enums']['training_window']
-        }
-        Returns: undefined
-      }
       swipe: {
         Args: {
           p_action: Database['public']['Enums']['swipe_action']
@@ -1232,15 +1214,17 @@ export type Database = {
         Returns: undefined
       }
       user_for_stripe_customer: { Args: { p_customer: string }; Returns: string }
-      window_index: { Args: { p_window: Database['public']['Enums']['training_window'] }; Returns: number }
     }
     Enums: {
       app_role: 'user' | 'admin'
       gender: 'woman' | 'man' | 'nonbinary'
+      habit: 'never' | 'sometimes' | 'often'
+      kids_plan: 'want' | 'open' | 'not_sure' | 'dont_want' | 'have_want_more' | 'have_done'
       notification_type:
         'match' | 'message' | 'like' | 'superlike' | 'photo_approved' | 'photo_rejected' | 'account' | 'premium'
       photo_status: 'pending' | 'approved' | 'rejected'
       profile_status: 'onboarding' | 'active' | 'paused' | 'suspended' | 'banned'
+      relationship_goal: 'long_term' | 'long_term_open' | 'figuring_out' | 'short_term_open' | 'short_term'
       report_reason:
         | 'fake_profile'
         | 'underage'
@@ -1252,28 +1236,6 @@ export type Database = {
         | 'other'
       report_status: 'open' | 'actioned' | 'dismissed'
       swipe_action: 'pass' | 'like' | 'superlike'
-      training_focus:
-        | 'rest'
-        | 'push'
-        | 'pull'
-        | 'legs'
-        | 'upper'
-        | 'lower'
-        | 'full_body'
-        | 'chest'
-        | 'back'
-        | 'shoulders'
-        | 'arms'
-        | 'glutes'
-        | 'core'
-        | 'cardio'
-        | 'hiit'
-        | 'run'
-        | 'mobility'
-        | 'sport'
-        | 'skill'
-      training_level: 'new' | 'consistent' | 'advanced' | 'competitor'
-      training_window: 'early' | 'morning' | 'midday' | 'afternoon' | 'evening' | 'late'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1383,6 +1345,8 @@ export const Constants = {
     Enums: {
       app_role: ['user', 'admin'],
       gender: ['woman', 'man', 'nonbinary'],
+      habit: ['never', 'sometimes', 'often'],
+      kids_plan: ['want', 'open', 'not_sure', 'dont_want', 'have_want_more', 'have_done'],
       notification_type: [
         'match',
         'message',
@@ -1395,6 +1359,7 @@ export const Constants = {
       ],
       photo_status: ['pending', 'approved', 'rejected'],
       profile_status: ['onboarding', 'active', 'paused', 'suspended', 'banned'],
+      relationship_goal: ['long_term', 'long_term_open', 'figuring_out', 'short_term_open', 'short_term'],
       report_reason: [
         'fake_profile',
         'underage',
@@ -1407,29 +1372,6 @@ export const Constants = {
       ],
       report_status: ['open', 'actioned', 'dismissed'],
       swipe_action: ['pass', 'like', 'superlike'],
-      training_focus: [
-        'rest',
-        'push',
-        'pull',
-        'legs',
-        'upper',
-        'lower',
-        'full_body',
-        'chest',
-        'back',
-        'shoulders',
-        'arms',
-        'glutes',
-        'core',
-        'cardio',
-        'hiit',
-        'run',
-        'mobility',
-        'sport',
-        'skill',
-      ],
-      training_level: ['new', 'consistent', 'advanced', 'competitor'],
-      training_window: ['early', 'morning', 'midday', 'afternoon', 'evening', 'late'],
     },
   },
 } as const

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { AdminNav, AdminNavFallback } from '@/components/admin/admin-nav'
+import { brand } from '@/config/brand'
 
 export const metadata: Metadata = {
-  title: { default: 'Admin', template: '%s · Spotter HQ' },
+  title: { default: 'Admin', template: `%s · ${brand.name} HQ` },
   robots: { index: false, follow: false },
 }
 

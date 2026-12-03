@@ -5,7 +5,7 @@ const TIPS = [
   {
     icon: MapPinned,
     title: 'Meet in public',
-    body: 'Coffee, a busy gym, a packed taco spot. Not their place, not yours.',
+    body: 'A busy café, a bar with a crowd, a popular park. Not their place, not yours.',
   },
   { icon: Users, title: 'Tell a friend', body: "Share who you're meeting, where, and when you'll check in." },
   { icon: Car, title: 'Own your ride', body: 'Get yourself there and home. Leave whenever you want.' },
@@ -21,10 +21,10 @@ export function FirstDateSafetyTips({ className, tone = 'dark' }: { className?: 
     <ul className={cn('grid gap-3', className)}>
       {TIPS.map(({ icon: Icon, title, body }) => (
         <li key={title} className={cn('flex gap-3 rounded-2xl p-3', tone === 'dark' ? 'bg-white/8' : 'bg-muted')}>
-          <Icon className={cn('mt-0.5 size-5 shrink-0', tone === 'dark' ? 'text-volt-400' : 'text-link')} />
+          <Icon className={cn('mt-0.5 size-5 shrink-0', tone === 'dark' ? 'text-brand-400' : 'text-link')} />
           <div>
             <p className="font-bold">{title}</p>
-            <p className={cn('text-sm', tone === 'dark' ? 'text-iron-300' : 'text-muted-foreground')}>{body}</p>
+            <p className={cn('text-sm', tone === 'dark' ? 'text-ink-300' : 'text-muted-foreground')}>{body}</p>
           </div>
         </li>
       ))}

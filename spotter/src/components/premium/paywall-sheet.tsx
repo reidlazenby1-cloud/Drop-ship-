@@ -14,30 +14,30 @@ function copyFor(reason: PaywallReason, a?: Allowances): { title: string; body: 
   switch (reason) {
     case 'likes':
       return {
-        title: "You're out of spots",
+        title: "You're out of likes for today",
         body: a
-          ? `Free members get ${a.free_likes} spots a day. Recover, hydrate, come back. Or go unlimited.`
-          : "You've used today's free spots. Recover, hydrate, come back. Or go unlimited.",
+          ? `Free members get ${a.free_likes} likes a day, and they refill tomorrow. Or go unlimited.`
+          : "You've used today's free likes. They refill tomorrow. Or go unlimited.",
       }
     case 'superlikes':
       return {
-        title: 'Out of Max Outs',
+        title: 'Out of stars',
         body: a
-          ? `Your Max Outs refill daily. ${brand.premiumName} gives you ${a.max_superlikes} a day.`
-          : `Your Max Outs refill daily. ${brand.premiumName} gives you more every day.`,
+          ? `Stars refill daily. ${brand.premiumName} gives you ${a.max_superlikes} a day.`
+          : `Stars refill daily. ${brand.premiumName} gives you more every day.`,
       }
     case 'rewind':
-      return { title: 'Bad rep? Redo it', body: `Rewind your last swipe with ${brand.premiumName}.` }
+      return { title: 'Swiped too fast?', body: `Rewind your last swipe with ${brand.premiumName}.` }
     case 'boost':
-      return { title: 'Take the pre-workout', body: 'A weekly boost puts you at the front of the line for 30 minutes.' }
+      return { title: 'Get seen first', body: 'A weekly boost puts you at the front of the line for 30 minutes.' }
     case 'filters':
       return {
-        title: 'Train smarter, match sharper',
-        body: 'Filter by training time, style, experience and Split Sync score.',
+        title: 'Only see people on your page',
+        body: 'Filter by kids, drinking, smoking and minimum match score.',
       }
     case 'likes-you':
       return {
-        title: 'See who spotted you',
+        title: 'See who likes you',
         body: 'Skip the guessing. See everyone who liked you and match instantly.',
       }
   }
@@ -47,10 +47,10 @@ export function maxPerks(a?: Allowances) {
   return [
     'See everyone who liked you',
     'Unlimited likes',
-    a ? `${a.max_superlikes} Max Outs a day` : 'More Max Outs every day',
+    a ? `${a.max_superlikes} stars a day` : 'More stars every day',
     '1 boost every week',
     'Rewind your last swipe',
-    'Advanced Split Sync filters',
+    'Filters for kids, drinking, smoking and match score',
   ]
 }
 
@@ -71,13 +71,13 @@ export function PaywallSheet({
   const copy = copyFor(reason ?? 'likes', allowances)
   return (
     <Sheet open={open} onOpenChange={(o) => (!o ? onClose() : undefined)}>
-      <SheetContent className="bg-iron-950 text-iron-50">
-        <div className="text-volt-400 flex items-center gap-2">
+      <SheetContent className="bg-ink-950 text-ink-50">
+        <div className="text-brand-400 flex items-center gap-2">
           <Crown className="size-5" />
           <span className="text-xs font-black tracking-[0.2em] uppercase">{brand.premiumName}</span>
         </div>
         <SheetTitle className="mt-2 text-4xl">{copy.title}</SheetTitle>
-        <SheetDescription className="text-iron-300">{copy.body}</SheetDescription>
+        <SheetDescription className="text-ink-300">{copy.body}</SheetDescription>
         {resetsAt && (reason === 'likes' || reason === 'superlikes') ? (
           <p className="mt-3 inline-flex self-start rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">
             Free refill in {formatCountdown(resetsAt)}
@@ -86,7 +86,7 @@ export function PaywallSheet({
         <ul className="mt-5 grid gap-2.5">
           {maxPerks(allowances).map((perk) => (
             <li key={perk} className="flex items-center gap-3 text-[15px] font-semibold">
-              <span className="bg-volt-400 text-iron-950 flex size-6 items-center justify-center rounded-full">
+              <span className="bg-brand-400 text-ink-950 flex size-6 items-center justify-center rounded-full">
                 <Check className="size-4" strokeWidth={3} />
               </span>
               {perk}
@@ -99,7 +99,7 @@ export function PaywallSheet({
         <button
           type="button"
           onClick={onClose}
-          className="text-iron-400 hover:text-iron-100 mt-3 w-full py-2 text-sm font-semibold"
+          className="text-ink-400 hover:text-ink-100 mt-3 w-full py-2 text-sm font-semibold"
         >
           Not now
         </button>

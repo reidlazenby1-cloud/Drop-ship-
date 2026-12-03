@@ -36,7 +36,7 @@ type Row = {
 export default function UsersPage(props: PageProps<'/admin/users'>) {
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="font-display text-5xl leading-none font-black uppercase">Users</h1>
+      <h1 className="font-display text-4xl leading-none font-semibold">Users</h1>
       <Suspense fallback={<div className="skeleton mt-6 h-96 rounded-3xl" />}>
         <Users searchParams={props.searchParams} />
       </Suspense>
@@ -141,7 +141,7 @@ async function Users({ searchParams }: { searchParams: PageProps<'/admin/users'>
                     <Badge
                       tone={
                         u.status === 'active'
-                          ? 'volt'
+                          ? 'brand'
                           : u.status === 'banned' || u.status === 'suspended'
                             ? 'red'
                             : 'muted'
@@ -149,7 +149,7 @@ async function Users({ searchParams }: { searchParams: PageProps<'/admin/users'>
                     >
                       {u.status}
                     </Badge>
-                    {u.premium ? <Badge tone="default">Max</Badge> : null}
+                    {u.premium ? <Badge tone="default">Premium</Badge> : null}
                     {u.role === 'admin' ? <Badge tone="outline">admin</Badge> : null}
                     {u.hidden_pending_review ? <Badge tone="muted">hidden</Badge> : null}
                   </div>

@@ -3,13 +3,15 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion } from 'motion/react'
-import { Bell, Flame, Heart, MessageCircle, Settings, UserRound } from 'lucide-react'
+import { Bell, Heart, MessageCircle, Settings, UserRound } from 'lucide-react'
 import { LogoMark } from '@/components/brand/logo'
+import { VennIcon } from '@/components/brand/venn-icon'
 import { useCounts } from './counts-provider'
 import { cn } from '@/lib/utils'
+import { brand } from '@/config/brand'
 
 const ITEMS = [
-  { href: '/discover', label: 'Discover', icon: Flame, badge: null },
+  { href: '/discover', label: 'Discover', icon: VennIcon, badge: null },
   { href: '/likes', label: 'Likes', icon: Heart, badge: 'likes' },
   { href: '/matches', label: 'Matches', icon: MessageCircle, badge: 'messages' },
   { href: '/profile', label: 'Profile', icon: UserRound, badge: null },
@@ -89,7 +91,7 @@ function SideNavView({ pathname }: { pathname: string | null }) {
     >
       <Link href="/discover" className="mb-8 flex items-center gap-2 px-3">
         <LogoMark />
-        <span className="font-display text-2xl font-black tracking-wide uppercase">Spotter</span>
+        <span className="font-display text-2xl font-semibold">{brand.name}</span>
       </Link>
       <ul className="flex flex-col gap-1">
         {[
@@ -113,7 +115,7 @@ function SideNavView({ pathname }: { pathname: string | null }) {
                 <Icon className="size-5" strokeWidth={2.2} />
                 {item.label}
                 {count > 0 ? (
-                  <span className="bg-plate-red ml-auto rounded-full px-2 py-0.5 text-xs font-black text-white">
+                  <span className="bg-heart ml-auto rounded-full px-2 py-0.5 text-xs font-black text-white">
                     {count > 99 ? '99+' : count}
                   </span>
                 ) : null}
@@ -134,7 +136,7 @@ function SideNavView({ pathname }: { pathname: string | null }) {
 
 function Dot({ count }: { count: number }) {
   return (
-    <span className="border-background bg-plate-red absolute -top-1.5 -right-2.5 flex min-w-[18px] items-center justify-center rounded-full border-2 px-1 text-[10px] leading-[14px] font-black text-white">
+    <span className="border-background bg-heart absolute -top-1.5 -right-2.5 flex min-w-[18px] items-center justify-center rounded-full border-2 px-1 text-[10px] leading-[14px] font-black text-white">
       {count > 99 ? '99+' : count}
     </span>
   )

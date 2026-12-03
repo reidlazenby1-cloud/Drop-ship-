@@ -13,6 +13,7 @@ import { OtpForm } from '@/components/auth/otp-form'
 import { OrDivider } from '@/components/auth/auth-shell'
 import { confirmAge } from '@/app/(auth)/actions'
 import { parseDob, type DobParts } from '@/lib/dates'
+import { brand } from '@/config/brand'
 
 export function SignupFlow() {
   const router = useRouter()
@@ -85,7 +86,7 @@ export function SignupFlow() {
           <div>
             <p className="text-lg font-bold">First, your birthday.</p>
             <p className="text-muted-foreground mt-1 flex items-center gap-1.5 text-sm">
-              <Lock className="size-3.5" /> Spotter is 18+. Others see your age, never your birthday.
+              <Lock className="size-3.5" /> {brand.name} is 18+. Others see your age, never your birthday.
             </p>
           </div>
           <DobInput value={dob} onChange={setDob} invalid={Boolean(error)} autoFocus />
@@ -94,7 +95,7 @@ export function SignupFlow() {
             Continue
           </Button>
           <p className="text-muted-foreground text-center text-sm">
-            Already lifting with us?{' '}
+            Already have an account?{' '}
             <Link href="/login" className="text-link font-bold hover:underline">
               Sign in
             </Link>

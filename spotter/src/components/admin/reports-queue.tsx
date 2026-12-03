@@ -88,11 +88,7 @@ function ReportCard({ report, onDone }: { report: AdminReport; onDone: () => voi
     <li
       className={cn(
         'bg-card rounded-3xl border p-5',
-        report.priority >= 3
-          ? 'border-destructive'
-          : report.priority === 2
-            ? 'border-plate-yellow/60'
-            : 'border-border',
+        report.priority >= 3 ? 'border-destructive' : report.priority === 2 ? 'border-gold/60' : 'border-border',
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">

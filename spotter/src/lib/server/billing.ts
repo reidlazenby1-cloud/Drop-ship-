@@ -4,13 +4,14 @@ import { cacheLife, cacheTag } from 'next/cache'
 import { optionalServerEnv } from '@/lib/env'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { PLAN_DEFAULTS, PLAN_KEYS, withSavings, type Plan, type PlanKey } from '@/config/plans'
+import { brand } from '@/config/brand'
 
 let stripe: Stripe | null = null
 
 export function getStripe(): Stripe | null {
   const key = optionalServerEnv('STRIPE_SECRET_KEY')
   if (!key) return null
-  stripe ??= new Stripe(key, { appInfo: { name: 'Spotter' }, maxNetworkRetries: 2 })
+  stripe ??= new Stripe(key, { appInfo: { name: brand.name }, maxNetworkRetries: 2 })
   return stripe
 }
 
@@ -18,7 +19,7 @@ export function isBillingConfigured() {
   return Boolean(optionalServerEnv('STRIPE_SECRET_KEY'))
 }
 
-/** Active Spotter Max prices from Stripe by lookup key (cached for an hour). Falls back to list prices if Stripe isn't reachable. */
+/** Active premium prices from Stripe by lookup key (cached for an hour). Falls back to list prices if Stripe isn't reachable. */
 export async function getPlans(): Promise<{ plans: Plan[]; live: boolean }> {
   'use cache'
   cacheTag('plans')
@@ -106,7 +107,7 @@ export async function syncSubscription(sub: Stripe.Subscription) {
     const { data } = await admin.rpc('user_for_stripe_customer', { p_customer: customerId })
     userId = (data as string | null) ?? null
   }
-  if (!userId) throw new Error(`No Spotter member for Stripe customer ${customerId}`)
+  if (!userId) throw new Error(`No member for Stripe customer ${customerId}`)
   const item = sub.items.data[0]
   const price = item?.price
   const iso = (seconds: number | null | undefined) => (seconds ? new Date(seconds * 1000).toISOString() : undefined)

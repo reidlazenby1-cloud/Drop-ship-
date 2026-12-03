@@ -3,7 +3,7 @@
 import { motion } from 'motion/react'
 import { cn } from '@/lib/utils'
 
-/** Circular compatibility score. Volt arc on a dark plate, like a loaded bar seen end-on. */
+/** Circular Same Page score: a rose arc on a dark glass plate. */
 export function ScoreRing({
   value,
   label,
@@ -27,13 +27,13 @@ export function ScoreRing({
       role="img"
       aria-label={`${clamped}% ${label ?? 'match'}`}
     >
-      <svg width={dims} height={dims} className="absolute inset-0 -rotate-90">
+      <svg width={dims} height={dims} className="text-brand-400 absolute inset-0 -rotate-90">
         <circle cx={dims / 2} cy={dims / 2} r={r} stroke="rgb(255 255 255 / 0.15)" strokeWidth={stroke} fill="none" />
         <motion.circle
           cx={dims / 2}
           cy={dims / 2}
           r={r}
-          stroke="#D4FF3A"
+          stroke="currentColor"
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -46,14 +46,14 @@ export function ScoreRing({
       <span className="relative flex flex-col items-center leading-none text-white">
         <span
           className={cn(
-            'font-display font-black tabular-nums',
+            'font-display font-semibold tabular-nums',
             size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-base' : 'text-2xl',
           )}
         >
           {clamped}
         </span>
         {label && size !== 'sm' ? (
-          <span className="text-volt-400 mt-0.5 text-[9px] font-black tracking-widest uppercase">{label}</span>
+          <span className="text-brand-300 mt-0.5 text-[9px] font-extrabold tracking-widest uppercase">{label}</span>
         ) : null}
       </span>
     </div>

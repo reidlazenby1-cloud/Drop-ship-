@@ -2,7 +2,7 @@
 
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { motion } from 'motion/react'
-import { Heart, X, Zap, ChevronDown } from 'lucide-react'
+import { Heart, X, Star, ChevronDown } from 'lucide-react'
 import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { ProfileSlides, type LikeTarget } from './profile-slides'
 import { SafetyMenu } from '@/components/safety/safety-menu'
@@ -13,7 +13,6 @@ export function ProfileViewer({
   card,
   viewer,
   interestLabels,
-  styleLabels,
   open,
   onOpenChange,
   onPass,
@@ -27,7 +26,6 @@ export function ProfileViewer({
   card: ProfileCard | null
   viewer: ViewerSummary
   interestLabels: Record<string, { label: string; emoji: string }>
-  styleLabels: Record<string, { label: string; emoji: string }>
   open: boolean
   onOpenChange: (open: boolean) => void
   onPass?: () => void
@@ -48,7 +46,7 @@ export function ProfileViewer({
               initial={{ y: 40, opacity: 0, scale: 0.98 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
               transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-              className="bg-iron-950 relative flex size-full flex-col overflow-hidden sm:h-[min(92dvh,860px)] sm:w-[min(100%,460px)] sm:rounded-[2rem]"
+              className="bg-ink-950 relative flex size-full flex-col overflow-hidden sm:h-[min(92dvh,860px)] sm:w-[min(100%,460px)] sm:rounded-[2rem]"
             >
               <DialogPrimitive.Title className="sr-only">
                 {card.name}, {card.age}
@@ -78,15 +76,14 @@ export function ProfileViewer({
                   card={card}
                   viewer={viewer}
                   interestLabels={interestLabels}
-                  styleLabels={styleLabels}
                   mode="full"
                   onLikeItem={actions ? onLikeItem : undefined}
                 />
               </div>
               {actions && (onPass || onLike) ? (
-                <div className="safe-bottom bg-iron-950 flex items-center justify-center gap-4 px-4 pt-3">
+                <div className="safe-bottom bg-ink-950 flex items-center justify-center gap-4 px-4 pt-3">
                   {onPass ? (
-                    <ViewerButton label={actionsCopy.pass.label} onClick={onPass} className="bg-iron-800 text-white">
+                    <ViewerButton label={actionsCopy.pass.label} onClick={onPass} className="bg-ink-800 text-white">
                       <X className="size-7" strokeWidth={3} />
                     </ViewerButton>
                   ) : null}
@@ -94,16 +91,16 @@ export function ProfileViewer({
                     <ViewerButton
                       label={actionsCopy.superlike.label}
                       onClick={onSuperlike}
-                      className="bg-iron-800 text-plate-red size-14"
+                      className="bg-ink-800 text-gold size-14"
                     >
-                      <Zap className="size-6 fill-current" />
+                      <Star className="size-6 fill-current" />
                     </ViewerButton>
                   ) : null}
                   {onLike ? (
                     <ViewerButton
                       label={actionsCopy.like.label}
                       onClick={onLike}
-                      className="bg-volt-400 text-iron-950 shadow-volt"
+                      className="bg-brand-400 text-ink-950 shadow-glow"
                     >
                       <Heart className="size-7 fill-current" />
                     </ViewerButton>

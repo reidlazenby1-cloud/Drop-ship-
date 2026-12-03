@@ -3,7 +3,7 @@ import { getApiUser } from '@/lib/server/api'
 import { ensureCustomer, getPlans, getStripe, isPlanKey } from '@/lib/server/billing'
 import { SITE_URL } from '@/config/brand'
 
-/** Starts Stripe Checkout for a Spotter Max plan (plain form POST, works without JavaScript). */
+/** Starts Stripe Checkout for a premium plan (plain form POST, works without JavaScript). */
 export async function POST(request: NextRequest) {
   const auth = await getApiUser()
   if (!auth) return NextResponse.redirect(new URL('/login?next=/premium', request.url), 303)

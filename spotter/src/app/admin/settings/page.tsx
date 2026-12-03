@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Settings' }
 export default function AdminSettingsPage() {
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="font-display text-5xl leading-none font-black uppercase">Settings</h1>
+      <h1 className="font-display text-4xl leading-none font-semibold">Settings</h1>
       <p className="text-muted-foreground mt-1 text-sm">
         Live product switches. Changes apply immediately and are audit-logged.
       </p>

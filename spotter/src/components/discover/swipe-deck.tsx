@@ -24,8 +24,7 @@ const UP_THRESHOLD = -120
 const VELOCITY = 650
 
 /**
- * Card stack with real drag physics: throw right to spot (like), left to rerack (pass), up to max out
- * (super like). Release short of the threshold and the card springs home.
+ * Card stack with real drag physics: throw right to like, left to pass, up to star (super like). Release short of the threshold and the card springs home.
  */
 export function SwipeDeck({
   cards,
@@ -222,13 +221,13 @@ function SwipeCard({
       {children}
       {isTop ? (
         <>
-          <Stamp opacity={likeOpacity} className="border-volt-400 text-volt-400 top-14 left-6 -rotate-12">
+          <Stamp opacity={likeOpacity} className="border-brand-400 text-brand-300 top-14 left-6 -rotate-12">
             {actionsCopy.like.label}
           </Stamp>
           <Stamp opacity={passOpacity} className="top-14 right-6 rotate-12 border-white text-white">
             {actionsCopy.pass.label}
           </Stamp>
-          <Stamp opacity={superOpacity} className="border-plate-red text-plate-red bottom-40 left-1/2 -translate-x-1/2">
+          <Stamp opacity={superOpacity} className="border-gold text-gold bottom-40 left-1/2 -translate-x-1/2">
             {actionsCopy.superlike.label}
           </Stamp>
         </>
@@ -251,7 +250,7 @@ function Stamp({
       aria-hidden
       style={{ opacity }}
       className={cn(
-        'font-display pointer-events-none absolute z-40 rounded-xl border-4 bg-black/20 px-4 py-1 text-5xl font-black tracking-wide uppercase backdrop-blur-[2px]',
+        'font-display pointer-events-none absolute z-40 rounded-xl border-4 bg-black/20 px-4 py-1 text-5xl font-semibold tracking-wide uppercase backdrop-blur-[2px]',
         className,
       )}
     >

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Heart, Zap } from 'lucide-react'
+import { Heart, Star } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
@@ -44,8 +44,8 @@ export function LikeComposer({
       }}
     >
       <SheetContent>
-        <SheetTitle>Spot {name}</SheetTitle>
-        <SheetDescription>Comment on it. Likes with a comment get way more replies.</SheetDescription>
+        <SheetTitle>Like {name}</SheetTitle>
+        <SheetDescription>Add a comment. Likes with a comment get far more replies.</SheetDescription>
         {target ? (
           <div className="bg-muted mt-4 flex items-center gap-3 rounded-2xl p-3">
             {target.kind === 'photo' ? (
@@ -58,10 +58,10 @@ export function LikeComposer({
               />
             ) : (
               <div className="min-w-0">
-                <p className="text-muted-foreground text-xs font-black tracking-wider uppercase">
+                <p className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
                   {target.prompt.prompt}
                 </p>
-                <p className="font-display mt-1 line-clamp-3 text-2xl leading-tight font-black uppercase">
+                <p className="font-display mt-1 line-clamp-3 text-2xl leading-tight font-medium">
                   {target.prompt.answer}
                 </p>
               </div>
@@ -94,11 +94,11 @@ export function LikeComposer({
           disabled={superlikesLeft <= 0 && !superlike}
           className={cn(
             'mt-4 flex w-full items-center justify-between rounded-2xl border-2 p-3 text-left transition disabled:opacity-40',
-            superlike ? 'border-plate-red bg-plate-red/10' : 'border-border',
+            superlike ? 'border-gold bg-gold/10' : 'border-border',
           )}
         >
           <span className="flex items-center gap-2 font-bold">
-            <Zap className="fill-plate-red text-plate-red size-5" /> Make it a Max Out
+            <Star className="fill-gold text-gold size-5" /> Make it a star
           </span>
           <span className="text-muted-foreground text-xs font-semibold">{superlikesLeft} left today</span>
         </button>
@@ -118,8 +118,8 @@ export function LikeComposer({
             }
           }}
         >
-          {superlike ? <Zap className="fill-current" /> : <Heart className="fill-current" />}
-          {superlike ? 'Max Out' : 'Send like'}
+          {superlike ? <Star className="fill-current" /> : <Heart className="fill-current" />}
+          {superlike ? 'Send star' : 'Send like'}
         </Button>
       </SheetContent>
     </Sheet>

@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { Heart, RotateCcw, X, Zap, Rocket } from 'lucide-react'
+import { Heart, RotateCcw, X, Star, Rocket } from 'lucide-react'
 import { actionsCopy } from '@/config/brand'
 import { cn } from '@/lib/utils'
 
@@ -66,7 +66,7 @@ export function ActionBar({
         label="Rewind last swipe"
         size="sm"
         onClick={onRewind}
-        className="border-border bg-card text-plate-yellow"
+        className="border-border bg-card text-muted-foreground"
       >
         <RotateCcw strokeWidth={2.6} />
       </RoundButton>
@@ -84,16 +84,16 @@ export function ActionBar({
         size="md"
         onClick={onSuperlike}
         disabled={disabled}
-        className="border-plate-red/40 bg-card text-plate-red"
+        className="border-gold/50 bg-card text-gold"
       >
-        <Zap strokeWidth={2.6} className="fill-current" />
+        <Star strokeWidth={2.6} className="fill-current" />
       </RoundButton>
       <RoundButton
         label={actionsCopy.like.label}
         size="lg"
         onClick={onLike}
         disabled={disabled}
-        className="bg-primary text-primary-foreground shadow-volt border-transparent"
+        className="bg-primary text-primary-foreground shadow-glow border-transparent"
       >
         <Heart strokeWidth={2.6} className="fill-current" />
       </RoundButton>
@@ -101,10 +101,7 @@ export function ActionBar({
         label={boostActive ? 'Boost active' : 'Boost'}
         size="sm"
         onClick={onBoost}
-        className={cn(
-          'border-border bg-card text-plate-purple',
-          boostActive && 'animate-pulse-volt border-plate-purple',
-        )}
+        className={cn('border-border bg-card text-iris', boostActive && 'animate-pulse-glow border-iris')}
       >
         <Rocket strokeWidth={2.4} />
       </RoundButton>

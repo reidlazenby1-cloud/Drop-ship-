@@ -1,6 +1,6 @@
 import 'server-only'
 import { Resend } from 'resend'
-import { brand, SITE_URL } from '@/config/brand'
+import { actionsCopy, brand, SITE_URL } from '@/config/brand'
 import { isProduction, optionalServerEnv } from '@/lib/env'
 
 export type OutgoingEmail = {
@@ -20,7 +20,7 @@ let resend: Resend | null = null
 export async function sendEmail(
   email: OutgoingEmail,
 ): Promise<{ ok: true; id?: string } | { ok: false; error: string }> {
-  const from = optionalServerEnv('EMAIL_FROM') ?? `${brand.name} <hello@spotter.local>`
+  const from = optionalServerEnv('EMAIL_FROM') ?? `${brand.name} <hello@example.com>`
   const headers: Record<string, string> = {}
   if (email.unsubscribeUrl) {
     headers['List-Unsubscribe'] = `<${email.unsubscribeUrl}>`
@@ -84,29 +84,29 @@ function layout({
 }) {
   const esc = (s: string) =>
     s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
-  return `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#0b0b0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  return `<!doctype html><html lang="en"><body style="margin:0;padding:0;background:#fbf8f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 <div style="display:none;max-height:0;overflow:hidden;">${esc(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0c;padding:40px 16px;"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#151517;border-radius:20px;border:1px solid #26262a;">
-<tr><td style="padding:28px 32px 0 32px;"><div style="font-size:20px;font-weight:900;letter-spacing:2px;color:#d4ff3a;text-transform:uppercase;">${esc(brand.name)}</div></td></tr>
-${imageUrl ? `<tr><td style="padding:24px 32px 0 32px;"><img src="${esc(imageUrl)}" width="96" height="120" alt="" style="display:block;border-radius:16px;object-fit:cover;border:3px solid #d4ff3a;"></td></tr>` : ''}
-<tr><td style="padding:20px 32px 0 32px;"><h1 style="margin:0;font-size:28px;line-height:1.15;color:#f5f5f0;font-weight:900;">${esc(heading)}</h1>
-<p style="margin:12px 0 0 0;font-size:15px;line-height:1.6;color:#a1a1a8;">${esc(body)}</p></td></tr>
-<tr><td style="padding:28px 32px 32px 32px;"><a href="${esc(ctaUrl)}" style="display:inline-block;background:#d4ff3a;color:#0b0b0c;font-size:16px;font-weight:800;text-decoration:none;padding:14px 28px;border-radius:999px;">${esc(cta)}</a></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf8f6;padding:40px 16px;"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;border:1px solid #ece6e3;">
+<tr><td style="padding:28px 32px 0 32px;"><div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:600;color:#e11d52;">${esc(brand.name)}</div></td></tr>
+${imageUrl ? `<tr><td style="padding:24px 32px 0 32px;"><img src="${esc(imageUrl)}" width="96" height="96" alt="" style="display:block;border-radius:999px;object-fit:cover;border:3px solid #e11d52;"></td></tr>` : ''}
+<tr><td style="padding:20px 32px 0 32px;"><h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:27px;line-height:1.2;color:#1a1416;font-weight:600;">${esc(heading)}</h1>
+<p style="margin:12px 0 0 0;font-size:15px;line-height:1.6;color:#5e5553;">${esc(body)}</p></td></tr>
+<tr><td style="padding:28px 32px 32px 32px;"><a href="${esc(ctaUrl)}" style="display:inline-block;background:#e11d52;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:999px;">${esc(cta)}</a></td></tr>
 </table>
-<p style="margin:20px 0 0 0;max-width:480px;font-size:12px;line-height:1.6;color:#52525b;">You're getting this because ${esc(reason)}. <a href="${esc(unsubscribeUrl)}" style="color:#71717a;">Turn these off</a> or manage email in <a href="${esc(SITE_URL)}/settings" style="color:#71717a;">Settings</a>.<br>${esc(brand.legalEntity)}</p>
+<p style="margin:20px 0 0 0;max-width:480px;font-size:12px;line-height:1.6;color:#7a706e;">You're getting this because ${esc(reason)}. <a href="${esc(unsubscribeUrl)}" style="color:#5e5553;">Turn these off</a> or manage email in <a href="${esc(SITE_URL)}/settings" style="color:#5e5553;">Settings</a>.<br>${esc(brand.legalEntity)}</p>
 </td></tr></table></body></html>`
 }
 
 export function matchEmail(input: { name: string; matchId: string; imageUrl: string | null; unsubscribeUrl: string }) {
   const url = `${SITE_URL}/matches/${input.matchId}`
-  const heading = `You and ${input.name} are a superset.`
+  const heading = `${actionsCopy.match.title} You matched with ${input.name}.`
   return {
-    subject: `New match: ${input.name} spotted you back`,
+    subject: `New match: ${input.name} liked you back`,
     html: layout({
       preheader: `You matched with ${input.name}. Say something better than "hey".`,
       heading,
-      body: `You spotted each other. Send the first message while it's hot. Openers that mention their prompts get the most replies.`,
+      body: `You liked each other. Send the first message while it's fresh. Openers that mention their prompts get the most replies.`,
       cta: `Message ${input.name}`,
       ctaUrl: url,
       imageUrl: input.imageUrl,
@@ -130,15 +130,15 @@ export function messageEmail(input: {
   return {
     subject: heading,
     html: layout({
-      preheader: 'Open Spotter to read it. We never put messages in emails.',
+      preheader: `Open ${brand.name} to read it. We never put messages in emails.`,
       heading,
-      body: 'Open Spotter to read and reply. For your privacy we never include message text in emails.',
+      body: `Open ${brand.name} to read and reply. For your privacy we never include message text in emails.`,
       cta: 'Open chat',
       ctaUrl: url,
       imageUrl: input.imageUrl,
       unsubscribeUrl: input.unsubscribeUrl,
       reason: 'you have message emails turned on',
     }),
-    text: `${heading}\n\nRead it on Spotter: ${url}\n\nTurn off message emails: ${input.unsubscribeUrl}`,
+    text: `${heading}\n\nRead it on ${brand.name}: ${url}\n\nTurn off message emails: ${input.unsubscribeUrl}`,
   }
 }

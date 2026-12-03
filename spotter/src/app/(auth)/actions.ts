@@ -7,8 +7,7 @@ import { getClientIp, hashForBucket } from '@/lib/auth/request'
 import { parseDob } from '@/lib/dates'
 import { isProduction } from '@/lib/env'
 
-const AGE_BLOCK_COOKIE = 'sp_age_block'
-const DOB_COOKIE = 'sp_dob'
+import { AGE_BLOCK_COOKIE, DOB_COOKIE } from '@/lib/cookies'
 
 export type AgeResult = { status: 'ok' } | { status: 'underage' } | { status: 'error'; message: string }
 

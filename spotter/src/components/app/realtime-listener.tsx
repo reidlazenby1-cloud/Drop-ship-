@@ -6,9 +6,10 @@ import { toast } from 'sonner'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { useBroadcastChannel } from '@/lib/client/realtime'
 import { useCounts } from './counts-provider'
+import { actionsCopy } from '@/config/brand'
 
-export const MATCHES_CHANGED_EVENT = 'spotter:matches-changed'
-export const NOTIFICATIONS_CHANGED_EVENT = 'spotter:notifications-changed'
+export const MATCHES_CHANGED_EVENT = 'app:matches-changed'
+export const NOTIFICATIONS_CHANGED_EVENT = 'app:notifications-changed'
 
 /**
  * One private channel per member (user:{id}) for the whole app: keeps badges live and nudges with
@@ -51,12 +52,12 @@ export function RealtimeListener() {
         })
       } else if (type === 'match' && matchId && !/^\/(discover|likes|u\/)/.test(pathname)) {
         // On swipe surfaces the full-screen celebration already covers it.
-        toast.success("It's a superset.", {
+        toast.success(actionsCopy.match.title, {
           description: 'You have a new match.',
           action: { label: 'Say hi', onClick: () => router.push(`/matches/${matchId}`) },
         })
       } else if (type === 'superlike') {
-        toast('Someone maxed out on you', { action: { label: 'See who', onClick: () => router.push('/likes') } })
+        toast('Someone starred you', { action: { label: 'See who', onClick: () => router.push('/likes') } })
       } else if (type === 'photo_rejected') {
         toast.error("A photo didn't pass review.", {
           action: { label: 'Fix it', onClick: () => router.push('/profile/edit') },

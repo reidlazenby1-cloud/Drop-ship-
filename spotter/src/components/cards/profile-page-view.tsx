@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Heart, MessageCircle, X, Zap } from 'lucide-react'
+import { ArrowLeft, Heart, MessageCircle, X, Star } from 'lucide-react'
 import { toast } from 'sonner'
 import { ProfileSlides, type LikeTarget } from './profile-slides'
 import { SafetyMenu } from '@/components/safety/safety-menu'
@@ -14,14 +14,14 @@ import { Button } from '@/components/ui/button'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import type { Allowances, ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
-import type { InterestOption, StyleOption } from '@/lib/data/catalog'
+import type { InterestOption } from '@/lib/data/catalog'
+import { actionsCopy } from '@/config/brand'
 
 /** Deep-linked profile (from notifications, likes, matches). */
 export function ProfilePageView({
   card,
   viewer,
   interests,
-  styles,
   superlikesLeft,
   allowances,
   firstMatch,
@@ -29,7 +29,6 @@ export function ProfilePageView({
   card: ProfileCard
   viewer: ViewerSummary
   interests: InterestOption[]
-  styles: StyleOption[]
   superlikesLeft: number
   allowances: Allowances
   firstMatch: boolean
@@ -42,10 +41,6 @@ export function ProfilePageView({
   const interestLabels = useMemo(
     () => Object.fromEntries(interests.map((i) => [i.id, { label: i.label, emoji: i.emoji }])),
     [interests],
-  )
-  const styleLabels = useMemo(
-    () => Object.fromEntries(styles.map((s) => [s.id, { label: s.label, emoji: s.emoji }])),
-    [styles],
   )
 
   const act = async (
@@ -71,7 +66,7 @@ export function ProfilePageView({
     setSwiped(action)
     if (result.status === 'match') setMatch({ card, matchId: result.match_id })
     else if (action === 'pass') router.back()
-    else toast.success(`You spotted ${card.name}.`)
+    else toast.success(`You liked ${card.name}.`)
   }
 
   const canAct = !card.is_self && !card.match_id && !swiped
@@ -101,7 +96,6 @@ export function ProfilePageView({
           card={card}
           viewer={viewer}
           interestLabels={interestLabels}
-          styleLabels={styleLabels}
           mode="full"
           onLikeItem={canAct ? setLikeTarget : undefined}
         />
@@ -115,23 +109,29 @@ export function ProfilePageView({
           </Button>
         ) : swiped ? (
           <p className="text-muted-foreground py-3 text-sm font-bold">
-            {swiped === 'pass' ? 'You reracked this one.' : `You spotted ${card.name}. Fingers crossed.`}
+            {swiped === 'pass' ? 'You passed on this one.' : `You liked ${card.name}. Fingers crossed.`}
           </p>
         ) : !card.is_self ? (
           <>
-            <Button variant="outline" size="icon" className="size-16" aria-label="Rerack" onClick={() => act('pass')}>
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-16"
+              aria-label={actionsCopy.pass.label}
+              onClick={() => act('pass')}
+            >
               <X className="size-7" />
             </Button>
             <Button
               variant="outline"
               size="icon"
-              className="text-plate-red size-14"
-              aria-label="Max Out"
+              className="text-gold size-14"
+              aria-label={actionsCopy.superlike.label}
               onClick={() => act('superlike')}
             >
-              <Zap className="size-6 fill-current" />
+              <Star className="size-6 fill-current" />
             </Button>
-            <Button size="icon" className="size-16" aria-label="Spot" onClick={() => act('like')}>
+            <Button size="icon" className="size-16" aria-label={actionsCopy.like.label} onClick={() => act('like')}>
               <Heart className="size-7 fill-current" />
             </Button>
           </>
@@ -153,7 +153,13 @@ export function ProfilePageView({
           })
         }}
       />
-      <MatchCelebration match={match} viewer={viewer} firstMatch={firstMatch} onClose={() => setMatch(null)} />
+      <MatchCelebration
+        match={match}
+        viewer={viewer}
+        firstMatch={firstMatch}
+        interestLabels={interestLabels}
+        onClose={() => setMatch(null)}
+      />
       <PaywallSheet open={Boolean(paywall)} reason={paywall} allowances={allowances} onClose={() => setPaywall(null)} />
     </div>
   )

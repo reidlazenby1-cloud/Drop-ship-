@@ -11,12 +11,12 @@ export const metadata: Metadata = { title: `Welcome to ${brand.premiumName}`, ro
 
 export default function PremiumSuccessPage(props: PageProps<'/premium/success'>) {
   return (
-    <div className="grain bg-iron-950 text-iron-50 relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 text-center">
+    <div className="grain bg-ink-950 text-ink-50 relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 text-center">
       <div
         aria-hidden
-        className="bg-volt-400/20 pointer-events-none absolute top-1/3 left-1/2 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+        className="bg-brand-400/20 pointer-events-none absolute top-1/3 left-1/2 size-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
       />
-      <Suspense fallback={<p className="text-iron-300 relative">Locking in your plates…</p>}>
+      <Suspense fallback={<p className="text-ink-300 relative">Setting up your membership…</p>}>
         <Confirm searchParams={props.searchParams} />
       </Suspense>
     </div>
@@ -47,20 +47,20 @@ async function Confirm({ searchParams }: { searchParams: PageProps<'/premium/suc
   }
   return (
     <div className="relative">
-      <Crown className="text-volt-400 mx-auto size-14" />
-      <h1 className="font-display mt-5 text-7xl leading-[0.85] font-black uppercase">
-        You&apos;re <span className="text-volt-400">Max.</span>
+      <Crown className="text-brand-400 mx-auto size-14" />
+      <h1 className="font-display mt-5 text-5xl leading-[1.02] font-semibold">
+        Welcome to <span className="text-brand-400">{brand.premiumName}.</span>
       </h1>
-      <p className="text-iron-300 mx-auto mt-4 max-w-sm text-lg">
+      <p className="text-ink-300 mx-auto mt-4 max-w-sm text-lg">
         {confirmed
-          ? 'Unlimited spots, weekly boost, rewind and advanced filters are live. Go see who already spotted you.'
+          ? 'Unlimited likes, a weekly boost, rewind and dealbreaker filters are live. Go see who already likes you.'
           : "Payment received. Your perks unlock in a few seconds. If they don't, refresh."}
       </p>
       <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-center">
         <Button size="lg" asChild>
-          <Link href="/likes">See who spotted you</Link>
+          <Link href="/likes">See who likes you</Link>
         </Button>
-        <Button size="lg" variant="ghost" asChild className="text-iron-100 hover:bg-white/10">
+        <Button size="lg" variant="ghost" asChild className="text-ink-100 hover:bg-white/10">
           <Link href="/discover">Back to Discover</Link>
         </Button>
       </div>

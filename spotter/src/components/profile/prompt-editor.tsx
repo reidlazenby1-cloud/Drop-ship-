@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 export type PromptDraft = { prompt_id: string; answer: string }
 
-const CATEGORY_LABEL: Record<string, string> = { training: 'In the gym', dating: 'Dating', life: 'Outside the gym' }
+const CATEGORY_LABEL: Record<string, string> = { about: 'About me', dating: 'Dating', fun: 'Just for fun' }
 const MAX_ANSWER = 200
 
 export function isPromptDraftComplete(drafts: (PromptDraft | null)[]) {
@@ -108,7 +108,7 @@ export function PromptEditor({
       <Sheet open={pickerSlot !== null} onOpenChange={(o) => (!o ? setPickerSlot(null) : undefined)}>
         <SheetContent>
           <SheetTitle>Pick a prompt</SheetTitle>
-          <SheetDescription>Answer like you&apos;d talk between sets. Specific beats clever.</SheetDescription>
+          <SheetDescription>Answer like you&apos;d talk on a first date. Specific beats clever.</SheetDescription>
           <div className="mt-4 flex flex-col gap-6">
             {grouped.map(([category, items]) => (
               <section key={category}>

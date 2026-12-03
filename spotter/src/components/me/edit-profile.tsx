@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { FieldHint, Input, Label } from '@/components/ui/input'
 import { PhotoManager } from '@/components/profile/photo-manager'
 import { PromptEditor, isPromptDraftComplete, type PromptDraft } from '@/components/profile/prompt-editor'
-import { TrainingEditor, isTrainingComplete, type TrainingDraft } from '@/components/profile/training-editor'
+import { IntentionsEditor, isIntentionsComplete, type IntentionsDraft } from '@/components/profile/intentions-editor'
 import { CityPicker } from '@/components/profile/city-picker'
 import { IdentityEditor, isIdentityComplete, type IdentityDraft } from '@/components/profile/identity-editor'
 import { InterestPicker } from '@/components/profile/interest-picker'
@@ -28,7 +28,7 @@ export type EditInitial = {
   photos: MyPhoto[]
   prompts: (PromptDraft | null)[]
   interests: string[]
-  training: TrainingDraft
+  intentions: IntentionsDraft
   unit: 'mi' | 'km'
 }
 
@@ -48,14 +48,14 @@ export function EditProfile({ initial, catalog }: { initial: EditInitial; catalo
   const [city, setCity] = useState(initial.city)
   const [prompts, setPrompts] = useState(initial.prompts)
   const [interests, setInterests] = useState(initial.interests)
-  const [training, setTraining] = useState(initial.training)
+  const [intentions, setIntentions] = useState(initial.intentions)
   const [saved, setSaved] = useState({
     about: JSON.stringify([initial.name, initial.heightCm, initial.jobTitle]),
     identity: JSON.stringify(initial.identity),
     city: initial.city?.id ?? null,
     prompts: JSON.stringify(initial.prompts),
     interests: JSON.stringify([...initial.interests].sort()),
-    training: JSON.stringify(initial.training),
+    intentions: JSON.stringify(initial.intentions),
   })
 
   const run = async (
@@ -85,7 +85,7 @@ export function EditProfile({ initial, catalog }: { initial: EditInitial; catalo
         >
           <ArrowLeft className="size-5" />
         </Link>
-        <h1 className="font-display text-4xl leading-none font-black uppercase">Edit profile</h1>
+        <h1 className="font-display text-4xl leading-none font-semibold">Edit profile</h1>
       </header>
 
       <div className="mt-6 flex flex-col gap-5">
@@ -116,29 +116,29 @@ export function EditProfile({ initial, catalog }: { initial: EditInitial; catalo
         </Section>
 
         <Section
-          title="Split Sync"
-          hint="Your split, hours and style. This drives your matches."
+          title="Same Page"
+          hint="What you're looking for, kids, drinking and smoking. This drives your matches."
           action={
             <SaveButton
-              dirty={JSON.stringify(training) !== saved.training}
-              disabled={!isTrainingComplete(training)}
+              dirty={JSON.stringify(intentions) !== saved.intentions}
+              disabled={!isIntentionsComplete(intentions)}
               onSave={() =>
                 run(
-                  'training',
+                  'intentions',
                   async () =>
-                    supabase.rpc('set_training', {
-                      p_split: training.split,
-                      p_window: training.window!,
-                      p_styles: training.styles,
-                      p_level: training.level!,
+                    supabase.rpc('set_intentions', {
+                      p_looking_for: intentions.looking_for!,
+                      p_kids: intentions.kids ?? undefined,
+                      p_drinking: intentions.drinking ?? undefined,
+                      p_smoking: intentions.smoking ?? undefined,
                     }),
-                  JSON.stringify(training),
+                  JSON.stringify(intentions),
                 )
               }
             />
           }
         >
-          <TrainingEditor value={training} onChange={setTraining} styles={catalog.styles} />
+          <IntentionsEditor value={intentions} onChange={setIntentions} />
         </Section>
 
         <Section
@@ -280,7 +280,7 @@ function Section({
     <section className="border-border bg-card rounded-3xl border p-4 sm:p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-2xl leading-none font-black uppercase">{title}</h2>
+          <h2 className="font-display text-2xl leading-none font-semibold">{title}</h2>
           {hint ? <p className="text-muted-foreground mt-1 text-sm">{hint}</p> : null}
         </div>
         {action}

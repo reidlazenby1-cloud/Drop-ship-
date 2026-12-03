@@ -31,7 +31,7 @@ const hints: Record<ServerKey, string> = {
   STRIPE_SECRET_KEY: 'Stripe secret key (sk_live_... or sk_test_...).',
   STRIPE_WEBHOOK_SECRET: 'Signing secret of the Stripe webhook endpoint (whsec_...).',
   RESEND_API_KEY: 'Resend API key (re_...).',
-  EMAIL_FROM: 'Verified sender, e.g. "Spotter <hello@yourdomain.com>".',
+  EMAIL_FROM: 'Verified sender, e.g. "Kismet <hello@yourdomain.com>".',
   CRON_SECRET: 'Random string that authorizes /api/cron/notify.',
   APP_SECRET: 'Random 32+ char string used to sign unsubscribe links and cookies.',
 }

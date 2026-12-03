@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input, Label } from '@/components/ui/input'
 import { updateConfigAction } from '@/app/admin/actions'
 import type { Database } from '@/lib/supabase/database.types'
+import { brand } from '@/config/brand'
 
 type Config = Database['public']['Tables']['app_config']['Row']
 
@@ -54,7 +55,7 @@ export function ConfigForm({ initial }: { initial: Config }) {
         disabled={pending}
       />
       <NumberSetting
-        label="Free Max Outs per 24 hours"
+        label="Free stars per 24 hours"
         value={config.free_daily_superlikes}
         min={0}
         max={50}
@@ -62,7 +63,7 @@ export function ConfigForm({ initial }: { initial: Config }) {
         disabled={pending}
       />
       <NumberSetting
-        label="Spotter Max Max Outs per 24 hours"
+        label={`${brand.premiumName} stars per 24 hours`}
         value={config.premium_daily_superlikes}
         min={0}
         max={50}

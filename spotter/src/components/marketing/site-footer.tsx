@@ -10,14 +10,15 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="text-muted-foreground mt-4 max-w-xs text-sm">
-            {brand.tagline} Matched by how you train, kept safe by humans who care.
+            {brand.tagline} {brand.shortPitch}
           </p>
         </div>
         <FooterColumn
           title="Product"
           links={[
             { href: '/#how-it-works', label: 'How it works' },
-            { href: '/#split-sync', label: 'Split Sync' },
+            { href: '/#same-page', label: brand.signatureFeature },
+            { href: '/#pricing', label: brand.premiumName },
             { href: '/#faq', label: 'FAQ' },
             { href: '/signup', label: 'Create a profile' },
           ]}
@@ -60,7 +61,7 @@ export function SiteFooter() {
 function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <p className="text-muted-foreground text-xs font-black tracking-widest uppercase">{title}</p>
+      <p className="text-muted-foreground text-xs font-extrabold tracking-widest uppercase">{title}</p>
       <ul className="mt-4 grid gap-2.5 text-sm font-semibold">
         {links.map((l) => (
           <li key={l.href}>

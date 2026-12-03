@@ -1,5 +1,5 @@
 -- =============================================================================
--- Spotter: onboarding + profile editing functions
+-- Onboarding + profile editing functions
 -- =============================================================================
 
 -- Internal: the current member's profile, locked, or a clean error.
@@ -272,7 +272,7 @@ end;
 $$;
 
 -- -----------------------------------------------------------------------------
--- Prompts, interests, Split Sync
+-- Prompts, interests, intentions
 -- -----------------------------------------------------------------------------
 -- p_answers: [{"prompt_id": "...", "answer": "..."}, ...] exactly three.
 create or replace function public.set_prompts(p_answers jsonb)
@@ -342,8 +342,12 @@ begin
 end;
 $$;
 
-create or replace function public.set_training(
-  p_split public.training_focus[], p_window public.training_window, p_styles text[], p_level public.training_level
+-- What you're looking for is required; the lifestyle basics are optional (null = prefer not to say).
+create or replace function public.set_intentions(
+  p_looking_for public.relationship_goal,
+  p_kids public.kids_plan default null,
+  p_drinking public.habit default null,
+  p_smoking public.habit default null
 )
 returns void
 language plpgsql
@@ -352,25 +356,12 @@ set search_path = ''
 as $$
 declare
   v_profile public.profiles := private.require_member();
-  v_styles text[];
 begin
-  if p_split is null or cardinality(p_split) <> 7 or array_position(p_split, null) is not null then
-    raise exception 'split_needs_seven_days' using errcode = 'P0001';
-  end if;
-  if (select count(*) from unnest(p_split) d where d <> 'rest') = 0 then
-    raise exception 'split_needs_training_day' using errcode = 'P0001';
-  end if;
-  if p_window is null or p_level is null then
-    raise exception 'training_incomplete' using errcode = 'P0001';
-  end if;
-  select coalesce(array_agg(distinct s), '{}') into v_styles
-  from unnest(coalesce(p_styles, '{}')) s
-  where exists (select 1 from public.training_styles t where t.id = s and t.is_active);
-  if cardinality(v_styles) < 1 or cardinality(v_styles) > 5 then
-    raise exception 'training_styles_count' using errcode = 'P0001';
+  if p_looking_for is null then
+    raise exception 'looking_for_required' using errcode = 'P0001';
   end if;
   update public.profiles
-  set split = p_split, train_window = p_window, train_styles = v_styles, train_level = p_level
+  set looking_for = p_looking_for, kids = p_kids, drinking = p_drinking, smoking = p_smoking
   where id = v_profile.id;
 end;
 $$;
@@ -406,7 +397,7 @@ begin
     'photo_count', v_photos,
     'prompts', v_prompts = 3,
     'interests', cardinality(v_p.interests) >= 3,
-    'training', cardinality(v_p.split) = 7 and v_p.train_window is not null and v_p.train_level is not null,
+    'intentions', v_p.looking_for is not null,
     'pledge', v_p.guidelines_accepted_at is not null
   );
 end;
@@ -428,7 +419,7 @@ begin
   end if;
   if not ((v_state ->> 'basics')::boolean and (v_state ->> 'identity')::boolean and (v_state ->> 'location')::boolean
           and (v_state ->> 'photos')::boolean and (v_state ->> 'prompts')::boolean and (v_state ->> 'interests')::boolean
-          and (v_state ->> 'training')::boolean) then
+          and (v_state ->> 'intentions')::boolean) then
     raise exception 'onboarding_incomplete' using errcode = 'P0001';
   end if;
   v_age := extract(year from age(v_profile.birthdate))::integer;
@@ -471,7 +462,7 @@ grant execute on function
   public.delete_photo(uuid),
   public.set_prompts(jsonb),
   public.set_interests(text[], integer, text),
-  public.set_training(public.training_focus[], public.training_window, text[], public.training_level),
+  public.set_intentions(public.relationship_goal, public.kids_plan, public.habit, public.habit),
   public.get_onboarding_state(),
   public.complete_onboarding(),
   public.set_paused(boolean)

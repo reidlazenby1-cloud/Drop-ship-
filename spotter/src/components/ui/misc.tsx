@@ -5,14 +5,14 @@ export function Badge({
   className,
   tone = 'default',
   ...props
-}: React.ComponentProps<'span'> & { tone?: 'default' | 'volt' | 'red' | 'muted' | 'outline' }) {
+}: React.ComponentProps<'span'> & { tone?: 'default' | 'brand' | 'red' | 'muted' | 'outline' }) {
   return (
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold tracking-wide uppercase',
         tone === 'default' && 'bg-foreground text-background',
-        tone === 'volt' && 'bg-primary text-primary-foreground',
-        tone === 'red' && 'bg-plate-red text-white',
+        tone === 'brand' && 'bg-primary text-primary-foreground',
+        tone === 'red' && 'bg-heart text-white',
         tone === 'muted' && 'bg-muted text-muted-foreground',
         tone === 'outline' && 'border-border text-foreground border',
         className,

@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324'
 
-/** Polls the local Mailpit inbox for the newest Spotter sign-in code sent to `email`. */
+/** Polls the local Mailpit inbox for the newest sign-in code sent to `email`. */
 export async function readOtp(email: string, since = Date.now() - 60_000): Promise<string> {
   for (let attempt = 0; attempt < 40; attempt++) {
     const res = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)
@@ -18,7 +18,7 @@ export async function readOtp(email: string, since = Date.now() - 60_000): Promi
 }
 
 export function uniqueEmail(prefix: string) {
-  return `${prefix}+${Date.now()}${Math.floor(Math.random() * 1000)}@e2e.spotter.local`
+  return `${prefix}+${Date.now()}${Math.floor(Math.random() * 1000)}@e2e.example.test`
 }
 
 export async function signUpWithEmail(page: Page, email: string, dob = { month: '04', day: '12', year: '1995' }) {

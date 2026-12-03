@@ -33,7 +33,7 @@ async function ProfileLoader({ params }: { params: PageProps<'/u/[userId]'>['par
   if (!card) {
     return (
       <div className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center px-6 text-center">
-        <h1 className="font-display text-5xl font-black uppercase">Off the floor</h1>
+        <h1 className="font-display text-4xl font-semibold">Profile unavailable</h1>
         <p className="text-muted-foreground mt-3">
           This profile isn&apos;t available anymore. They may have paused, left, or blocked.
         </p>
@@ -48,7 +48,6 @@ async function ProfileLoader({ params }: { params: PageProps<'/u/[userId]'>['par
       card={card}
       viewer={summary}
       interests={catalog.interests}
-      styles={catalog.styles}
       superlikesLeft={entitlements.superlikes_left}
       allowances={entitlements.allowances}
       firstMatch={!viewer.profile.first_match_seen_at}

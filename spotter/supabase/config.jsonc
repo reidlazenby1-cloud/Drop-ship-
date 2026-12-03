@@ -4,7 +4,7 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
-  "project_id": "spotter",
+  "project_id": "kismet",
 
   "api": {
     "enabled": true,
@@ -283,19 +283,19 @@
       //   "sender_name": "Admin"
       // },
 
-      // Spotter signs people in with a 6-digit email code (no passwords, works inside the installed PWA).
+      // Members sign in with a 6-digit email code (no passwords, works inside the installed PWA).
       // Hosted projects: paste the same templates into Dashboard > Authentication > Email Templates.
       "template": {
         "confirmation": {
-          "subject": "Your Spotter code: {{ .Token }}",
+          "subject": "Your Kismet code: {{ .Token }}",
           "content_path": "./supabase/templates/otp.html"
         },
         "magic_link": {
-          "subject": "Your Spotter code: {{ .Token }}",
+          "subject": "Your Kismet code: {{ .Token }}",
           "content_path": "./supabase/templates/otp.html"
         },
         "email_change": {
-          "subject": "Confirm your new Spotter email",
+          "subject": "Confirm your new Kismet email",
           "content_path": "./supabase/templates/email_change.html"
         }
       },

@@ -24,7 +24,7 @@ export function AlertDialogContent({ className, ...props }: React.ComponentProps
 }
 
 export function AlertDialogTitle({ className, ...props }: React.ComponentProps<typeof Primitive.Title>) {
-  return <Primitive.Title className={cn('font-display text-2xl font-extrabold uppercase', className)} {...props} />
+  return <Primitive.Title className={cn('font-display text-2xl font-semibold', className)} {...props} />
 }
 export function AlertDialogDescription({ className, ...props }: React.ComponentProps<typeof Primitive.Description>) {
   return <Primitive.Description className={cn('text-muted-foreground text-sm', className)} {...props} />

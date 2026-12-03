@@ -23,9 +23,10 @@ export async function getViewerSummary(supabase: ServerSupabase, viewer: Viewer)
   return {
     id: viewer.id,
     name: p.display_name ?? '',
-    split: p.split,
-    train_window: p.train_window,
-    train_styles: p.train_styles,
+    looking_for: p.looking_for,
+    kids: p.kids,
+    drinking: p.drinking,
+    smoking: p.smoking,
     interests: p.interests,
     distance_unit: p.distance_unit === 'km' ? 'km' : 'mi',
     thumb_url: cover ? publicPhotoUrl(cover.thumb_path) : null,

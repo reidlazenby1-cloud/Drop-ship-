@@ -23,19 +23,28 @@ test('email signup through full onboarding', async ({ page }) => {
   await signUpWithEmail(page, email)
 
   // 1. Basics (birthday is locked from signup)
-  await expect(page.getByRole('heading', { name: "Who's lifting?" })).toBeVisible()
+  await expect(page.getByRole('heading', { name: "Let's start with you" })).toBeVisible()
   await expect(page.getByText('Locked in.')).toBeVisible()
   await page.getByLabel('First name').fill('Jordan')
   await page.getByRole('button', { name: 'Continue' }).click()
 
   // 2. Identity
-  await expect(page.getByRole('heading', { name: 'You + who you want' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: "You, and who you're into" })).toBeVisible()
   await page.getByRole('button', { name: 'Woman', exact: true }).click()
   await page.getByRole('button', { name: 'Men', exact: true }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  // 3. Location
-  await expect(page.getByRole('heading', { name: 'Where do you train?' })).toBeVisible()
+  // 3. Same Page: what you're looking for is required, lifestyle answers are optional
+  await expect(page.getByRole('heading', { name: 'Get on the same page' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  await page.getByRole('button', { name: /A long-term partner/ }).click()
+  await page.getByRole('region', { name: 'Kids' }).getByRole('button', { name: 'Want kids', exact: true }).click()
+  await page.getByRole('region', { name: 'Drinking' }).getByRole('button', { name: 'Socially', exact: true }).click()
+  await page.getByRole('region', { name: 'Smoking' }).getByRole('button', { name: 'Never', exact: true }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  // 4. Location
+  await expect(page.getByRole('heading', { name: 'Where are you?' })).toBeVisible()
   await page.getByLabel('Search your city').fill('Austin')
   await page
     .getByRole('option', { name: /Austin, TX/ })
@@ -44,8 +53,8 @@ test('email signup through full onboarding', async ({ page }) => {
   await expect(page.getByText('Your city', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  // 4. Photos: upload three, each through the cropper
-  await expect(page.getByRole('heading', { name: 'Show up' })).toBeVisible()
+  // 5. Photos: upload three, each through the cropper
+  await expect(page.getByRole('heading', { name: 'Show your face' })).toBeVisible()
   for (const name of ['photo1.jpg', 'photo2.jpg', 'photo3.jpg']) {
     const chooser = page.waitForEvent('filechooser')
     await page
@@ -59,14 +68,14 @@ test('email signup through full onboarding', async ({ page }) => {
   await expect(page.getByAltText(/Your photo/)).toHaveCount(3)
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  // 5. Prompts
-  await expect(page.getByRole('heading', { name: 'Talk your talk' })).toBeVisible()
+  // 6. Prompts
+  await expect(page.getByRole('heading', { name: 'Give them an opener' })).toBeVisible()
   const answers = [
-    'Till I Collapse, every heavy single',
-    'Sauna, long walk, unreasonable brunch',
-    'You re-rack your plates',
+    'Coffee that turns into a walk that turns into dinner',
+    'Farmers market, a long walk and an ambitious recipe',
+    'Kind to waiters, texts back, laughs easily',
   ]
-  const promptNames = ['My walkout song', 'My rest day looks like', 'Gym green flag']
+  const promptNames = ['My ideal first date', 'A typical Sunday for me', 'Green flags I look for']
   for (let i = 0; i < 3; i++) {
     await page.getByRole('button', { name: 'Pick a prompt' }).first().click()
     await page.getByRole('button', { name: promptNames[i], exact: true }).click()
@@ -74,8 +83,8 @@ test('email signup through full onboarding', async ({ page }) => {
   }
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  // 6. Interests
-  await expect(page.getByRole('heading', { name: 'Beyond the barbell' })).toBeVisible()
+  // 7. Interests
+  await expect(page.getByRole('heading', { name: "What you're into" })).toBeVisible()
   for (const label of ['Coffee', 'Dogs', 'Hiking', 'Tacos']) {
     await page
       .getByRole('button', { name: new RegExp(label) })
@@ -85,16 +94,8 @@ test('email signup through full onboarding', async ({ page }) => {
   await page.getByLabel('Job').fill('Physical therapist')
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  // 7. Split Sync
-  await expect(page.getByRole('heading', { name: 'Split Sync' })).toBeVisible()
-  await page.getByRole('button', { name: 'PPL ×2' }).click()
-  await page.getByRole('button', { name: /Before sunrise/ }).click()
-  await page.getByRole('button', { name: /Powerlifting/ }).click()
-  await page.getByRole('button', { name: /Consistent/ }).click()
-  await page.getByRole('button', { name: 'Continue' }).click()
-
   // 8. Pledge
-  await expect(page.getByRole('heading', { name: 'The Spotter pledge' })).toBeVisible()
-  await page.getByRole('button', { name: "I'm in. Let's lift." }).click()
+  await expect(page.getByRole('heading', { name: 'The Kismet pledge' })).toBeVisible()
+  await page.getByRole('button', { name: "I'm in" }).click()
   await expect(page).toHaveURL(/\/discover/)
 })

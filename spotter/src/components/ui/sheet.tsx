@@ -28,7 +28,7 @@ export function SheetContent({ className, children, ...props }: React.ComponentP
 }
 
 export function SheetTitle({ className, ...props }: React.ComponentProps<typeof Drawer.Title>) {
-  return <Drawer.Title className={cn('font-display text-2xl font-extrabold uppercase', className)} {...props} />
+  return <Drawer.Title className={cn('font-display text-2xl font-semibold', className)} {...props} />
 }
 
 export function SheetDescription({ className, ...props }: React.ComponentProps<typeof Drawer.Description>) {

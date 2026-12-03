@@ -49,7 +49,7 @@ async function EditLoader() {
           return found ? { prompt_id: found.prompt_id, answer: found.answer } : null
         }),
         interests: p.interests,
-        training: { split: p.split, window: p.train_window, styles: p.train_styles, level: p.train_level },
+        intentions: { looking_for: p.looking_for, kids: p.kids, drinking: p.drinking, smoking: p.smoking },
         unit: p.distance_unit === 'km' ? 'km' : 'mi',
       }}
     />

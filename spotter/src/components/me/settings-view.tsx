@@ -63,7 +63,7 @@ export function SettingsView(props: {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-16 lg:px-8 lg:pt-6">
-      <h1 className="font-display text-4xl leading-none font-black uppercase">Settings</h1>
+      <h1 className="font-display text-4xl leading-none font-semibold">Settings</h1>
 
       <Group title={brand.premiumName}>
         {props.premium ? (
@@ -87,7 +87,7 @@ export function SettingsView(props: {
               <Crown className="text-link size-5" />
               <span>
                 <span className="block font-bold">Upgrade to {brand.premiumName}</span>
-                <span className="text-muted-foreground text-sm">See who liked you, unlimited spots, weekly boost</span>
+                <span className="text-muted-foreground text-sm">See who liked you, unlimited likes, weekly boost</span>
               </span>
             </span>
             <ChevronRight className="text-muted-foreground size-5" />
@@ -106,7 +106,7 @@ export function SettingsView(props: {
               if (error) {
                 setPaused(!value)
                 toast.error(friendlyError(error))
-              } else toast.success(value ? 'Paused. Take your rest day.' : "You're back on the floor.")
+              } else toast.success(value ? 'Paused. Take all the time you need.' : "You're back. Welcome!")
             }}
           />
         </Row>

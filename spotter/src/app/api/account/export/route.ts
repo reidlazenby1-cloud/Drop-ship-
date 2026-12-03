@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getApiUser, jsonError } from '@/lib/server/api'
+import { brand } from '@/config/brand'
 
 /** Data export (GDPR/CCPA access request): everything we hold about you, as JSON. */
 export async function GET() {
@@ -42,7 +43,7 @@ export async function GET() {
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {
       'Content-Type': 'application/json',
-      'Content-Disposition': `attachment; filename="spotter-data-${new Date().toISOString().slice(0, 10)}.json"`,
+      'Content-Disposition': `attachment; filename="${brand.name.toLowerCase()}-data-${new Date().toISOString().slice(0, 10)}.json"`,
       'Cache-Control': 'no-store',
     },
   })

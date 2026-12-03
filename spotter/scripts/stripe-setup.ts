@@ -1,10 +1,10 @@
 /**
- * One-time (idempotent) Stripe setup for Spotter Max.
+ * One-time (idempotent) Stripe setup for the premium membership (brand.premiumName).
  *
  *   npm run stripe:setup                                              # product + prices + portal
  *   npm run stripe:setup -- --webhook-url https://yourdomain.com/api/stripe/webhook
  *
- * Creates (or reuses) the "Spotter Max" product and three recurring prices identified by lookup
+ * Creates (or reuses) the premium product and three recurring prices identified by lookup
  * keys (the app finds prices by lookup key, so you can change amounts later in Stripe without a
  * deploy), configures the customer portal (cancel at period end, switch plans, update card,
  * invoices), and optionally creates the webhook endpoint and prints its signing secret.
@@ -12,6 +12,7 @@
  * Uses STRIPE_SECRET_KEY from the environment. Run it once with your test key, once with live.
  */
 import Stripe from 'stripe'
+import { brand } from '../src/config/brand'
 import { PLAN_DEFAULTS, PLAN_KEYS } from '../src/config/plans'
 
 const key = process.env.STRIPE_SECRET_KEY
@@ -22,7 +23,7 @@ if (!key) {
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 const webhookIndex = process.argv.indexOf('--webhook-url')
 const webhookUrl = webhookIndex > -1 ? process.argv[webhookIndex + 1] : undefined
-const stripe = new Stripe(key, { appInfo: { name: 'Spotter setup' } })
+const stripe = new Stripe(key, { appInfo: { name: `${brand.name} setup` } })
 
 const WEBHOOK_EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   'checkout.session.completed',
@@ -35,17 +36,17 @@ async function main() {
   const mode = key!.startsWith('sk_live') ? 'LIVE' : 'TEST'
   console.log(`Stripe ${mode} mode`)
 
-  // Product
-  const products = await stripe.products.search({ query: "metadata['spotter']:'max'" })
+  // Product. Found by metadata rather than name, so renaming the brand later never creates a duplicate.
+  const products = await stripe.products.search({ query: "metadata['app_product']:'premium'" })
   const product =
     products.data[0] ??
     (await stripe.products.create({
-      name: 'Spotter Max',
+      name: brand.premiumName,
       description:
-        'See who liked you, unlimited likes, 5 Max Outs a day, a weekly boost, rewind and advanced Split Sync filters.',
-      metadata: { spotter: 'max' },
+        'See who likes you, unlimited likes, more stars every day, a weekly boost, rewind and dealbreaker filters.',
+      metadata: { app_product: 'premium' },
     }))
-  console.log(`Product: ${product.id}`)
+  console.log(`Product: ${product.id} (${product.name})`)
 
   // Prices (by lookup key)
   const existing = await stripe.prices.list({ lookup_keys: [...PLAN_KEYS], active: true, limit: 10 })
@@ -65,7 +66,7 @@ async function main() {
       recurring: { interval: plan.interval, interval_count: plan.intervalCount },
       lookup_key: lookupKey,
       transfer_lookup_key: true,
-      nickname: `Spotter Max · ${plan.label}`,
+      nickname: `${brand.premiumName} · ${plan.label}`,
       tax_behavior: 'exclusive',
     })
     prices.push(created)
@@ -93,7 +94,7 @@ async function main() {
     },
   }
   const businessProfile = {
-    headline: 'Manage your Spotter Max membership',
+    headline: `Manage your ${brand.premiumName} membership`,
     privacy_policy_url: `${siteUrl}/privacy`,
     terms_of_service_url: `${siteUrl}/terms`,
   }
@@ -127,7 +128,7 @@ async function main() {
       const endpoint = await stripe.webhookEndpoints.create({
         url: webhookUrl,
         enabled_events: WEBHOOK_EVENTS,
-        description: 'Spotter subscriptions',
+        description: `${brand.name} subscriptions`,
       })
       console.log(`Webhook created: ${endpoint.id}`)
       console.log(`\n  STRIPE_WEBHOOK_SECRET=${endpoint.secret}\n`)

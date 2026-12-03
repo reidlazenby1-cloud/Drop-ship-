@@ -1,56 +1,62 @@
 -- =============================================================================
--- Spotter: compatibility (Split Sync), discovery, likes, matching, premium perks
+-- Compatibility (Same Page), discovery, likes, matching, premium perks
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
--- Split Sync scoring
+-- Same Page scoring (compatibility)
+-- Weights: what you're looking for 40%, lifestyle 25%, shared interests 25%, prompts 10%.
+-- Mirrored exactly by compatBreakdown() in src/lib/compat.ts (the landing-page demo uses it).
 -- -----------------------------------------------------------------------------
--- Muscle-group families. Two different sessions in the same family still "sync" (push vs chest).
-create or replace function public.focus_groups(p_focus public.training_focus)
-returns text[]
-language sql
-immutable
-set search_path = ''
-as $$
-  select case p_focus
-    when 'push' then array['upper', 'push']
-    when 'chest' then array['upper', 'push']
-    when 'shoulders' then array['upper', 'push']
-    when 'pull' then array['upper', 'pull']
-    when 'back' then array['upper', 'pull']
-    when 'arms' then array['upper', 'push', 'pull']
-    when 'upper' then array['upper', 'push', 'pull']
-    when 'legs' then array['lower']
-    when 'lower' then array['lower']
-    when 'glutes' then array['lower']
-    when 'full_body' then array['upper', 'lower', 'full']
-    when 'core' then array['full', 'core']
-    when 'cardio' then array['conditioning']
-    when 'hiit' then array['conditioning']
-    when 'run' then array['conditioning']
-    when 'sport' then array['conditioning', 'sport']
-    when 'mobility' then array['recovery']
-    when 'skill' then array['skill']
-    else array[]::text[]
-  end;
-$$;
-
-create or replace function public.window_index(p_window public.training_window)
+-- Position on the commitment spectrum: long_term = 1 ... short_term = 5.
+create or replace function public.goal_index(p_goal public.relationship_goal)
 returns integer
 language sql
 immutable
 set search_path = ''
 as $$
-  select array_position(enum_range(null::public.training_window), p_window);
+  select array_position(enum_range(null::public.relationship_goal), p_goal);
+$$;
+
+-- Does someone want (more) kids? 1 yes, 0 open or unsure, -1 no, null if they didn't say.
+create or replace function public.kids_stance(p_kids public.kids_plan)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select case p_kids
+    when 'want' then 1
+    when 'have_want_more' then 1
+    when 'open' then 0
+    when 'not_sure' then 0
+    when 'dont_want' then -1
+    when 'have_done' then -1
+  end;
+$$;
+
+-- Drinking and smoking: same answer 1, one step apart 0.6, opposite ends 0.1, unknown 0.5.
+create or replace function public.habit_fit(p_a public.habit, p_b public.habit)
+returns numeric
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p_a is null or p_b is null then 0.5
+    when p_a = p_b then 1.0
+    when abs(array_position(enum_range(null::public.habit), p_a) - array_position(enum_range(null::public.habit), p_b)) = 1 then 0.6
+    else 0.1
+  end;
 $$;
 
 create or replace function public.compat_breakdown(
   a_interests text[], b_interests text[],
   a_prompt_ids text[], b_prompt_ids text[],
   a_terms text[], b_terms text[],
-  a_split public.training_focus[], b_split public.training_focus[],
-  a_window public.training_window, b_window public.training_window,
-  a_styles text[], b_styles text[]
+  a_goal public.relationship_goal, b_goal public.relationship_goal,
+  a_kids public.kids_plan, b_kids public.kids_plan,
+  a_drinking public.habit, b_drinking public.habit,
+  a_smoking public.habit, b_smoking public.habit
 )
 returns jsonb
 language plpgsql
@@ -58,96 +64,59 @@ immutable
 set search_path = ''
 as $$
 declare
-  v_same integer := 0;
-  v_related integer := 0;
-  v_both_train integer := 0;
-  v_shared_rest integer := 0;
-  v_a_days integer := 0;
-  v_b_days integer := 0;
-  v_day numeric := 0;
-  v_freq numeric := 0.5;
-  v_window numeric;
-  v_styles numeric;
-  v_sync integer;
-  v_shared_interests integer;
-  v_interests integer;
+  v_ka integer := public.kids_stance(a_kids);
+  v_kb integer := public.kids_stance(b_kids);
+  v_goal numeric;
+  v_kids numeric;
+  v_lifestyle numeric;
+  v_shared text[];
+  v_interests numeric := 0;
   v_shared_prompts integer;
   v_shared_terms integer;
-  v_prompts integer;
+  v_prompts numeric;
   v_total integer;
-  i integer;
-  fa public.training_focus;
-  fb public.training_focus;
 begin
-  if cardinality(a_split) = 7 and cardinality(b_split) = 7 then
-    for i in 1..7 loop
-      fa := a_split[i];
-      fb := b_split[i];
-      if fa <> 'rest' then v_a_days := v_a_days + 1; end if;
-      if fb <> 'rest' then v_b_days := v_b_days + 1; end if;
-      if fa = 'rest' and fb = 'rest' then
-        v_shared_rest := v_shared_rest + 1;
-        v_day := v_day + 1.0;            -- shared rest day = date night
-      elsif fa = 'rest' or fb = 'rest' then
-        null;                            -- one trains, one rests: no sync
-      elsif fa = fb then
-        v_same := v_same + 1;
-        v_day := v_day + 1.0;            -- same session: you could literally train together
-      elsif public.focus_groups(fa) && public.focus_groups(fb) then
-        v_related := v_related + 1;
-        v_day := v_day + 0.7;
-      else
-        v_both_train := v_both_train + 1;
-        v_day := v_day + 0.45;
-      end if;
-    end loop;
-    v_day := v_day / 7.0;
-    v_freq := 1 - abs(v_a_days - v_b_days) / 7.0;
-  else
-    v_day := 0.5;
-  end if;
-
-  v_window := case
-    when a_window is null or b_window is null then 0.5
-    when a_window = b_window then 1.0
-    when abs(public.window_index(a_window) - public.window_index(b_window)) = 1 then 0.55
-    else 0.15
+  -- Same goal is full marks; every step apart on the spectrum costs more.
+  v_goal := case
+    when a_goal is null or b_goal is null then 0.5
+    else (array[1.0, 0.7, 0.4, 0.15, 0.0])[abs(public.goal_index(a_goal) - public.goal_index(b_goal)) + 1]
   end;
 
-  if cardinality(a_styles) = 0 or cardinality(b_styles) = 0 then
-    v_styles := 0.5;
-  else
-    v_styles := (select count(*) from (select unnest(a_styles) intersect select unnest(b_styles)) x)::numeric
-              / (select count(*) from (select unnest(a_styles) union select unnest(b_styles)) y)::numeric;
-  end if;
+  v_kids := case
+    when v_ka is null or v_kb is null then 0.5
+    when v_ka = v_kb and v_ka <> 0 then 1.0   -- both want kids, or both don't
+    when v_ka = 0 and v_kb = 0 then 0.7       -- both open or unsure
+    when v_ka = 0 or v_kb = 0 then 0.6        -- one of you is flexible
+    else 0.0                                  -- one wants kids, the other doesn't
+  end;
+  v_lifestyle := 0.5 * v_kids
+               + 0.25 * public.habit_fit(a_drinking, b_drinking)
+               + 0.25 * public.habit_fit(a_smoking, b_smoking);
 
-  v_sync := round(100 * (0.5 * v_day + 0.25 * v_window + 0.15 * v_styles + 0.10 * v_freq));
-
-  v_shared_interests := (select count(*) from (select unnest(a_interests) intersect select unnest(b_interests)) x);
-  if cardinality(a_interests) = 0 or cardinality(b_interests) = 0 then
-    v_interests := 0;
-  else
-    v_interests := round(100 * (
-      0.75 * least(1.0, v_shared_interests / 4.0)
-      + 0.25 * (2.0 * v_shared_interests / (cardinality(a_interests) + cardinality(b_interests)))
-    ));
+  v_shared := array(select x from (select unnest(a_interests) intersect select unnest(b_interests)) i (x) order by x);
+  if cardinality(a_interests) > 0 and cardinality(b_interests) > 0 then
+    v_interests := 0.75 * least(1.0, cardinality(v_shared) / 2.0)
+                 + 0.25 * (2.0 * cardinality(v_shared) / (cardinality(a_interests) + cardinality(b_interests)));
   end if;
 
   v_shared_prompts := (select count(*) from (select unnest(a_prompt_ids) intersect select unnest(b_prompt_ids)) x);
   v_shared_terms := (select count(*) from (select unnest(a_terms) intersect select unnest(b_terms)) x);
-  v_prompts := round(100 * (0.4 * least(1.0, v_shared_prompts / 2.0) + 0.6 * least(1.0, v_shared_terms / 5.0)));
+  v_prompts := 0.4 * least(1.0, v_shared_prompts / 2.0) + 0.6 * least(1.0, v_shared_terms / 5.0);
 
-  v_total := round(0.5 * v_sync + 0.3 * v_interests + 0.2 * v_prompts);
+  -- Snap division noise (1/3 = 0.333...) before rounding so exact halves always round up.
+  v_total := round(round(100 * (0.40 * v_goal + 0.25 * v_lifestyle + 0.25 * v_interests + 0.10 * v_prompts), 6));
 
   return jsonb_build_object(
     'total', v_total,
-    'sync', v_sync,
-    'interests', v_interests,
-    'prompts', v_prompts,
-    'same_days', v_same,
-    'related_days', v_related,
-    'shared_rest', v_shared_rest,
-    'shared_interests', v_shared_interests,
+    'goal', round(round(100 * v_goal, 6)),
+    'interests', round(round(100 * v_interests, 6)),
+    'lifestyle', round(round(100 * v_lifestyle, 6)),
+    'prompts', round(round(100 * v_prompts, 6)),
+    'same_goal', coalesce(a_goal = b_goal, false),
+    'kids_aligned', coalesce(v_ka = v_kb and v_ka <> 0, false),
+    'same_drinking', coalesce(a_drinking = b_drinking, false),
+    'same_smoking', coalesce(a_smoking = b_smoking, false),
+    'shared_interests', to_jsonb(v_shared),
     'shared_prompts', v_shared_prompts
   );
 end;
@@ -161,7 +130,7 @@ set search_path = ''
 as $$
   select public.compat_breakdown(
     p_a.interests, p_b.interests, p_a.prompt_ids, p_b.prompt_ids, p_a.prompt_terms, p_b.prompt_terms,
-    p_a.split, p_b.split, p_a.train_window, p_b.train_window, p_a.train_styles, p_b.train_styles
+    p_a.looking_for, p_b.looking_for, p_a.kids, p_b.kids, p_a.drinking, p_b.drinking, p_a.smoking, p_b.smoking
   );
 $$;
 
@@ -197,10 +166,10 @@ begin
     'height_cm', p_target.height_cm,
     'job_title', p_target.job_title,
     'interests', to_jsonb(p_target.interests),
-    'split', to_jsonb(p_target.split),
-    'train_window', p_target.train_window,
-    'train_styles', to_jsonb(p_target.train_styles),
-    'train_level', p_target.train_level,
+    'looking_for', p_target.looking_for,
+    'kids', p_target.kids,
+    'drinking', p_target.drinking,
+    'smoking', p_target.smoking,
     'active_recently', p_target.last_active_at > now() - interval '24 hours',
     'photos', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -271,10 +240,12 @@ begin
       and not exists (select 1 from public.swipes s where s.swiper_id = c.id and s.target_id = v_me.id and s.action = 'pass')
       and not public.is_blocked_pair(v_me.id, c.id)
       and exists (select 1 from public.photos ph where ph.user_id = c.id and ph.status = 'approved')
+      -- Free filters: what they're looking for and interests. The rest are premium and ignored for free members.
+      and (cardinality(v_me.pref_goals) = 0 or c.looking_for = any (v_me.pref_goals))
       and (cardinality(v_me.pref_interests) = 0 or c.interests && v_me.pref_interests)
-      and (not v_premium or cardinality(v_me.pref_windows) = 0 or c.train_window = any (v_me.pref_windows))
-      and (not v_premium or cardinality(v_me.pref_styles) = 0 or c.train_styles && v_me.pref_styles)
-      and (not v_premium or cardinality(v_me.pref_levels) = 0 or c.train_level = any (v_me.pref_levels))
+      and (not v_premium or cardinality(v_me.pref_kids) = 0 or c.kids = any (v_me.pref_kids))
+      and (not v_premium or cardinality(v_me.pref_drinking) = 0 or c.drinking = any (v_me.pref_drinking))
+      and (not v_premium or cardinality(v_me.pref_smoking) = 0 or c.smoking = any (v_me.pref_smoking))
     limit 400
   ),
   scored as (
@@ -295,8 +266,7 @@ begin
   filtered as (
     select *
     from scored
-    where (not v_premium or v_me.pref_min_sync = 0 or (score ->> 'sync')::integer >= v_me.pref_min_sync)
-      and (not v_premium or not v_me.pref_shared_rest or (score ->> 'shared_rest')::integer > 0)
+    where not v_premium or v_me.pref_min_match = 0 or (score ->> 'total')::integer >= v_me.pref_min_match
   ),
   ranked as (
     select *,
@@ -723,7 +693,7 @@ $$;
 
 -- -----------------------------------------------------------------------------
 -- Who liked you. Superlikes are always revealed (that's the point of a superlike);
--- regular likes are revealed with Spotter Max, otherwise only a blurred teaser.
+-- regular likes are revealed with premium, otherwise only a blurred teaser.
 -- -----------------------------------------------------------------------------
 create or replace function public.get_likes_received(p_limit integer default 60)
 returns jsonb
@@ -802,9 +772,14 @@ as $$
 $$;
 
 grant execute on function
-  public.focus_groups(public.training_focus),
-  public.window_index(public.training_window),
-  public.compat_breakdown(text[], text[], text[], text[], text[], text[], public.training_focus[], public.training_focus[], public.training_window, public.training_window, text[], text[]),
+  public.goal_index(public.relationship_goal),
+  public.kids_stance(public.kids_plan),
+  public.habit_fit(public.habit, public.habit),
+  public.compat_breakdown(
+    text[], text[], text[], text[], text[], text[],
+    public.relationship_goal, public.relationship_goal, public.kids_plan, public.kids_plan,
+    public.habit, public.habit, public.habit, public.habit
+  ),
   public.discover_profiles(integer, uuid[]),
   public.get_profile(uuid),
   public.swipe(uuid, public.swipe_action, text, uuid, text),

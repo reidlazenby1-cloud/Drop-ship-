@@ -8,6 +8,10 @@ import { brand, SITE_URL } from '@/config/brand'
 import { formatGuideDate, getGuide, GUIDES, readingMinutes } from '@/config/guides'
 import { jsonLdScript, pageMetadata } from '@/lib/seo'
 
+// Guides are fully static. Requiring that also makes an unknown slug render completely before the response
+// starts, so it gets a real 404 status instead of a streamed not-found inside a 200.
+export const ensureStatic = 'navigation'
+
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }))
 }
@@ -75,7 +79,8 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
           {guide.title}
         </h1>
         <p className="text-muted-foreground mt-4 text-sm font-semibold">
-          {readingMinutes(guide)} min read · Updated <time dateTime={guide.updated}>{formatGuideDate(guide.updated)}</time>
+          {readingMinutes(guide)} min read · Updated{' '}
+          <time dateTime={guide.updated}>{formatGuideDate(guide.updated)}</time>
         </p>
         <p className="text-foreground mt-8 text-xl leading-relaxed">{guide.intro}</p>
       </header>

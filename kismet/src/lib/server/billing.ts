@@ -55,7 +55,7 @@ export async function getPlans(): Promise<{ plans: Plan[]; live: boolean }> {
         return { plans: withSavings(plans), live: true }
       }
     } catch (error) {
-      console.error('[billing] could not load prices', error)
+      console.error('[billing] could not load prices:', error instanceof Error ? error.message : error)
     }
   }
   // Not configured, or Stripe hiccuped: show list prices and retry soon rather than in an hour.

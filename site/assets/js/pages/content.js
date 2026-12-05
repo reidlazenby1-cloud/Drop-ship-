@@ -139,7 +139,11 @@
     if (!location.hash) return;
     var t = null;
     try { t = document.querySelector(location.hash); } catch (e) { return; }
-    if (t) setTimeout(function () { t.scrollIntoView({ behavior: 'auto' }); }, 60);
+    if (!t) return;
+    // jump instantly (html has scroll-behavior: smooth), then once more after fonts and drawings settle
+    var go = function () { t.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+    setTimeout(go, 60);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(go, 120); });
   }
 
   global.Content = {

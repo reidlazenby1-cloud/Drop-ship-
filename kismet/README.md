@@ -147,27 +147,30 @@ kismet/
 └─ docs/               deploy guide and launch checklist
 ```
 
-| Migration                           | Contents                                                                            |
-| ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `000100_foundation`                 | Extensions, enums, `app_config`, cities table, helpers                              |
-| `000200_cities_data`                | 28,569 cities (GeoNames, CC BY 4.0)                                                 |
-| `000300_catalog_data`               | Interests and prompts catalog                                                       |
-| `000400_profiles`                   | Profiles, photos, prompts, interests; private columns; the DOB lock                 |
-| `000500_social`                     | Swipes, matches, blocks, reports, rate limiter                                      |
-| `000600_onboarding_functions`       | Onboarding RPCs (`save_basics`, `set_birthdate`, `set_intentions`, ...)             |
-| `000700_discovery_matching`         | Same Page scoring, `discover_profiles`, `swipe`, likes, rewind, boost, entitlements |
-| `000800_chat_safety`                | Messages, `send_message`, opener filter, reactions, reporting and blocking          |
-| `000900_realtime_storage`           | Realtime authorization, storage buckets and policies                                |
-| `001000_admin`                      | Admin metrics, queues and actions                                                   |
-| `001100_jobs_billing`               | Subscriptions, Stripe event log, email queue, pg_cron jobs                          |
-| `001200_notifications_feed`         | Notification feed                                                                   |
-| `20261205000100_push_notifications` | Push subscriptions, preferences, the push queue and its triggers                    |
+| Migration                           | Contents                                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `000100_foundation`                 | Extensions, enums, `app_config`, cities table, helpers                                         |
+| `000200_cities_data`                | 28,569 cities (GeoNames, CC BY 4.0)                                                            |
+| `000300_catalog_data`               | Interests and prompts catalog                                                                  |
+| `000400_profiles`                   | Profiles, photos, prompts, interests; private columns; the DOB lock                            |
+| `000500_social`                     | Swipes, matches, blocks, reports, rate limiter                                                 |
+| `000600_onboarding_functions`       | Onboarding RPCs (`save_basics`, `set_birthdate`, `set_intentions`, ...)                        |
+| `000700_discovery_matching`         | Same Page scoring, `discover_profiles`, `swipe`, likes, rewind, boost, entitlements            |
+| `000800_chat_safety`                | Messages, `send_message`, opener filter, reactions, reporting and blocking                     |
+| `000900_realtime_storage`           | Realtime authorization, storage buckets and policies                                           |
+| `001000_admin`                      | Admin metrics, queues and actions                                                              |
+| `001100_jobs_billing`               | Subscriptions, Stripe event log, email queue, pg_cron jobs                                     |
+| `001200_notifications_feed`         | Notification feed                                                                              |
+| `20261205000100_push_notifications` | Push subscriptions, preferences, the push queue and its triggers                               |
+| `20261205000200_discovery_v2`       | Two-sided ranking, exposure caps, cold-start floor, exploration, impressions log, member stats |
 
 **How data access works.** Every table has row-level security. The browser can read only what its policies allow (for example, approved photos of profiles you're allowed to see). Every write that has rules goes through a `security definer` function with a fixed `search_path` that checks the caller, the rules and the rate limits in one transaction: swiping and matching (`swipe`), messaging (`send_message`), onboarding (`set_birthdate`, `set_intentions`, ...), reporting (`report_user`) and admin actions (`admin_*`). Server-only work (Stripe webhooks, the email worker, account deletion) uses the secret key from route handlers and never reaches the browser.
 
+**How discovery ranks.** `discover_profiles` filters by mutual preferences, distance, age, blocks and (for Plus) dealbreakers, keeps the 600 most promising candidates by a cheap prior, then ranks them with `private.rank_points`: 0.55 × the Same Page score, a big lift if they already like you (more for a star), recency, and three two-sided signals from `private.member_stats` (refreshed every 10 minutes): how often they like people (a picky person is less likely to like you back), how often they message their matches, and a capacity penalty for a backlog of unanswered likes, so a few popular profiles don't soak up everyone's attention. New members get a lift for their first 72 hours. One card in ten is a random exploration pick, and every served card is logged to `public.impressions` with its position, score, rank and model version (kept 90 days): the training data for a learned ranker later.
+
 **Push notifications** are event-driven. When a match, message, like or star creates a notification for someone with a device subscribed, a trigger queues it and calls `/api/push/dispatch` through `pg_net` straight away (asynchronously, so it never slows the write). The route claims the queue with `SKIP LOCKED`, encrypts each payload with the VAPID keys and sends it to the browser's push service (Google, Apple, Mozilla or Microsoft only: other endpoints are refused, so members can't point the server at arbitrary URLs). Messages collapse into one notification per chat, likes buzz at most every 3 hours and never say who, whoever makes a match isn't buzzed about it, and pushes older than an hour are dropped. Dead devices are pruned when the push service says they're gone.
 
-**Background jobs** run in Supabase, not on Vercel. `pg_cron` runs `email-worker` every minute (it calls `/api/cron/notify` through `pg_net`, authorized with the `cron_secret` in Vault), `push-sweeper` every minute (retries pushes a lost request left behind) and `maintenance` hourly (it lifts expired suspensions and boosts, deletes sign-ups that never entered their code after 7 days, and clears old notifications and rate-limit rows).
+**Background jobs** run in Supabase, not on Vercel. `pg_cron` runs `email-worker` every minute (it calls `/api/cron/notify` through `pg_net`, authorized with the `cron_secret` in Vault), `push-sweeper` every minute (retries pushes a lost request left behind), `member-stats` every 10 minutes (ranking signals, impressions retention) and `maintenance` hourly (it lifts expired suspensions and boosts, deletes sign-ups that never entered their code after 7 days, and clears old notifications and rate-limit rows).
 
 ## Decisions we made
 

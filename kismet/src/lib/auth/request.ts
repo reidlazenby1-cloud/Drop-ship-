@@ -15,6 +15,8 @@ export function hashForBucket(value: string): string {
 
 /** Only allow same-site relative redirects. */
 export function safeNext(next: string | null | undefined, fallback = '/discover'): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return fallback
+  // Relative paths only. Browsers strip tabs and newlines from URLs, so "/\t/evil.com" would become
+  // "//evil.com": reject control characters and whitespace as well as "//" and "/\".
+  if (!next || !/^\/(?![/\\])/.test(next) || /[\s\u0000-\u001f\u007f]/.test(next)) return fallback
   return next
 }

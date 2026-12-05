@@ -8,6 +8,6 @@ const js = path.join(__dirname, '..', '..', 'site', 'assets', 'js', 'catalog');
 const out = window.Catalog.all.map((w) => ({
   id: w.id, brand: w.brand, brandName: w.brandName, collection: w.collection, collectionName: w.collectionName,
   name: w.name, ref: w.ref, nickname: w.nickname || '', dial: w.dial, dialKey: w.dialKey,
-  material: w.material, status: w.status, year: w.year
+  material: w.material, bezel: w.bezel || '', bracelet: w.bracelet || w.strap || '', size: w.sizeLabel || (w.size + ' mm'), status: w.status, year: w.year
 }));
 process.stdout.write(JSON.stringify(out, null, 1));

@@ -6,6 +6,7 @@ import { GoogleButton } from '@/components/auth/google-button'
 import { OtpForm } from '@/components/auth/otp-form'
 import { OrDivider } from '@/components/auth/auth-shell'
 import { safeNextClient } from '@/lib/navigation'
+import { publicEnv } from '@/lib/env'
 import { brand } from '@/config/brand'
 
 const ERRORS: Record<string, string> = {
@@ -25,8 +26,12 @@ export function LoginForm() {
           {ERRORS[error]}
         </p>
       ) : null}
-      <GoogleButton next={next} />
-      <OrDivider />
+      {publicEnv.googleSignIn ? (
+        <>
+          <GoogleButton next={next} />
+          <OrDivider />
+        </>
+      ) : null}
       <OtpForm intent="login" next={next} />
       <p className="text-muted-foreground mt-8 text-center text-sm">
         New here?{' '}

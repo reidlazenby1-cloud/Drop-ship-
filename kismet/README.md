@@ -1,36 +1,233 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kismet
 
-## Getting Started
+**Dating without the guesswork.** Kismet is a mobile-first dating web app that shows people what someone is looking for, what they have in common and how well they fit, _before_ they match. It's an installable PWA with a marketing site, dating guides, realtime chat, a paid tier (Kismet Plus), moderation tools and an admin dashboard.
 
-First, run the development server:
+- **Stack:** Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 + shadcn/ui · Motion · Supabase (Postgres, RLS, Auth, Realtime, Storage, pg_cron, Vault) · Stripe · Resend · Vercel.
+- **Deploying:** [docs/DEPLOY.md](docs/DEPLOY.md). **Before launch:** [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md). **Every setting:** [.env.example](.env.example).
+
+---
+
+## Contents
+
+1. [What's in the product](#whats-in-the-product)
+2. [Same Page, the signature feature](#same-page-the-signature-feature)
+3. [Free vs Kismet Plus](#free-vs-kismet-plus)
+4. [Run it locally](#run-it-locally)
+5. [Scripts](#scripts)
+6. [Testing](#testing)
+7. [Architecture](#architecture)
+8. [Decisions we made](#decisions-we-made)
+9. [Renaming the brand](#renaming-the-brand)
+10. [The six-figure playbook](#the-six-figure-playbook)
+
+---
+
+## What's in the product
+
+| Area           | What it does                                                                                                                                                                                         | Where                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Website        | Landing page (hero, how it works, Same Page demo, pricing, FAQ, CTA), safety center, community guidelines, terms, privacy, four long-form dating guides, sitemap, robots, OG images, structured data | `src/app/(marketing)`, `src/components/marketing`, `src/config/guides.ts`               |
+| Sign-in        | Email one-time code (6 digits, 15 minutes), no passwords; optional Google sign-in; per-IP and per-email throttles                                                                                    | `src/app/(auth)`, `src/app/auth`, `supabase/templates`                                  |
+| 18+ gate       | Date of birth at onboarding; anyone under 18 is deleted immediately and locked out for 24 hours; DOB can't be edited afterwards                                                                      | `set_birthdate`, `src/lib/server/underage.ts`, `src/app/(auth)/age-restricted`          |
+| Onboarding     | Name, birthday, gender and who you want to see, intentions (Same Page), city, interests, prompts, photos                                                                                             | `src/app/onboarding`, `src/components/onboarding`                                       |
+| Profiles       | Up to 6 photos (drag to reorder, cover photo first), 3 prompts, interests, lifestyle, intentions; pause your profile any time                                                                        | `src/app/(app)/profile`, `src/components/profile`                                       |
+| Discover       | Swipe deck and a grid view, tap-through photo slides, a details slide with the Same Page breakdown, pass / like / star, rewind (Plus)                                                                | `src/app/(app)/discover`, `src/components/discover`                                     |
+| Likes          | Like with an optional comment on a photo or prompt; "Likes you" inbox (revealed with Plus, blurred teaser otherwise; stars are always revealed)                                                      | `src/app/(app)/likes`, `swipe`, `get_likes_received`                                    |
+| Matches + chat | Match celebration ("It's kismet."), realtime chat with read receipts, reactions, photo messages after the first reply, icebreakers, unmatch                                                          | `src/app/(app)/matches`, `src/components/chat`, `send_message`                          |
+| Notifications  | In-app notification center, unread badges, email notifications batched by a worker, one-click unsubscribe                                                                                            | `src/app/(app)/notifications`, `src/app/api/cron/notify`, `private.invoke_email_worker` |
+| Kismet Plus    | Stripe Checkout (monthly, quarterly, annual), Billing Portal, webhooks, entitlements in Postgres                                                                                                     | `src/app/(app)/premium`, `src/app/api/stripe`, `scripts/stripe-setup.ts`                |
+| Safety         | Report and block from any profile or chat, first-message filters, photo review queue, safety center, first-match safety tips                                                                         | `report_user`, `block_user`, `assert_clean_opener`, `src/app/(marketing)/safety`        |
+| Admin          | Metrics, report queue, photo review, member search with suspend/ban/grant Plus, app settings (daily limits, photo auto-approve, signup throttle)                                                     | `src/app/admin`, `admin_*` functions                                                    |
+| Account        | Settings, email preferences, data export (JSON), account deletion (cancels Stripe subscriptions first)                                                                                               | `src/app/(app)/settings`, `src/app/api/account/export`                                  |
+| PWA            | Installable on Android and iOS (an "Add to Home Screen" sheet on iOS), offline page, shortcuts; the service worker only registers in production                                                      | `src/app/manifest.ts`, `public/sw.js`, `src/components/pwa`                             |
+
+## Same Page, the signature feature
+
+Every member says what they want (relationship goal, kids, drinking, smoking), picks interests and answers prompts. Kismet turns that into a **0–100 Same Page score**, shown on every card with a breakdown:
+
+| Part              | Weight | How it's scored                                                                                                                                                                       |
+| ----------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Relationship goal | 40     | Same goal scores full marks; each step apart on the scale (long-term → long-term, open to short → figuring it out → short-term, open to long → short-term) drops to 70%, 40%, 15%, 0% |
+| Lifestyle         | 25     | Kids stance (want / open / don't want) plus drinking and smoking habits; the same habit scores 1, adjacent 0.6, opposite 0.1, unknown 0.5                                             |
+| Interests         | 25     | Overlap of chosen interests                                                                                                                                                           |
+| Prompts           | 10     | Shared words across prompt answers (Postgres full-text search)                                                                                                                        |
+
+The math lives in SQL (`compat_breakdown`, `goal_index`, `habit_fit`, `kids_stance` in `supabase/migrations/20261202000700_discovery_matching.sql`), is mirrored in `src/lib/compat.ts` for the UI and is covered by pgTAP tests with a hand-computed case.
+
+## Free vs Kismet Plus
+
+|                              | Free                                                             | Kismet Plus                                                         |
+| ---------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Likes                        | 25 a day                                                         | Unlimited                                                           |
+| Stars (super likes)          | 1 a day                                                          | 5 a day                                                             |
+| See who likes you            | Blurred teaser (stars are revealed)                              | Everyone                                                            |
+| Filters                      | Age, distance, who you want to see, relationship goal, interests | Plus dealbreakers: kids, drinking, smoking, minimum Same Page score |
+| Rewind                       | No                                                               | Yes                                                                 |
+| Boost                        | No                                                               | 30 minutes at the front of the line, once a week                    |
+| Chat, matching, safety tools | Full                                                             | Full                                                                |
+
+Default prices ($19.99 a month, $44.97 for 3 months, $119.88 a year) live in Stripe, keyed by lookup keys, so you can change them without a deploy. Daily limits are editable in **Admin → Settings**.
+
+## Run it locally
+
+**Prerequisites:** Node.js 20.9 or newer (developed on Node 22), npm, and Docker (for the local Supabase stack).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd kismet
+npm install
+npx supabase start                 # Postgres, Auth, Storage, Realtime, Mailpit
+cp .env.example .env.local         # then fill in the values from: npx supabase status
+npm run db:types                   # regenerate TypeScript types from the schema
+npm run seed                       # 40 demo profiles around Austin, TX
+npm run dev                        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Sign-in codes** land in the local Mailpit inbox at http://127.0.0.1:54324.
+- **Make yourself an admin** after signing up: `npm run make-admin -- you@example.com`, then open `/admin`.
+- **See likes and matches right away:** `npm run seed -- --like you@example.com` makes about a dozen compatible demo profiles like you.
+- **Email notifications locally:** `supabase/seed.sql` points the email worker at `http://host.docker.internal:3000` with `CRON_SECRET=local-dev-cron-secret`; set the same value in `.env.local`.
+- **Payments locally (optional):** add Stripe test keys, run `npm run stripe:setup`, then forward webhooks with `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command                                     | What it does                                                                                                    |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                               | Next.js dev server                                                                                              |
+| `npm run build` / `npm start`               | Production build / serve it                                                                                     |
+| `npm run check`                             | Typecheck, lint and unit tests (run before every commit)                                                        |
+| `npm run typecheck`                         | Route type generation + `tsc --noEmit`                                                                          |
+| `npm run lint` / `npm run format`           | ESLint / Prettier                                                                                               |
+| `npm test`                                  | Vitest unit tests (`src/**/*.test.ts`)                                                                          |
+| `npm run test:db`                           | pgTAP database tests (`supabase/tests/database`) against the local stack                                        |
+| `npm run test:e2e`                          | Playwright end-to-end tests against the local stack and dev server                                              |
+| `npm run db:start` / `db:stop` / `db:reset` | Start, stop or rebuild the local Supabase stack (reset re-runs migrations and `seed.sql`)                       |
+| `npm run db:types`                          | Regenerate `src/lib/supabase/database.types.ts`                                                                 |
+| `npm run seed`                              | Create 40 demo profiles (`--like you@example.com`, `--allow-remote` for a private preview)                      |
+| `npm run purge:demo`                        | Delete every demo profile and their photos, and hide demo profiles (`--dry-run` to preview)                     |
+| `npm run make-admin -- email`               | Grant the admin role (`--revoke` to remove it)                                                                  |
+| `npm run stripe:setup`                      | Create the Kismet Plus product, prices and customer portal in Stripe (`--webhook-url` also creates the webhook) |
+| `npm run icons`                             | Regenerate every app icon from the logo mark                                                                    |
 
-## Learn More
+## Testing
 
-To learn more about Next.js, take a look at the following resources:
+- **Unit:** `npm test`, covering the Same Page scoring, plans, dates and utilities.
+- **Database:** `npm run test:db`. More than 100 pgTAP tests cover RLS, blocking, matching, rate limits, the opener filter, premium gating, moderation and the scoring math.
+- **End to end:** start the local stack and `npm run dev`, then run:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+  ```bash
+  STRIPE_WEBHOOK_SECRET=whsec_test_local_secret npm run test:e2e
+  ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+  The dev server must run with the same `STRIPE_WEBHOOK_SECRET` (the premium spec signs its own webhook events), and `STRIPE_SECRET_KEY` can be any placeholder. The specs cover sign-up and onboarding, discovery and matching, chat, notifications, premium and admin. Set `E2E_BASE_URL` to test another host and `PLAYWRIGHT_CHROMIUM_PATH` to use a preinstalled Chromium.
 
-## Deploy on Vercel
+## Architecture
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+kismet/
+├─ src/app/
+│  ├─ (marketing)/     website: landing, guides, safety, guidelines, terms, privacy
+│  ├─ (auth)/          login, signup, age-restricted
+│  ├─ (app)/           the product: discover, likes, matches, profile, notifications, premium, settings
+│  ├─ onboarding/      the multi-step profile builder
+│  ├─ admin/           metrics, reports, photo review, members, settings
+│  ├─ api/             Stripe (checkout, portal, webhook), photos, chat images, cron, account export, unsubscribe
+│  └─ auth/            code/link verification and sign-out
+├─ src/components/     UI by feature; src/components/ui holds the design-system primitives
+├─ src/config/         brand, plans, FAQ, guides, legal copy, report reasons
+├─ src/lib/            Supabase clients, server helpers (billing, email, tokens), Same Page math, formatting
+├─ src/proxy.ts        session refresh and route protection (Next.js 16's replacement for middleware)
+├─ supabase/
+│  ├─ migrations/      schema, RLS, functions, cron (applied in order)
+│  ├─ templates/       sign-in and email-change email HTML
+│  ├─ tests/database/  pgTAP tests
+│  └─ seed.sql         local-only settings
+├─ scripts/            seed, purge, make-admin, stripe-setup, icons
+├─ e2e/                Playwright specs
+└─ docs/               deploy guide and launch checklist
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Migration                     | Contents                                                                            |
+| ----------------------------- | ----------------------------------------------------------------------------------- |
+| `000100_foundation`           | Extensions, enums, `app_config`, cities table, helpers                              |
+| `000200_cities_data`          | 28,569 cities (GeoNames, CC BY 4.0)                                                 |
+| `000300_catalog_data`         | Interests and prompts catalog                                                       |
+| `000400_profiles`             | Profiles, photos, prompts, interests; private columns; the DOB lock                 |
+| `000500_social`               | Swipes, matches, blocks, reports, rate limiter                                      |
+| `000600_onboarding_functions` | Onboarding RPCs (`save_basics`, `set_birthdate`, `set_intentions`, ...)             |
+| `000700_discovery_matching`   | Same Page scoring, `discover_profiles`, `swipe`, likes, rewind, boost, entitlements |
+| `000800_chat_safety`          | Messages, `send_message`, opener filter, reactions, reporting and blocking          |
+| `000900_realtime_storage`     | Realtime authorization, storage buckets and policies                                |
+| `001000_admin`                | Admin metrics, queues and actions                                                   |
+| `001100_jobs_billing`         | Subscriptions, Stripe event log, email queue, pg_cron jobs                          |
+| `001200_notifications_feed`   | Notification feed                                                                   |
+
+**How data access works.** Every table has row-level security. The browser can read only what its policies allow (for example, approved photos of profiles you're allowed to see). Every write that has rules goes through a `security definer` function with a fixed `search_path` that checks the caller, the rules and the rate limits in one transaction: swiping and matching (`swipe`), messaging (`send_message`), onboarding (`set_birthdate`, `set_intentions`, ...), reporting (`report_user`) and admin actions (`admin_*`). Server-only work (Stripe webhooks, the email worker, account deletion) uses the secret key from route handlers and never reaches the browser.
+
+**Background jobs** run in Supabase, not on Vercel. `pg_cron` runs `email-worker` every minute (it calls `/api/cron/notify` through `pg_net`, authorized with the `cron_secret` in Vault) and `maintenance` hourly (it lifts expired suspensions and boosts, deletes sign-ups that never entered their code after 7 days, and clears old notifications and rate-limit rows).
+
+## Decisions we made
+
+These are the calls a top-tier dating app would make. Each can be changed, and the reasoning is here so you know what you'd be trading.
+
+- **Email codes instead of passwords.** There's nothing to leak or reuse, and sign-up is one field. The 6-digit code works on any device, including when the email is opened on a different one. Google sign-in is built in and appears once you enable it (`NEXT_PUBLIC_GOOGLE_SIGN_IN`). Phone sign-in can come later (it costs money per SMS and attracts fraud).
+- **18+ is enforced, not just asked.** Members give a date of birth once. Anyone under 18 is deleted immediately and can't retry for 24 hours. The DOB can't be changed by the member afterwards, so nobody can age up after a ban. Staff can correct a genuine mistake in SQL:
+
+  ```sql
+  begin;
+  set local app.allow_birthdate_change = 'on';
+  update public.profiles set birthdate = '1994-06-15' where id = '<user uuid>';
+  commit;
+  ```
+
+- **Intentions carry the most weight.** Mismatched goals are the top reason dates go nowhere, so the relationship goal is 40% of the score and is free to filter on.
+- **Plus sells convenience and reach, never safety.** Blocking, reporting, chat and the core Same Page score are free for everyone. Plus unlocks seeing who liked you, unlimited likes, more stars, rewind, a weekly boost and dealbreaker filters. That's the proven split in the category.
+- **First messages are filtered until there's a reply.** An opener can't contain links, phone numbers, email addresses, profanity or photos. That stops most scams and harassment without blocking real conversation; once the other person replies, normal messaging opens up.
+- **Rate limits everywhere it matters.** Per IP and per email on sign-in codes; 20 messages a minute; 40 photo uploads and 60 chat images an hour; daily caps on reports; a global signups-per-minute circuit breaker (Admin → Settings).
+- **Photos are reviewed before anyone sees them.** New photos wait in **Admin → Photos** until approved. Turn on auto-approve in Admin → Settings once you trust your volume (and ideally add an automated nudity filter).
+- **Location is a city, never GPS.** Members pick a city; we store its centroid. Distances are approximate on purpose, so nobody can be triangulated.
+- **Private data stays private.** Email, exact date of birth and billing details are never exposed to other members; profiles show age and city only. Blocked members disappear from each other entirely.
+- **Demo data can't leak into production by accident.** Demo profiles are flagged `is_demo`, use reserved `@demo.example.test` emails and generated artwork, and are hidden unless `app_config.show_demo_profiles` is on. `npm run purge:demo` removes them and turns that off.
+- **Legal pages are clearly marked as templates.** Terms, privacy and guidelines show a "Draft template, pending legal review" banner until you set `NEXT_PUBLIC_LEGAL_REVIEWED=true`. Have a lawyer review them first.
+- **Web billing, not app stores.** Selling Plus on the web through Stripe keeps about 97% of revenue instead of 70–85%. The PWA installs like an app; native apps can come later.
+- **Dark mode by default.** Dating apps are used at night; light mode and system theme are one tap away.
+
+## Renaming the brand
+
+The brand is centralized so a rename takes an hour, not a week:
+
+1. **Copy and colors:** `src/config/brand.ts` (name, Plus name, tagline, emails, legal entity) and the brand scale in `src/app/globals.css`.
+2. **Logo and icons:** the mark in `src/components/brand/logo.tsx`, then run `npm run icons` and commit the output.
+3. **Emails:** the name and colors in `supabase/templates/*.html` and the subjects in `supabase/config.jsonc` (and in the Supabase dashboard for production; see the deploy guide).
+4. **Stripe:** rerun `npm run stripe:setup`. Product names come from `brand.ts`, and existing prices are reused by lookup key.
+5. **Everything else:** `EMAIL_FROM`, your domain and `NEXT_PUBLIC_SITE_URL`. The OG images and manifest read `brand.ts` automatically.
+
+> **Trademark check before you spend on the name.** "Kismet" is a common word and other dating products have used it. Before you buy ads, print anything or file for app stores, search the USPTO, EUIPO and WIPO databases in class 045 (dating services) and classes 009/042 (apps and software), and get a clearance opinion from a trademark attorney. If there's a conflict, the steps above make the rename cheap.
+
+## The six-figure playbook
+
+The math, with the assumptions labeled:
+
+- **$100k a year ≈ 420 Plus members paying $19.99 a month** (or a mix of plans averaging about $20). Stripe takes about 2.9% + 30¢ per charge; selling on the web avoids the 15–30% app-store cut.
+- **Assumption: 3–8% of monthly active members pay.** That's typical for dating apps with a clear premium. At those rates, 420 paying members needs roughly **5,000–15,000 monthly active members**.
+- **Density beats size.** A dating app with 300 active people in one city feels alive; 3,000 spread across a country feels empty. Launch one city or one community at a time, and only open the next when the first has enough people that a new member sees good profiles on day one.
+
+**Getting the first members:**
+
+- Partner with communities that already gather people: run clubs, climbing gyms, alumni groups, faith communities, coworking spaces. Offer their members a free month of Plus.
+- Host small in-person events and use the app to match attendees beforehand.
+- Short-form video about dating with intentions ("I asked 50 people what they're looking for"), linking to the city waitlist.
+- SEO: the `/guides` pages target real searches (dating profile tips, first message ideas, first date ideas). Add a guide every week or two.
+- Referrals: give a week of Plus for each friend who completes a profile.
+
+**Metrics to watch weekly:**
+
+| Metric                                                  | Healthy early target (assumption) |
+| ------------------------------------------------------- | --------------------------------- |
+| Activation: completed profile with 3+ photos            | 60%+ of sign-ups                  |
+| Match rate: members with at least one match in week one | 50%+                              |
+| Reply rate: matches with a reply to the opener          | 40%+                              |
+| D7 / D30 retention                                      | 35% / 20%                         |
+| Conversion to Plus (of monthly actives)                 | 3–8%                              |
+| Monthly churn of Plus                                   | Under 15%                         |
+
+**Pricing experiments:** test the quarterly plan as the default selection, a first-month discount for new members, and the daily like limit (25 is a reasonable start; lower it only if conversion stalls and matches stay healthy).

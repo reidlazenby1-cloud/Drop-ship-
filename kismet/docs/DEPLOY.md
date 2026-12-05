@@ -1,0 +1,209 @@
+# Deploying Kismet
+
+This takes about an hour the first time. You'll set up four services, in this order:
+
+| Service                          | What it does                                                    | Cost to start                                                                     |
+| -------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| [Supabase](https://supabase.com) | Database, sign-in, photo storage, realtime chat, scheduled jobs | Free tier for testing; **Pro ($25/month) for launch** (daily backups, no pausing) |
+| [Resend](https://resend.com)     | Sign-in codes and notification emails                           | Free up to 3,000 emails a month                                                   |
+| [Stripe](https://stripe.com)     | Kismet Plus subscriptions                                       | No monthly fee; about 2.9% + 30¢ per charge                                       |
+| [Vercel](https://vercel.com)     | Hosts the website and app                                       | Hobby is free but non-commercial; **Pro ($20/month) for launch**                  |
+
+You also need a domain (for example from Cloudflare, Namecheap or Vercel) and a terminal with Node.js 20.9+ and this repository cloned.
+
+Throughout, replace `yourdomain.com` with your domain and `<ref>` with your Supabase project reference (the `abcdefghijklmnop` part of `https://abcdefghijklmnop.supabase.co`).
+
+---
+
+## 1. Create the Supabase project
+
+1. Go to supabase.com → **New project**. Pick the region closest to your first city (for example **East US** for New York or Austin). Generate a strong database password and save it in your password manager.
+2. Wait for the project to finish provisioning (about two minutes).
+3. Collect three values for later:
+   - **Project URL:** Project Settings → Data API → Project URL.
+   - **Publishable key** (`sb_publishable_...`): Project Settings → API Keys.
+   - **Secret key** (`sb_secret_...`): Project Settings → API Keys → Secret keys. Treat it like a root password.
+
+## 2. Apply the database migrations
+
+From the `kismet` folder:
+
+```bash
+npx supabase login                          # opens the browser once
+npx supabase link --project-ref <ref>       # asks for the database password
+npx supabase db push                        # applies every file in supabase/migrations
+```
+
+This creates every table, security policy and function, plus the photo storage buckets, the realtime settings, the 28,569-city list and the scheduled jobs (`email-worker` and `maintenance`). `supabase/seed.sql` is for local development only and is **not** applied to your project.
+
+Check it worked in the dashboard's **SQL Editor**:
+
+```sql
+select count(*) from public.cities;          -- 28569
+select jobname, schedule from cron.job;      -- email-worker (every minute) and maintenance (hourly)
+```
+
+## 3. Set up Resend (email)
+
+1. resend.com → **Domains** → **Add domain**. Use a subdomain such as `mail.yourdomain.com` so marketing tools can use the root domain later.
+2. Add the DNS records Resend shows (SPF and DKIM) at your DNS provider, then click **Verify**. It usually takes a few minutes.
+3. Also add a DMARC record at your DNS provider so mailbox providers trust you:
+
+   | Type | Name                    | Value                                               |
+   | ---- | ----------------------- | --------------------------------------------------- |
+   | TXT  | `_dmarc.yourdomain.com` | `v=DMARC1; p=none; rua=mailto:dmarc@yourdomain.com` |
+
+4. **API Keys** → **Create API key** with sending access. Save it.
+5. Decide your sender, for example `Kismet <hello@mail.yourdomain.com>`. This is `EMAIL_FROM`.
+
+## 4. Configure sign-in (Supabase Auth)
+
+In the Supabase dashboard, under **Authentication**:
+
+1. **URL Configuration**
+   - Site URL: `https://yourdomain.com`
+   - Redirect URLs: add `https://yourdomain.com/**`. If you'll test on Vercel's preview URLs, also add `https://*-yourteam.vercel.app/**`.
+2. **Sign In / Providers → Email**: keep Email enabled and **Confirm email** on. Set **Email OTP Expiration** to `900` seconds and **Email OTP Length** to `6`.
+3. **Emails → SMTP Settings**: turn on custom SMTP. Supabase's built-in sender is for testing only (a few emails an hour, and only to your team's addresses).
+
+   | Field        | Value                       |
+   | ------------ | --------------------------- |
+   | Host         | `smtp.resend.com`           |
+   | Port         | `465`                       |
+   | Username     | `resend`                    |
+   | Password     | your Resend API key         |
+   | Sender email | `hello@mail.yourdomain.com` |
+   | Sender name  | `Kismet`                    |
+
+4. **Emails → Templates**. Kismet signs people in with a 6-digit code, so the templates must contain `{{ .Token }}`. For each template, paste the subject and the contents of the file into the body:
+
+   | Template             | Subject                          | Body                                   |
+   | -------------------- | -------------------------------- | -------------------------------------- |
+   | Confirm signup       | `Your Kismet code: {{ .Token }}` | `supabase/templates/otp.html`          |
+   | Magic link           | `Your Kismet code: {{ .Token }}` | `supabase/templates/otp.html`          |
+   | Change email address | `Confirm your new Kismet email`  | `supabase/templates/email_change.html` |
+
+5. **Rate Limits**: with custom SMTP in place, raise **emails sent per hour** to at least `100`. The app adds its own per-IP and per-email limits on top.
+
+## 5. Set up Stripe (Kismet Plus)
+
+Do this in **test mode** first; you'll repeat it in live mode at the end.
+
+1. Stripe dashboard → **Developers → API keys** → copy the **Secret key** (`sk_test_...`).
+2. From the `kismet` folder, create the product, the three prices, the customer portal and the webhook in one go:
+
+   ```bash
+   STRIPE_SECRET_KEY=sk_test_... npm run stripe:setup -- --webhook-url https://yourdomain.com/api/stripe/webhook
+   ```
+
+   It's safe to run again: it reuses what already exists. It creates:
+   - the **Kismet Plus** product with prices `premium_monthly` ($19.99), `premium_quarterly` ($44.97 every 3 months) and `premium_annual` ($119.88 a year), found by lookup key so you can change amounts in Stripe later without a deploy;
+   - a **customer portal** configuration (cancel at period end, switch plans, update card, invoices);
+   - a **webhook endpoint** for `checkout.session.completed` and `customer.subscription.created/updated/deleted`. It prints the endpoint's **signing secret** (`whsec_...`); save it as `STRIPE_WEBHOOK_SECRET`.
+
+3. Optional: **Settings → Branding** (logo, `#e11d52`) so checkout and receipts look like Kismet, and **Tax** if you need to collect sales tax (then set `STRIPE_AUTOMATIC_TAX=true`).
+
+## 6. Deploy to Vercel
+
+1. vercel.com → **Add New → Project** → import this GitHub repository.
+2. **Root Directory**: click **Edit** and choose `kismet`. Framework: Next.js (detected automatically). Leave the build and install commands as they are.
+3. **Environment Variables**: add these for Production (and Preview if you use preview deployments). Every key is explained in [`.env.example`](../.env.example).
+
+   | Key                                    | Value                                                   |
+   | -------------------------------------- | ------------------------------------------------------- |
+   | `NEXT_PUBLIC_SITE_URL`                 | `https://yourdomain.com`                                |
+   | `NEXT_PUBLIC_SUPABASE_URL`             | `https://<ref>.supabase.co`                             |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...`                                    |
+   | `SUPABASE_SECRET_KEY`                  | `sb_secret_...`                                         |
+   | `APP_SECRET`                           | output of `openssl rand -base64 32`                     |
+   | `CRON_SECRET`                          | output of `openssl rand -base64 32` (a different value) |
+   | `RESEND_API_KEY`                       | `re_...`                                                |
+   | `EMAIL_FROM`                           | `Kismet <hello@mail.yourdomain.com>`                    |
+   | `STRIPE_SECRET_KEY`                    | `sk_test_...` for now                                   |
+   | `STRIPE_WEBHOOK_SECRET`                | `whsec_...` from step 5                                 |
+   | `NEXT_PUBLIC_SUPPORT_EMAIL`            | `support@yourdomain.com`                                |
+   | `NEXT_PUBLIC_SAFETY_EMAIL`             | `safety@yourdomain.com`                                 |
+   | `NEXT_PUBLIC_LEGAL_ENTITY`             | your company's legal name                               |
+
+   Leave `MAILPIT_URL` unset in production, and keep `NEXT_PUBLIC_LEGAL_REVIEWED` unset until a lawyer has reviewed the legal pages.
+
+4. Click **Deploy**. The first build takes about three minutes.
+5. **Settings → Domains** → add `yourdomain.com` (and `www.yourdomain.com`, redirecting to the root). Add the DNS records Vercel shows.
+6. If you changed any `NEXT_PUBLIC_` value after the first deploy, go to **Deployments → ⋯ → Redeploy**: those values are built into the bundle.
+
+## 7. Turn on the email worker
+
+Notification emails (new matches, messages, likes) are sent by a Supabase cron job that calls your site every minute. It needs two secrets in Supabase Vault. In the Supabase **SQL Editor**:
+
+```sql
+select vault.create_secret('https://yourdomain.com', 'app_url');
+select vault.create_secret('<the same CRON_SECRET you set in Vercel>', 'cron_secret');
+```
+
+To change one later: `select vault.update_secret(id, 'new value') from vault.secrets where name = 'app_url';`
+
+Check it's running a few minutes later:
+
+```sql
+select status, return_message, start_time
+from cron.job_run_details order by start_time desc limit 10;
+
+select status_code, content, created from net._http_response order by created desc limit 10;
+```
+
+`status_code` 200 means your site accepted the call; 401 means the two `CRON_SECRET` values don't match.
+
+## 8. Optional: Google sign-in
+
+1. Google Cloud Console → **APIs & Services → OAuth consent screen**: set it up for external users with your app name, logo and privacy policy URL (`https://yourdomain.com/privacy`).
+2. **Credentials → Create credentials → OAuth client ID** → Web application. Authorized redirect URI: `https://<ref>.supabase.co/auth/v1/callback`.
+3. Supabase → **Authentication → Sign In / Providers → Google**: paste the client ID and secret and enable it.
+4. In Vercel, set `NEXT_PUBLIC_GOOGLE_SIGN_IN=true` and redeploy. The "Continue with Google" button then appears on the sign-in and sign-up pages.
+
+## 9. Make yourself an admin
+
+Sign up on your live site with your own email, then in the Supabase **SQL Editor**:
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'you@yourdomain.com');
+```
+
+Or from your terminal: `NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SECRET_KEY=sb_secret_... npm run make-admin -- you@yourdomain.com`
+
+Then open `https://yourdomain.com/admin`. New photos wait in **Admin → Photos** until someone approves them, so check the queue daily (or turn on auto-approve in **Admin → Settings**).
+
+## 10. Test everything, then go live
+
+1. On a real iPhone (Safari) and a real Android phone (Chrome): sign up with a fresh email, finish onboarding, upload photos, approve them in the admin, like and match with a second test account, chat, report and block.
+2. Buy Kismet Plus with Stripe's test card `4242 4242 4242 4242` (any future date, any CVC). Your profile should show Plus within seconds; cancel from the **Kismet Plus** page (**Manage subscription**) and confirm it shows the end date.
+3. Install the app from the browser (Android: Install prompt; iPhone: Share → Add to Home Screen) and open it from the home screen.
+4. Switch Stripe to **live mode** and repeat step 5 with your `sk_live_...` key; put the live `STRIPE_SECRET_KEY` and the new `STRIPE_WEBHOOK_SECRET` in Vercel and redeploy.
+5. Work through [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
+
+### Private preview with demo profiles
+
+To show the app to investors or testers before you have members, you can seed a **separate** Supabase project (never production) with the 40 demo profiles:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://<preview-ref>.supabase.co SUPABASE_SECRET_KEY=sb_secret_... \
+  npm run seed -- --allow-remote --like you@yourdomain.com
+```
+
+Remove them with `npm run purge:demo` (same variables) before real people use that project.
+
+---
+
+## Troubleshooting
+
+| Symptom                                                          | Fix                                                                                                                                                                                   |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-in email never arrives                                      | Check Supabase **Authentication → Logs**. Usually custom SMTP isn't set (step 4.3), the Resend domain isn't verified, or the hourly email rate limit was hit (step 4.5).              |
+| Email arrives but has no code                                    | The template doesn't contain `{{ .Token }}`. Repaste the templates (step 4.4).                                                                                                        |
+| "Redirect URL not allowed" or Google sign-in loops back to login | The domain isn't in Supabase's Redirect URLs (step 4.1), or Site URL still says `localhost`.                                                                                          |
+| Links in emails or the sitemap point to localhost                | `NEXT_PUBLIC_SITE_URL` was missing at build time. Set it and redeploy.                                                                                                                |
+| Checkout says "temporarily unavailable"                          | `STRIPE_SECRET_KEY` isn't set, or `npm run stripe:setup` wasn't run for this mode (test vs live).                                                                                     |
+| Paid, but the profile isn't Plus                                 | Stripe → Developers → Webhooks → your endpoint → recent deliveries. A 400 means `STRIPE_WEBHOOK_SECRET` doesn't match this endpoint (test and live endpoints have different secrets). |
+| No notification emails                                           | Step 7: check `cron.job_run_details` and `net._http_response`. A 401 means the `CRON_SECRET` values differ; no rows means the Vault secrets are missing.                              |
+| Photos never appear on profiles                                  | They're waiting for approval in **Admin → Photos**.                                                                                                                                   |
+| The site is missing from Google                                  | Only the production deployment is indexable (preview URLs send `noindex`). Submit `https://yourdomain.com/sitemap.xml` in Google Search Console.                                      |

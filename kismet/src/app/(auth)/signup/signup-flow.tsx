@@ -13,6 +13,7 @@ import { OtpForm } from '@/components/auth/otp-form'
 import { OrDivider } from '@/components/auth/auth-shell'
 import { confirmAge } from '@/app/(auth)/actions'
 import { parseDob, type DobParts } from '@/lib/dates'
+import { publicEnv } from '@/lib/env'
 import { brand } from '@/config/brand'
 
 export function SignupFlow() {
@@ -54,8 +55,12 @@ export function SignupFlow() {
           exit={{ opacity: 0, x: -24 }}
           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
         >
-          <GoogleButton next="/onboarding" label="Sign up with Google" />
-          <OrDivider />
+          {publicEnv.googleSignIn ? (
+            <>
+              <GoogleButton next="/onboarding" label="Sign up with Google" />
+              <OrDivider />
+            </>
+          ) : null}
           <OtpForm intent="signup" birthdate={confirmedDob} next="/onboarding" />
           <p className="text-muted-foreground mt-6 text-center text-xs leading-relaxed">
             By joining you agree to our{' '}

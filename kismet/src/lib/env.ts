@@ -7,6 +7,8 @@ export const publicEnv = {
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
   supabasePublishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '',
   legalReviewed: process.env.NEXT_PUBLIC_LEGAL_REVIEWED === 'true',
+  /** Show "Continue with Google" only once the Google provider is enabled in Supabase Auth. */
+  googleSignIn: process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === 'true',
 }
 
 export function assertPublicEnv() {

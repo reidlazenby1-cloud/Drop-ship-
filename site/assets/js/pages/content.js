@@ -39,12 +39,12 @@
     try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; }
   }
 
-  // [data-clock] shows a time: data-clock="" for local time or an IANA zone; data-fmt="hm" drops seconds.
+  // [data-cx-clock] shows a time: data-cx-clock="" for local time or an IANA zone; data-fmt="hm" drops seconds.
   // [data-face] is an analog SVG with [data-h] [data-m] [data-s] hands rotating about 50,50.
   function tick() {
     var d = new Date();
-    $$('[data-clock]').forEach(function (el) {
-      var p = parts(d, el.dataset.clock || null);
+    $$('[data-cx-clock]').forEach(function (el) {
+      var p = parts(d, el.dataset.cxClock || null);
       el.textContent = pad(p.h) + ':' + pad(p.m) + (el.dataset.fmt === 'hm' ? '' : ':' + pad(p.s));
     });
     $$('[data-utc]').forEach(function (el) { el.textContent = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); });

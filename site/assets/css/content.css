@@ -326,7 +326,7 @@
 .cx-clock-list li { display: flex; align-items: center; gap: 16px; padding: 22px 16px 4px 0; }
 .cx-clock-list li + li { padding-left: 16px; border-left: 1px solid var(--line-dark); }
 .cx-face { width: 52px; height: 52px; flex: none; overflow: visible; }
-.cx-face .rim { fill: none; stroke: rgba(243, 240, 234, .28); stroke-width: 1; }
+.cx-face .rim { fill: rgba(243, 240, 234, .03); stroke: rgba(243, 240, 234, .36); stroke-width: 1; }
 .cx-face .ticks line { stroke: rgba(243, 240, 234, .55); stroke-width: 1.4; }
 .cx-face .hh, .cx-face .mh { stroke: var(--paper); stroke-linecap: round; }
 .cx-face .hh { stroke-width: 3.6; }

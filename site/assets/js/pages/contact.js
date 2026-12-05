@@ -11,7 +11,7 @@
   A.$('#city-clocks').innerHTML = cities.map(function (c) {
     return '<li data-city>' + K.face(c[1]) +
       '<div class="cx-city"><span class="cx-city-name">' + esc(c[0]) + '</span>' +
-      '<span class="cx-city-meta"><time data-clock="' + c[1] + '" data-fmt="hm">--:--</time><span>' + K.utcLabel(K.offsetMin(c[1])) + '</span></span></div></li>';
+      '<span class="cx-city-meta"><time data-cx-clock="' + c[1] + '" data-fmt="hm">--:--</time><span>' + K.utcLabel(K.offsetMin(c[1])) + '</span></span></div></li>';
   }).join('');
   K.startClocks();
 

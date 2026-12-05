@@ -200,7 +200,7 @@ function CodeInput({
               className={cn(
                 'bg-card font-display flex aspect-[4/5] items-center justify-center rounded-2xl border-2 text-4xl font-semibold tabular-nums transition-colors',
                 char ? 'border-foreground/40' : 'border-input',
-                active && 'border-ring shadow-[0_0_0_4px_rgb(212_255_58/0.2)]',
+                active && 'border-ring shadow-[0_0_0_4px_rgb(225_29_82/0.18)]',
               )}
             >
               {char ?? ''}

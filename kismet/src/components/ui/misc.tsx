@@ -61,7 +61,7 @@ export function Chip({
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-2 text-sm font-semibold transition-all duration-150 select-none active:scale-95 disabled:opacity-40',
         selected
-          ? 'border-primary bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_rgb(212_255_58/0.7)]'
+          ? 'border-primary bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_rgb(225_29_82/0.55)]'
           : 'border-border bg-card text-foreground hover:border-foreground/30',
         className,
       )}

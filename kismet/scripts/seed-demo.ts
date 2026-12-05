@@ -1,15 +1,17 @@
 /**
- * Seeds 40 demo profiles for LOCAL DEVELOPMENT ONLY.
+ * Seeds 40 demo profiles for local development and private previews.
  *
  *   npm run seed                              # 40 demo profiles around Austin, TX
  *   npm run seed -- --like you@example.com    # ...and ~12 of them already like you (instant matches + likes page)
+ *   npm run seed -- --allow-remote            # seed a hosted project (a private preview or staging, never production)
  *
  * Every profile is flagged is_demo = true, uses @demo.example.test emails (a reserved domain that can
  * never receive mail), and gets generated artwork instead of real faces. Demo profiles are hidden
- * unless app_config.show_demo_profiles is true (only supabase/seed.sql sets it, locally). Remove them
- * with `npm run purge:demo`.
+ * unless app_config.show_demo_profiles is true; seeding turns it on, and `npm run purge:demo` removes the
+ * profiles and turns it off.
  *
- * Refuses to run against anything that isn't a local Supabase stack.
+ * Refuses to run against anything but a local Supabase stack unless you pass --allow-remote. Demo profiles
+ * on a hosted project are visible to everyone who signs up, so purge them before real members arrive.
  */
 import { createClient } from '@supabase/supabase-js'
 import sharp from 'sharp'
@@ -29,10 +31,15 @@ if (!url || !secret) {
   process.exit(1)
 }
 const host = new URL(url).hostname
-if (!['localhost', '127.0.0.1', '0.0.0.0', 'host.docker.internal'].includes(host)) {
-  console.error(`Refusing to seed demo profiles into ${host}. Demo data is for local development only.`)
+const isLocal = ['localhost', '127.0.0.1', '0.0.0.0', 'host.docker.internal'].includes(host)
+if (!isLocal && !process.argv.includes('--allow-remote')) {
+  console.error(
+    `Refusing to seed demo profiles into ${host}. Demo data is for local development; for a private preview, ` +
+      'pass --allow-remote and run `npm run purge:demo` before launch.',
+  )
   process.exit(1)
 }
+if (!isLocal) console.warn(`Seeding demo profiles into ${host}. Run \`npm run purge:demo\` before launch.`)
 
 const supabase = createClient<Database>(url, secret, { auth: { persistSession: false, autoRefreshToken: false } })
 const likeEmailIndex = process.argv.indexOf('--like')
@@ -527,7 +534,13 @@ async function main() {
 
     const lastActive = new Date(Date.now() - Math.floor(rand() * 10 * 24 * 60) * 60 * 1000)
     // Older members are more likely to already have kids.
-    const kids = age >= 34 && rand() < 0.35 ? weighted<Kids>([['have_done', 2], ['have_want_more', 1]]) : weighted(KIDS_WEIGHTS)
+    const kids =
+      age >= 34 && rand() < 0.35
+        ? weighted<Kids>([
+            ['have_done', 2],
+            ['have_want_more', 1],
+          ])
+        : weighted(KIDS_WEIGHTS)
 
     const { error: profileError } = await supabase
       .from('profiles')
@@ -607,7 +620,11 @@ async function main() {
       console.log(`${count} demo profiles now like ${likeEmail}. Like them back for instant matches.`)
     }
   }
-  console.log('Done. Demo profiles are visible locally only (app_config.show_demo_profiles = true).')
+  console.log(
+    isLocal
+      ? 'Done. Demo profiles are visible (app_config.show_demo_profiles = true).'
+      : `Done. Demo profiles are visible on ${host} until you run \`npm run purge:demo\`.`,
+  )
 }
 
 main().catch((error) => {

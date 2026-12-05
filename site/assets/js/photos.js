@@ -3,4 +3,92 @@
  * Maps a watch id to its photographs, with credit and licence details.
  * Watches without an entry show their illustration instead.
  */
-window.PHOTOS = {};
+window.PHOTOS = {
+ "omega-seamaster-diver-300m-210-30-42-20-03-001-blue": [
+  {
+   "credit": "dvanzuijlekom",
+   "fit": "contain",
+   "h": 1500,
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "modified": "Background removed",
+   "source": "https://www.flickr.com/photos/52365139@N05/52734254599",
+   "sourceName": "Flickr",
+   "src": "assets/photos/ref/8396f635-1e87-4cf2-ac8d-f541e9734c0c.jpg",
+   "thumb": "assets/photos/ref/thumbs/8396f635-1e87-4cf2-ac8d-f541e9734c0c.jpg",
+   "title": "Omega Seamaster Professional",
+   "uniform": true,
+   "w": 1200
+  }
+ ],
+ "omega-speedmaster-professional-105-012-black": [
+  {
+   "credit": "Malenkov in Exile",
+   "fit": "contain",
+   "h": 1500,
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "modified": "Background removed",
+   "shows": "145.012",
+   "source": "https://www.flickr.com/photos/8869879@N05/5433433662",
+   "sourceName": "Flickr",
+   "src": "assets/photos/ref/f57594ae-8a4c-4990-bbd2-ff433f759acd.jpg",
+   "thumb": "assets/photos/ref/thumbs/f57594ae-8a4c-4990-bbd2-ff433f759acd.jpg",
+   "title": "Vintage Omega Speedmaster 'Pre-moon'",
+   "uniform": true,
+   "w": 1200
+  }
+ ],
+ "omega-speedmaster-professional-145-022-black": [
+  {
+   "credit": "Malenkov in Exile",
+   "fit": "contain",
+   "h": 1500,
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "modified": "Background removed",
+   "shows": "145.012",
+   "source": "https://www.flickr.com/photos/8869879@N05/5433433662",
+   "sourceName": "Flickr",
+   "src": "assets/photos/ref/f57594ae-8a4c-4990-bbd2-ff433f759acd.jpg",
+   "thumb": "assets/photos/ref/thumbs/f57594ae-8a4c-4990-bbd2-ff433f759acd.jpg",
+   "title": "Vintage Omega Speedmaster 'Pre-moon'",
+   "uniform": true,
+   "w": 1200
+  }
+ ],
+ "rolex-oyster-perpetual-36-126000-coral-red": [
+  {
+   "credit": "dvanzuijlekom",
+   "fit": "contain",
+   "h": 1500,
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "modified": "Background removed",
+   "source": "https://www.flickr.com/photos/52365139@N05/52734482983",
+   "sourceName": "Flickr",
+   "src": "assets/photos/ref/da3639e8-29b7-468a-a3e6-be3f2239634f.jpg",
+   "thumb": "assets/photos/ref/thumbs/da3639e8-29b7-468a-a3e6-be3f2239634f.jpg",
+   "title": "Rolex Oyster Perpetual",
+   "uniform": true,
+   "w": 1200
+  }
+ ],
+ "rolex-oyster-perpetual-41-124300-coral-red": [
+  {
+   "credit": "dvanzuijlekom",
+   "fit": "contain",
+   "h": 1500,
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+   "modified": "Background removed",
+   "source": "https://www.flickr.com/photos/52365139@N05/52734482983",
+   "sourceName": "Flickr",
+   "src": "assets/photos/ref/da3639e8-29b7-468a-a3e6-be3f2239634f.jpg",
+   "thumb": "assets/photos/ref/thumbs/da3639e8-29b7-468a-a3e6-be3f2239634f.jpg",
+   "title": "Rolex Oyster Perpetual",
+   "uniform": true,
+   "w": 1200
+  }
+ ]
+};

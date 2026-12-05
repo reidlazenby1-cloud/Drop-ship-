@@ -25,7 +25,7 @@ THUMB = (600, 750)
 FIT = (0.80, 0.84)              # the watch fills at most 80% of the width, 84% of the height
 FIT_CUT_W = 0.64                # width cap when the bracelet runs out of frame (a close-up)
 CENTRE_Y = 0.485                # optical centre, a touch above the middle
-MODEL = 'birefnet-general-lite'
+MODEL = 'birefnet-general'        # the full model; the lite one cuts into polished steel that mirrors the backdrop
 _session = [None]
 
 
@@ -154,7 +154,7 @@ def process(src, dest, thumb=None):
     if not box:
         raise ValueError('no object found')
     q = quality(rgba.split()[3], box)
-    cut = touches(rgba.split()[3])
+    cut = {k: bool(v) for k, v in touches(rgba.split()[3]).items()}
     q.update(cut)
     out = compose(rgba, box, cut)
     out.save(dest, quality=88, optimize=True, progressive=True)
@@ -164,4 +164,5 @@ def process(src, dest, thumb=None):
 
 
 if __name__ == '__main__':
-    print(process(*sys.argv[1:4]))
+    import json
+    print(json.dumps(process(*sys.argv[1:4])))

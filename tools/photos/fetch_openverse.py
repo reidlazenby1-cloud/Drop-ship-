@@ -19,6 +19,7 @@ Usage: python3 tools/photos/fetch_openverse.py
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.request
@@ -78,7 +79,12 @@ def main():
                 download(img['url'], raw)
             time.sleep(0.5)
         dest, thumb = os.path.join(OUTDIR, oid + '.jpg'), os.path.join(THUMBS, oid + '.jpg')
-        q = cutout.process(raw, dest, thumb)
+        # one process per photo: the model holds several GB and memory is not released between runs
+        run = subprocess.run([sys.executable, os.path.join(HERE, 'cutout.py'), raw, dest, thumb], capture_output=True, text=True)
+        if run.returncode:
+            print('  cut-out failed', oid, run.stderr.strip().splitlines()[-1:], flush=True)
+            continue
+        q = json.loads(run.stdout.strip().splitlines()[-1])
         lic = LICENCE_NAMES[img['license']] + (' ' + img['license_version'] if img['license'] in ('by', 'by-sa') and img.get('license_version') else '')
         meta[oid] = {
             'src': os.path.relpath(dest, SITE).replace(os.sep, '/'),

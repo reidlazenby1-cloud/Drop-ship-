@@ -77,6 +77,6 @@ python3 tools/photos/build_manifest.py        # write site/assets/js/photos.js
 
 `cutout.py` removes each photo's background with BiRefNet (MIT licence, run locally through `rembg`). It then places the watch on the site's bone background (#E8E3D9) at 1200×1500, centred and scaled the same way, with a soft shadow, so every photograph matches the illustrations. Replacing the background is a modification, and the credit says so ("Background removed"). CC BY-SA derivatives stay CC BY-SA.
 
-Setup: `pip install "rembg[cpu]" opencv-python-headless pillow numpy`. The model, about 220 MB, downloads on first use.
+Setup: `pip install "rembg[cpu]" opencv-python-headless pillow numpy`. The model (BiRefNet general, about 970 MB) downloads on first use; process photos one at a time, it needs several GB of memory.
 
 The same matching rule applies here: only pick a photo when brand, model, dial, bezel and case metal match the listing. Skip anything that looks like an official brand or retailer press image, or that carries a watermark or shows a face.

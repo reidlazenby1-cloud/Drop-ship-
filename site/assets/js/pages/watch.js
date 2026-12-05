@@ -61,7 +61,7 @@
   }
   function caption(v) {
     if (v.kind === 'photo') {
-      var ph = v.ph, cr = A.credit(ph);
+      var ph = v.ph, cr = A.credit(Object.assign({}, ph, { shows: null }));   // the sentence before already names the reference shown
       if (ph.supplier) return cr;
       var shows = ph.shows && ph.shows !== w.ref ? 'Reference photo of the model (ref. ' + esc(ph.shows) + ' shown). ' : 'Reference photo of the model. ';
       return shows + 'Photographs of the exact watch on request. ' + cr + '.';

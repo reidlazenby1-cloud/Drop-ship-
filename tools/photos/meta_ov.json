@@ -1,0 +1,62 @@
+{
+ "8396f635-1e87-4cf2-ac8d-f541e9734c0c": {
+  "src": "assets/photos/ref/8396f635-1e87-4cf2-ac8d-f541e9734c0c.jpg",
+  "thumb": "assets/photos/ref/thumbs/8396f635-1e87-4cf2-ac8d-f541e9734c0c.jpg",
+  "width": 1200,
+  "height": 1500,
+  "artist": "dvanzuijlekom",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "page": "https://www.flickr.com/photos/52365139@N05/52734254599",
+  "title": "Omega Seamaster Professional",
+  "sourceName": "Flickr",
+  "modified": "Background removed",
+  "quality": {
+   "fill": 0.818,
+   "edge": 0.0,
+   "coverage": 0.608,
+   "top": false,
+   "bottom": false
+  }
+ },
+ "da3639e8-29b7-468a-a3e6-be3f2239634f": {
+  "src": "assets/photos/ref/da3639e8-29b7-468a-a3e6-be3f2239634f.jpg",
+  "thumb": "assets/photos/ref/thumbs/da3639e8-29b7-468a-a3e6-be3f2239634f.jpg",
+  "width": 1200,
+  "height": 1500,
+  "artist": "dvanzuijlekom",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "page": "https://www.flickr.com/photos/52365139@N05/52734482983",
+  "title": "Rolex Oyster Perpetual",
+  "sourceName": "Flickr",
+  "modified": "Background removed",
+  "quality": {
+   "fill": 0.849,
+   "edge": 0.0,
+   "coverage": 0.391,
+   "top": false,
+   "bottom": false
+  }
+ },
+ "f57594ae-8a4c-4990-bbd2-ff433f759acd": {
+  "src": "assets/photos/ref/f57594ae-8a4c-4990-bbd2-ff433f759acd.jpg",
+  "thumb": "assets/photos/ref/thumbs/f57594ae-8a4c-4990-bbd2-ff433f759acd.jpg",
+  "width": 1200,
+  "height": 1500,
+  "artist": "Malenkov in Exile",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "page": "https://www.flickr.com/photos/8869879@N05/5433433662",
+  "title": "Vintage Omega Speedmaster 'Pre-moon'",
+  "sourceName": "Flickr",
+  "modified": "Background removed",
+  "quality": {
+   "fill": 0.755,
+   "edge": 0.0,
+   "coverage": 0.509,
+   "top": false,
+   "bottom": false
+  }
+ }
+}

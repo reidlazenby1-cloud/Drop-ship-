@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart3, Flag, Images, Settings2, Users, ArrowLeft } from 'lucide-react'
+import { BadgeCheck, BarChart3, Flag, Images, Settings2, Users, ArrowLeft } from 'lucide-react'
 import { LogoMark } from '@/components/brand/logo'
 import { cn } from '@/lib/utils'
 import { brand } from '@/config/brand'
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: '/admin', label: 'Overview', icon: BarChart3 },
   { href: '/admin/reports', label: 'Reports', icon: Flag },
   { href: '/admin/photos', label: 'Photo review', icon: Images },
+  { href: '/admin/verifications', label: 'Verification', icon: BadgeCheck },
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/settings', label: 'Settings', icon: Settings2 },
 ]

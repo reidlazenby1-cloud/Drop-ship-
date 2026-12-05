@@ -42,6 +42,14 @@ const ERROR_COPY: Record<string, string> = {
   invalid_photo: 'That photo is no longer on their profile.',
   invalid_prompt: 'That prompt is no longer on their profile.',
   forbidden: "You don't have access to that.",
+  already_verified: "You're already verified.",
+  verification_pending: 'Your selfie is already with our team. Hang tight.',
+  verification_expired: 'That pose timed out. Start again for a fresh one.',
+  verification_not_open: 'Start a new verification to get a pose.',
+  verification_not_found: 'Start a new verification to get a pose.',
+  verification_not_pending: 'Someone already reviewed this one.',
+  reason_required: 'Pick a reason.',
+  not_verified: "This member isn't verified.",
 }
 
 export function friendlyError(error: unknown, fallback = 'Dropped the bar. Try that again.'): string {

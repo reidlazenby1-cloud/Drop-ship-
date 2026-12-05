@@ -45,8 +45,9 @@ export default function TermsPage() {
       <Section title="3. Safety disclosure">
         <p>
           <strong>
-            {name} does not conduct criminal background checks or identity verification on its members, and does not
-            inquire into the backgrounds of its members.
+            {name} does not conduct criminal background checks or government ID verification on its members, and does
+            not inquire into the backgrounds of its members. Optional photo verification only indicates that a member
+            resembled their profile photos when they verified.
           </strong>{' '}
           You are solely responsible for your interactions with other members, online and in person. Please read our{' '}
           <Link href="/safety">Safety center</Link> before meeting anyone.

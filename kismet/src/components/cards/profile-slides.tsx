@@ -9,6 +9,7 @@ import { DRINKING, GOALS, KIDS, SMOKING, matchReasons, scoreTier } from '@/lib/c
 import { brand } from '@/config/brand'
 import { cn, formatDistance, formatHeight } from '@/lib/utils'
 import { ScoreRing } from './score-ring'
+import { VerifiedBadge } from '@/components/cards/verified-badge'
 
 type Slide =
   | { kind: 'photo'; photo: CardPhoto; photoIndex: number }
@@ -156,6 +157,7 @@ export function ProfileSlides({
             <div className="min-w-0">
               <h2 className="font-display truncate text-[2.4rem] leading-none font-semibold">
                 {card.name} <span className="font-normal text-white/85">{card.age}</span>
+                {card.verified ? <VerifiedBadge className="ml-1.5 size-[0.7em]" /> : null}
               </h2>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-white/85">
                 {goal ? (

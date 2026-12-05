@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getApiUser, jsonError } from '@/lib/server/api'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { brand } from '@/config/brand'
 
 /** Data export (GDPR/CCPA access request): everything we hold about you, as JSON. */
@@ -7,27 +8,44 @@ export async function GET() {
   const auth = await getApiUser()
   if (!auth) return jsonError(401, 'not_authenticated')
   const { supabase, userId } = auth
-  const [profile, photos, prompts, swipes, matches, messages, notifications, subscription, reports, blocks, devices] =
-    await Promise.all([
-      supabase.from('profiles').select('*').eq('id', userId).single(),
-      supabase.from('photos').select('id, status, position, created_at').eq('user_id', userId),
-      supabase.from('profile_prompts').select('prompt_id, answer, position, updated_at').eq('user_id', userId),
-      supabase.from('swipes').select('target_id, action, comment, created_at').eq('swiper_id', userId),
-      supabase.from('matches').select('id, created_at, last_message_at'),
-      supabase.from('messages').select('match_id, kind, body, created_at, read_at').eq('sender_id', userId),
-      supabase.from('notifications').select('type, count, created_at, read_at').eq('user_id', userId),
-      supabase
-        .from('subscriptions')
-        .select('status, plan, current_period_end, created_at')
-        .eq('user_id', userId)
-        .maybeSingle(),
-      supabase.from('reports').select('reason, details, source, status, created_at').eq('reporter_id', userId),
-      supabase.from('blocks').select('blocked_id, created_at').eq('blocker_id', userId),
-      supabase
-        .from('push_subscriptions')
-        .select('user_agent, created_at, last_seen_at, last_success_at')
-        .eq('user_id', userId),
-    ])
+  const [
+    profile,
+    photos,
+    prompts,
+    swipes,
+    matches,
+    messages,
+    notifications,
+    subscription,
+    reports,
+    blocks,
+    devices,
+    verifications,
+  ] = await Promise.all([
+    supabase.from('profiles').select('*').eq('id', userId).single(),
+    supabase.from('photos').select('id, status, position, created_at').eq('user_id', userId),
+    supabase.from('profile_prompts').select('prompt_id, answer, position, updated_at').eq('user_id', userId),
+    supabase.from('swipes').select('target_id, action, comment, created_at').eq('swiper_id', userId),
+    supabase.from('matches').select('id, created_at, last_message_at'),
+    supabase.from('messages').select('match_id, kind, body, created_at, read_at').eq('sender_id', userId),
+    supabase.from('notifications').select('type, count, created_at, read_at').eq('user_id', userId),
+    supabase
+      .from('subscriptions')
+      .select('status, plan, current_period_end, created_at')
+      .eq('user_id', userId)
+      .maybeSingle(),
+    supabase.from('reports').select('reason, details, source, status, created_at').eq('reporter_id', userId),
+    supabase.from('blocks').select('blocked_id, created_at').eq('blocker_id', userId),
+    supabase
+      .from('push_subscriptions')
+      .select('user_agent, created_at, last_seen_at, last_success_at')
+      .eq('user_id', userId),
+    // Members have no direct access to this table; selfies themselves are deleted once reviewed.
+    createAdminClient()
+      .from('verifications')
+      .select('pose, status, created_at, submitted_at, reviewed_at, rejection_reason')
+      .eq('user_id', userId),
+  ])
   const { location: _location, prompt_terms: _terms, ...safeProfile } = profile.data ?? {}
   void _location
   void _terms
@@ -44,6 +62,7 @@ export async function GET() {
     reports_filed: reports.data,
     blocks: blocks.data,
     push_devices: devices.data,
+    verifications: verifications.data,
   }
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

@@ -58,6 +58,11 @@ export function RealtimeListener() {
         })
       } else if (type === 'superlike') {
         toast('Someone starred you', { action: { label: 'See who', onClick: () => router.push('/likes') } })
+      } else if (type === 'verification') {
+        // The broadcast carries no details: send them to the result.
+        toast('Your verification was reviewed.', {
+          action: { label: 'See result', onClick: () => router.push('/verify') },
+        })
       } else if (type === 'photo_rejected') {
         toast.error("A photo didn't pass review.", {
           action: { label: 'Fix it', onClick: () => router.push('/profile/edit') },

@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils'
 import type { MatchListItem } from '@/lib/types'
 import { RelativeTime } from '@/components/ui/relative-time'
 import { PushPrompt } from '@/components/notifications/push-prompt'
+import { VerifiedBadge } from '@/components/cards/verified-badge'
 
 export function MatchesList({ initial }: { initial: MatchListItem[] }) {
   const [matches, setMatches] = useState(initial)
@@ -75,7 +76,10 @@ export function MatchesList({ initial }: { initial: MatchListItem[] }) {
                       }
                     />
                   </span>
-                  <span className="w-full truncate text-center text-sm font-bold">{m.other.name}</span>
+                  <span className="w-full truncate text-center text-sm font-bold">
+                    {m.other.name}
+                    {m.other.verified ? <VerifiedBadge className="ml-0.5" /> : null}
+                  </span>
                 </Link>
               </motion.li>
             ))}
@@ -103,6 +107,7 @@ export function MatchesList({ initial }: { initial: MatchListItem[] }) {
                       <span className="flex items-center justify-between gap-2">
                         <span className={cn('truncate text-base', m.unread_count ? 'font-black' : 'font-bold')}>
                           {m.other.name}
+                          {m.other.verified ? <VerifiedBadge className="ml-1" /> : null}
                         </span>
                         <span className="text-muted-foreground shrink-0 text-xs font-semibold">
                           {m.last_message_at ? <RelativeTime date={m.last_message_at} /> : null}

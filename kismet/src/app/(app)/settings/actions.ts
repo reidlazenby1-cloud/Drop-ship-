@@ -12,7 +12,7 @@ async function removeFolder(admin: ReturnType<typeof createAdminClient>, bucket:
 }
 
 /**
- * Permanently deletes the account: cancels any subscription, removes photos and chat images, then
+ * Permanently deletes the account: cancels any subscription, removes photos, verification selfies and chat images, then
  * deletes the auth user (which cascades to every row they own).
  */
 export async function deleteAccountAction(confirmation: string): Promise<{ error: string } | void> {
@@ -27,6 +27,7 @@ export async function deleteAccountAction(confirmation: string): Promise<{ error
   await Promise.all([
     removeFolder(admin, 'photos', viewer.id),
     removeFolder(admin, 'photo-review', viewer.id),
+    removeFolder(admin, 'verification', viewer.id),
     ...(matches ?? []).map((m) => removeFolder(admin, 'chat-media', m.id)),
   ])
 

@@ -24,23 +24,24 @@
 
 ## What's in the product
 
-| Area           | What it does                                                                                                                                                                                         | Where                                                                            |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Website        | Landing page (hero, how it works, Same Page demo, pricing, FAQ, CTA), safety center, community guidelines, terms, privacy, four long-form dating guides, sitemap, robots, OG images, structured data | `src/app/(marketing)`, `src/components/marketing`, `src/config/guides.ts`        |
-| Sign-in        | Email one-time code (6 digits, 15 minutes), no passwords; optional Google sign-in; per-IP and per-email throttles                                                                                    | `src/app/(auth)`, `src/app/auth`, `supabase/templates`                           |
-| 18+ gate       | Date of birth at onboarding; anyone under 18 is deleted immediately and locked out for 24 hours; DOB can't be edited afterwards                                                                      | `set_birthdate`, `src/lib/server/underage.ts`, `src/app/(auth)/age-restricted`   |
-| Onboarding     | Name, birthday, gender and who you want to see, intentions (Same Page), city, interests, prompts, photos                                                                                             | `src/app/onboarding`, `src/components/onboarding`                                |
-| Profiles       | Up to 6 photos (drag to reorder, cover photo first), 3 prompts, interests, lifestyle, intentions; pause your profile any time                                                                        | `src/app/(app)/profile`, `src/components/profile`                                |
-| Discover       | Swipe deck and a grid view, tap-through photo slides, a details slide with the Same Page breakdown, pass / like / star, rewind (Plus)                                                                | `src/app/(app)/discover`, `src/components/discover`                              |
-| Today          | Today's Kismet: the day's strongest Same Page matches with the reasons you fit, three free and six with Plus, refreshed at local midnight                                                            | `src/app/(app)/today`, `src/components/today`                                    |
-| Likes          | Like with an optional comment on a photo or prompt; "Likes you" inbox (revealed with Plus, blurred teaser otherwise; stars are always revealed)                                                      | `src/app/(app)/likes`, `swipe`, `get_likes_received`                             |
-| Matches + chat | Match celebration ("It's kismet."), realtime chat with read receipts, reactions, photo messages after the first reply, icebreakers, unmatch                                                          | `src/app/(app)/matches`, `src/components/chat`, `send_message`                   |
-| Notifications  | In-app notification center, unread badges, web push (matches, messages, likes, stars; app-icon badge), email notifications batched by a worker, one-click unsubscribe                                | `src/app/(app)/notifications`, `src/app/api/push`, `src/app/api/cron/notify`     |
-| Kismet Plus    | Stripe Checkout (monthly, quarterly, annual), Billing Portal, webhooks, entitlements in Postgres                                                                                                     | `src/app/(app)/premium`, `src/app/api/stripe`, `scripts/stripe-setup.ts`         |
-| Safety         | Report and block from any profile or chat, first-message filters, photo review queue, safety center, first-match safety tips                                                                         | `report_user`, `block_user`, `assert_clean_opener`, `src/app/(marketing)/safety` |
-| Admin          | Metrics, report queue, photo review, member search with suspend/ban/grant Plus, app settings (daily limits, photo auto-approve, signup throttle)                                                     | `src/app/admin`, `admin_*` functions                                             |
-| Account        | Settings, email preferences, data export (JSON), account deletion (cancels Stripe subscriptions first)                                                                                               | `src/app/(app)/settings`, `src/app/api/account/export`                           |
-| PWA            | Installable on Android and iOS (an "Add to Home Screen" sheet on iOS), offline page, shortcuts; the service worker only registers in production                                                      | `src/app/manifest.ts`, `public/sw.js`, `src/components/pwa`                      |
+| Area           | What it does                                                                                                                                                                                                            | Where                                                                             |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Website        | Landing page (hero, how it works, Same Page demo, pricing, FAQ, CTA), safety center, community guidelines, terms, privacy, four long-form dating guides, sitemap, robots, OG images, structured data                    | `src/app/(marketing)`, `src/components/marketing`, `src/config/guides.ts`         |
+| Sign-in        | Email one-time code (6 digits, 15 minutes), no passwords; optional Google sign-in; per-IP and per-email throttles                                                                                                       | `src/app/(auth)`, `src/app/auth`, `supabase/templates`                            |
+| 18+ gate       | Date of birth at onboarding; anyone under 18 is deleted immediately and locked out for 24 hours; DOB can't be edited afterwards                                                                                         | `set_birthdate`, `src/lib/server/underage.ts`, `src/app/(auth)/age-restricted`    |
+| Onboarding     | Name, birthday, gender and who you want to see, intentions (Same Page), city, interests, prompts, photos                                                                                                                | `src/app/onboarding`, `src/components/onboarding`                                 |
+| Profiles       | Up to 6 photos (drag to reorder, cover photo first), 3 prompts, interests, lifestyle, intentions; pause your profile any time                                                                                           | `src/app/(app)/profile`, `src/components/profile`                                 |
+| Discover       | Swipe deck and a grid view, tap-through photo slides, a details slide with the Same Page breakdown, pass / like / star, rewind (Plus)                                                                                   | `src/app/(app)/discover`, `src/components/discover`                               |
+| Today          | Today's Kismet: the day's strongest Same Page matches with the reasons you fit, three free and six with Plus, refreshed at local midnight                                                                               | `src/app/(app)/today`, `src/components/today`                                     |
+| Likes          | Like with an optional comment on a photo or prompt; "Likes you" inbox (revealed with Plus, blurred teaser otherwise; stars are always revealed)                                                                         | `src/app/(app)/likes`, `swipe`, `get_likes_received`                              |
+| Matches + chat | Match celebration ("It's kismet."), realtime chat with read receipts, reactions, photo messages after the first reply, icebreakers, unmatch                                                                             | `src/app/(app)/matches`, `src/components/chat`, `send_message`                    |
+| Notifications  | In-app notification center, unread badges, web push (matches, messages, likes, stars; app-icon badge), email notifications batched by a worker, one-click unsubscribe                                                   | `src/app/(app)/notifications`, `src/app/api/push`, `src/app/api/cron/notify`      |
+| Kismet Plus    | Stripe Checkout (monthly, quarterly, annual), Billing Portal, webhooks, entitlements in Postgres                                                                                                                        | `src/app/(app)/premium`, `src/app/api/stripe`, `scripts/stripe-setup.ts`          |
+| Safety         | Report and block from any profile or chat, first-message filters, photo review queue, safety center, first-match safety tips                                                                                            | `report_user`, `block_user`, `assert_clean_opener`, `src/app/(marketing)/safety`  |
+| Verification   | Selfie check with a random pose on the live camera, reviewed side by side with profile photos, selfie deleted after review; Verified badge on every card and chat, a free Verified-only filter and a small ranking lift | `src/app/(app)/verify`, `src/app/api/verification`, `src/app/admin/verifications` |
+| Admin          | Metrics, report queue, photo review, verification review, member search with suspend/ban/grant Plus, app settings (daily limits, photo auto-approve, signup throttle)                                                   | `src/app/admin`, `admin_*` functions                                              |
+| Account        | Settings, email preferences, data export (JSON), account deletion (cancels Stripe subscriptions first)                                                                                                                  | `src/app/(app)/settings`, `src/app/api/account/export`                            |
+| PWA            | Installable on Android and iOS (an "Add to Home Screen" sheet on iOS), offline page, shortcuts; the service worker only registers in production                                                                         | `src/app/manifest.ts`, `public/sw.js`, `src/components/pwa`                       |
 
 ## Same Page, the signature feature
 
@@ -148,23 +149,24 @@ kismet/
 └─ docs/               deploy guide and launch checklist
 ```
 
-| Migration                           | Contents                                                                                        |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `000100_foundation`                 | Extensions, enums, `app_config`, cities table, helpers                                          |
-| `000200_cities_data`                | 28,569 cities (GeoNames, CC BY 4.0)                                                             |
-| `000300_catalog_data`               | Interests and prompts catalog                                                                   |
-| `000400_profiles`                   | Profiles, photos, prompts, interests; private columns; the DOB lock                             |
-| `000500_social`                     | Swipes, matches, blocks, reports, rate limiter                                                  |
-| `000600_onboarding_functions`       | Onboarding RPCs (`save_basics`, `set_birthdate`, `set_intentions`, ...)                         |
-| `000700_discovery_matching`         | Same Page scoring, `discover_profiles`, `swipe`, likes, rewind, boost, entitlements             |
-| `000800_chat_safety`                | Messages, `send_message`, opener filter, reactions, reporting and blocking                      |
-| `000900_realtime_storage`           | Realtime authorization, storage buckets and policies                                            |
-| `001000_admin`                      | Admin metrics, queues and actions                                                               |
-| `001100_jobs_billing`               | Subscriptions, Stripe event log, email queue, pg_cron jobs                                      |
-| `001200_notifications_feed`         | Notification feed                                                                               |
-| `20261205000100_push_notifications` | Push subscriptions, preferences, the push queue and its triggers                                |
-| `20261205000200_discovery_v2`       | Two-sided ranking, exposure caps, cold-start floor, exploration, impressions log, member stats  |
-| `20261205000300_daily_picks`        | Today's picks: six curated matches a day (three free), locked teasers, no repeats within a week |
+| Migration                           | Contents                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `000100_foundation`                 | Extensions, enums, `app_config`, cities table, helpers                                            |
+| `000200_cities_data`                | 28,569 cities (GeoNames, CC BY 4.0)                                                               |
+| `000300_catalog_data`               | Interests and prompts catalog                                                                     |
+| `000400_profiles`                   | Profiles, photos, prompts, interests; private columns; the DOB lock                               |
+| `000500_social`                     | Swipes, matches, blocks, reports, rate limiter                                                    |
+| `000600_onboarding_functions`       | Onboarding RPCs (`save_basics`, `set_birthdate`, `set_intentions`, ...)                           |
+| `000700_discovery_matching`         | Same Page scoring, `discover_profiles`, `swipe`, likes, rewind, boost, entitlements               |
+| `000800_chat_safety`                | Messages, `send_message`, opener filter, reactions, reporting and blocking                        |
+| `000900_realtime_storage`           | Realtime authorization, storage buckets and policies                                              |
+| `001000_admin`                      | Admin metrics, queues and actions                                                                 |
+| `001100_jobs_billing`               | Subscriptions, Stripe event log, email queue, pg_cron jobs                                        |
+| `001200_notifications_feed`         | Notification feed                                                                                 |
+| `20261205000100_push_notifications` | Push subscriptions, preferences, the push queue and its triggers                                  |
+| `20261205000200_discovery_v2`       | Two-sided ranking, exposure caps, cold-start floor, exploration, impressions log, member stats    |
+| `20261205000300_daily_picks`        | Today's picks: six curated matches a day (three free), locked teasers, no repeats within a week   |
+| `20261205000400_verification`       | Selfie verification: poses, private bucket, review queue, Verified badge, filter and ranking lift |
 
 **How data access works.** Every table has row-level security. The browser can read only what its policies allow (for example, approved photos of profiles you're allowed to see). Every write that has rules goes through a `security definer` function with a fixed `search_path` that checks the caller, the rules and the rate limits in one transaction: swiping and matching (`swipe`), messaging (`send_message`), onboarding (`set_birthdate`, `set_intentions`, ...), reporting (`report_user`) and admin actions (`admin_*`). Server-only work (Stripe webhooks, the email worker, account deletion) uses the secret key from route handlers and never reaches the browser.
 

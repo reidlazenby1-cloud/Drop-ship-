@@ -19,6 +19,7 @@ import { brand } from '@/config/brand'
 import type { Allowances, LikeItem, ProfileCard, SwipeResult, ViewerSummary } from '@/lib/types'
 import type { InterestOption } from '@/lib/data/catalog'
 import { RelativeTime } from '@/components/ui/relative-time'
+import { VerifiedBadge } from '@/components/cards/verified-badge'
 
 type Unlocked = Extract<LikeItem, { locked: false }>
 
@@ -125,6 +126,7 @@ export function LikesView({
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 pt-14">
                     <p className="font-display text-2xl leading-none font-semibold">
                       {item.profile.name} <span className="text-white/80">{item.profile.age}</span>
+                      {item.profile.verified ? <VerifiedBadge className="ml-1" /> : null}
                     </p>
                     {item.comment ? (
                       <p className="text-brand-300 mt-1.5 line-clamp-2 text-xs font-semibold">“{item.comment}”</p>

@@ -48,3 +48,12 @@ export async function processChatImage(input: Buffer): Promise<{ data: Buffer; w
     .toBuffer({ resolveWithObject: true })
   return { data, width: info.width, height: info.height }
 }
+
+/** Verification selfies: upright, metadata stripped, max 1280px on the long edge. Never public. */
+export async function processSelfie(input: Buffer): Promise<Buffer> {
+  const base = sharp(input, { failOn: 'error', limitInputPixels: 50_000_000 }).rotate()
+  const meta = await base.metadata()
+  if (!meta.format || !ACCEPTED_FORMATS.has(meta.format)) throw new Error('unsupported_format')
+  if ((meta.width ?? 0) < 320 || (meta.height ?? 0) < 320) throw new Error('image_too_small')
+  return base.resize(1280, 1280, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 84 }).toBuffer()
+}

@@ -3,7 +3,18 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { BellOff, CheckCheck, Crown, Heart, ImageOff, ImagePlus, MessageCircle, ShieldAlert, Star } from 'lucide-react'
+import {
+  BadgeCheck,
+  BellOff,
+  CheckCheck,
+  Crown,
+  Heart,
+  ImageOff,
+  ImagePlus,
+  MessageCircle,
+  ShieldAlert,
+  Star,
+} from 'lucide-react'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { fire } from '@/lib/client/fire'
 import { publicPhotoUrl } from '@/lib/photos'
@@ -17,7 +28,16 @@ import { RelativeTime } from '@/components/ui/relative-time'
 
 export type FeedItem = {
   id: string
-  type: 'match' | 'message' | 'like' | 'superlike' | 'photo_approved' | 'photo_rejected' | 'account' | 'premium'
+  type:
+    | 'match'
+    | 'message'
+    | 'like'
+    | 'superlike'
+    | 'photo_approved'
+    | 'photo_rejected'
+    | 'account'
+    | 'premium'
+    | 'verification'
   count: number
   match_id: string | null
   data: Record<string, unknown>
@@ -70,6 +90,20 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
         href: '/account-status',
       }
     }
+    case 'verification':
+      if (item.data.status === 'approved')
+        return { title: 'You’re verified', body: 'Your badge is live on your profile and in chats.', href: '/profile' }
+      if (item.data.status === 'revoked')
+        return {
+          title: 'Your Verified badge was removed',
+          body: typeof item.data.reason === 'string' ? item.data.reason : 'After a review by our team.',
+          href: '/verify',
+        }
+      return {
+        title: 'Your verification didn’t pass',
+        body: `${typeof item.data.reason === 'string' ? item.data.reason : 'It didn’t pass review'}. Try again with a new pose.`,
+        href: '/verify',
+      }
     case 'premium':
       return {
         title: `Welcome to ${brand.premiumName}`,
@@ -88,6 +122,7 @@ const ICONS = {
   photo_rejected: { icon: ImageOff, tone: 'bg-destructive text-white' },
   account: { icon: ShieldAlert, tone: 'bg-destructive text-white' },
   premium: { icon: Crown, tone: 'bg-ink-950 text-brand-300' },
+  verification: { icon: BadgeCheck, tone: 'bg-azure text-white' },
 } as const
 
 export function NotificationCenter({ initial }: { initial: FeedItem[] }) {

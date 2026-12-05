@@ -677,6 +677,7 @@ export type Database = {
           pref_kids: Database['public']['Enums']['kids_plan'][]
           pref_min_match: number
           pref_smoking: Database['public']['Enums']['habit'][]
+          pref_verified_only: boolean
           premium_comp_until: string | null
           prompt_ids: string[]
           prompt_terms: string[]
@@ -690,6 +691,7 @@ export type Database = {
           status_reason: string | null
           suspended_until: string | null
           updated_at: string
+          verified_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -727,6 +729,7 @@ export type Database = {
           pref_kids?: Database['public']['Enums']['kids_plan'][]
           pref_min_match?: number
           pref_smoking?: Database['public']['Enums']['habit'][]
+          pref_verified_only?: boolean
           premium_comp_until?: string | null
           prompt_ids?: string[]
           prompt_terms?: string[]
@@ -740,6 +743,7 @@ export type Database = {
           status_reason?: string | null
           suspended_until?: string | null
           updated_at?: string
+          verified_at?: string | null
         }
         Update: {
           birthdate?: string | null
@@ -776,6 +780,7 @@ export type Database = {
           pref_kids?: Database['public']['Enums']['kids_plan'][]
           pref_min_match?: number
           pref_smoking?: Database['public']['Enums']['habit'][]
+          pref_verified_only?: boolean
           premium_comp_until?: string | null
           prompt_ids?: string[]
           prompt_terms?: string[]
@@ -789,6 +794,7 @@ export type Database = {
           status_reason?: string | null
           suspended_until?: string | null
           updated_at?: string
+          verified_at?: string | null
         }
         Relationships: [
           {
@@ -1126,6 +1132,54 @@ export type Database = {
           },
         ]
       }
+      verifications: {
+        Row: {
+          created_at: string
+          id: string
+          pose: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          selfie_path: string | null
+          status: string
+          submitted_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          pose: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          selfie_path?: string | null
+          status?: string
+          submitted_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          pose?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          selfie_path?: string | null
+          status?: string
+          submitted_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'verifications_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1151,6 +1205,8 @@ export type Database = {
         Returns: undefined
       }
       admin_review_photo: { Args: { p_approve: boolean; p_photo_id: string; p_reason?: string }; Returns: Json }
+      admin_review_verification: { Args: { p_approve: boolean; p_id: string; p_reason?: string }; Returns: Json }
+      admin_revoke_verification: { Args: { p_reason: string; p_user: string }; Returns: undefined }
       admin_search_users: {
         Args: {
           p_limit?: number
@@ -1184,6 +1240,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_verification_queue: { Args: { p_limit?: number }; Returns: Json }
       assert_clean_opener: { Args: { p_text: string }; Returns: undefined }
       assert_clean_profile_text: { Args: { p_text: string }; Returns: undefined }
       block_user: { Args: { p_target: string }; Returns: undefined }
@@ -1230,6 +1287,7 @@ export type Database = {
       get_onboarding_state: { Args: Record<PropertyKey, never>; Returns: Json }
       get_profile: { Args: { p_user: string }; Returns: Json }
       get_unread_counts: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_verification: { Args: Record<PropertyKey, never>; Returns: Json }
       goal_index: { Args: { p_goal: Database['public']['Enums']['relationship_goal'] }; Returns: number }
       habit_fit: {
         Args: { p_a: Database['public']['Enums']['habit']; p_b: Database['public']['Enums']['habit'] }
@@ -1355,6 +1413,8 @@ export type Database = {
       set_paused: { Args: { p_paused: boolean }; Returns: string }
       set_prompts: { Args: { p_answers: Json }; Returns: undefined }
       set_stripe_customer: { Args: { p_customer: string; p_user: string }; Returns: undefined }
+      start_verification: { Args: Record<PropertyKey, never>; Returns: Json }
+      submit_verification: { Args: { p_id: string; p_path: string; p_user: string }; Returns: Json }
       swipe: {
         Args: {
           p_action: Database['public']['Enums']['swipe_action']
@@ -1394,7 +1454,15 @@ export type Database = {
       habit: 'never' | 'sometimes' | 'often'
       kids_plan: 'want' | 'open' | 'not_sure' | 'dont_want' | 'have_want_more' | 'have_done'
       notification_type:
-        'match' | 'message' | 'like' | 'superlike' | 'photo_approved' | 'photo_rejected' | 'account' | 'premium'
+        | 'match'
+        | 'message'
+        | 'like'
+        | 'superlike'
+        | 'photo_approved'
+        | 'photo_rejected'
+        | 'account'
+        | 'premium'
+        | 'verification'
       photo_status: 'pending' | 'approved' | 'rejected'
       profile_status: 'onboarding' | 'active' | 'paused' | 'suspended' | 'banned'
       relationship_goal: 'long_term' | 'long_term_open' | 'figuring_out' | 'short_term_open' | 'short_term'
@@ -1529,6 +1597,7 @@ export const Constants = {
         'photo_rejected',
         'account',
         'premium',
+        'verification',
       ],
       photo_status: ['pending', 'approved', 'rejected'],
       profile_status: ['onboarding', 'active', 'paused', 'suspended', 'banned'],

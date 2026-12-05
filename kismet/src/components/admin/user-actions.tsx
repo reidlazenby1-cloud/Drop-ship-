@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { grantPremiumAction, setUserStatusAction } from '@/app/admin/actions'
+import { grantPremiumAction, revokeVerificationAction, setUserStatusAction } from '@/app/admin/actions'
 import { brand } from '@/config/brand'
 
 export function UserActions({
@@ -12,11 +12,13 @@ export function UserActions({
   status,
   hidden,
   premiumCompUntil,
+  verified,
 }: {
   userId: string
   status: string
   hidden: boolean
   premiumCompUntil: string | null
+  verified: boolean
 }) {
   const [reason, setReason] = useState('')
   const [days, setDays] = useState(7)
@@ -93,6 +95,20 @@ export function UserActions({
       >
         {hidden ? 'Unhide from discovery' : 'Hide from discovery'}
       </Button>
+
+      {verified ? (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={pending || !reason}
+          onClick={() => {
+            if (window.confirm('Remove their Verified badge? They can verify again with a new selfie.'))
+              run('Badge removed.', () => revokeVerificationAction(userId, reason))
+          }}
+        >
+          Remove Verified badge
+        </Button>
+      ) : null}
 
       <p className="text-muted-foreground mt-2 text-xs font-bold tracking-widest uppercase">Comp {brand.premiumName}</p>
       <p className="text-muted-foreground text-xs">

@@ -6,6 +6,7 @@ import { AGE_BLOCK_COOKIE } from '@/lib/cookies'
 
 const PROTECTED_PREFIXES = [
   '/today',
+  '/verify',
   '/discover',
   '/likes',
   '/matches',

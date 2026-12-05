@@ -26,6 +26,7 @@ import type {
   SwipeResult,
   ViewerSummary,
 } from '@/lib/types'
+import { VerifiedBadge } from '@/components/cards/verified-badge'
 
 const spring = { type: 'spring', visualDuration: 0.45, bounce: 0.18 } as const
 
@@ -253,6 +254,7 @@ function PickCard({
         ) : null}
         <h2 className="font-display text-3xl leading-none font-semibold">
           {pick.name} <span className="font-normal text-white/75">{pick.age}</span>
+          {pick.verified ? <VerifiedBadge className="ml-1.5 size-[0.7em]" /> : null}
         </h2>
         {pick.city ? <p className="mt-1 text-sm font-semibold text-white/70">{pick.city}</p> : null}
 

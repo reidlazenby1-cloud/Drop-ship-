@@ -19,8 +19,7 @@ import { pageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Safety center',
-  description:
-    `How ${brand.name} keeps you safe: photo review, filtered openers, report and block, and dating safety tips for meeting in person.`,
+  description: `How ${brand.name} keeps you safe: photo review, filtered openers, report and block, and dating safety tips for meeting in person.`,
   path: '/safety',
 })
 
@@ -77,8 +76,8 @@ export default function SafetyPage() {
       <Section id="online" title="Before you meet">
         <ul>
           <li>
-            <strong>Keep it on {brand.name} until you’re ready.</strong> Moving to text or social media early gives away your
-            number and handles. There’s no rush.
+            <strong>Keep it on {brand.name} until you’re ready.</strong> Moving to text or social media early gives away
+            your number and handles. There’s no rush.
           </li>
           <li>
             <strong>Never send money</strong>, gift cards, crypto or “investment” help to someone you haven’t met, no
@@ -102,7 +101,9 @@ export default function SafetyPage() {
         <FirstDateSafetyTips tone="default" />
         <ul>
           <li>Keep your drink in sight and stay clear-headed. It’s okay to leave at any point, for any reason.</li>
-          <li>Save the hike or the home-cooked dinner for later. For a first meet, pick a busy public place you know.</li>
+          <li>
+            Save the hike or the home-cooked dinner for later. For a first meet, pick a busy public place you know.
+          </li>
           <li>Consent is ongoing and can be withdrawn anytime. No means no; only yes means yes.</li>
         </ul>
       </Section>
@@ -147,10 +148,20 @@ export default function SafetyPage() {
         </div>
       </Section>
 
+      <Section id="verification" title="Photo verification">
+        <p>
+          Members can get a <strong>Verified</strong> badge by taking a selfie that copies a random pose. A real person
+          on our team checks that it matches their profile photos, and the selfie is deleted once reviewed. You can turn
+          on <strong>Verified only</strong> in your filters to see just verified people. A badge means someone looks
+          like their photos at the time they verified. It isn’t an ID check or a background check, so keep using the
+          tips above.
+        </p>
+      </Section>
+
       <Section id="disclosure" title="Background checks">
         <p>
           <strong>
-            {brand.name} does not conduct criminal background checks or identity verification on its members.
+            {brand.name} does not conduct criminal background checks or government ID verification on its members.
           </strong>{' '}
           Use the tips above, trust your judgment, and report anything that feels off. Read our{' '}
           <Link href="/guidelines">Community Guidelines</Link> to see what we don’t allow.

@@ -29,6 +29,7 @@ type Detail = {
     hidden_pending_review: boolean
     premium_comp_until: string | null
     suspended_until: string | null
+    verified_at: string | null
   }
   email: string
   email_confirmed_at: string | null
@@ -102,6 +103,7 @@ async function Detail({ params }: { params: PageProps<'/admin/users/[id]'>['para
               {p.status}
             </Badge>
             {user.premium ? <Badge>{brand.premiumName}</Badge> : null}
+            {p.verified_at ? <Badge tone="outline">verified</Badge> : null}
             {p.is_demo ? <Badge tone="muted">demo</Badge> : null}
             {p.hidden_pending_review ? <Badge tone="muted">hidden pending review</Badge> : null}
             {p.role === 'admin' ? <Badge tone="outline">admin</Badge> : null}
@@ -203,6 +205,7 @@ async function Detail({ params }: { params: PageProps<'/admin/users/[id]'>['para
           status={p.status}
           hidden={p.hidden_pending_review}
           premiumCompUntil={p.premium_comp_until}
+          verified={Boolean(p.verified_at)}
         />
       </aside>
     </div>

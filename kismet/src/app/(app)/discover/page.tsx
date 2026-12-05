@@ -49,6 +49,7 @@ async function DiscoverLoader() {
         pref_drinking: p.pref_drinking,
         pref_smoking: p.pref_smoking,
         pref_min_match: p.pref_min_match,
+        pref_verified_only: p.pref_verified_only,
       }}
       interests={catalog.interests}
       firstMatch={!p.first_match_seen_at}

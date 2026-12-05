@@ -7,6 +7,7 @@ import { publicPhotoUrl } from '@/lib/photos'
 import { GOALS } from '@/lib/compat'
 import { formatDistance } from '@/lib/utils'
 import { ScoreRing } from './score-ring'
+import { VerifiedBadge } from '@/components/cards/verified-badge'
 
 export function ProfileGrid({
   cards,
@@ -50,6 +51,7 @@ export function ProfileGrid({
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3 pt-16">
                 <p className="font-display text-2xl leading-none font-semibold">
                   {card.name} <span className="font-normal text-white/80">{card.age}</span>
+                  {card.verified ? <VerifiedBadge className="ml-1" /> : null}
                 </p>
                 {subtitle ? <p className="mt-1 truncate text-xs font-semibold text-white/75">{subtitle}</p> : null}
               </div>

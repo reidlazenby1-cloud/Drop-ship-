@@ -6,6 +6,8 @@ import { toast } from 'sonner'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
+import { Switch } from '@/components/ui/switch'
+import { VerifiedBadge } from '@/components/cards/verified-badge'
 import { Chip } from '@/components/ui/misc'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
@@ -35,6 +37,7 @@ export type DiscoveryPrefs = {
   pref_drinking: Habit[]
   pref_smoking: Habit[]
   pref_min_match: number
+  pref_verified_only: boolean
 }
 
 const KM_PER_MI = 1.609344
@@ -132,6 +135,20 @@ export function FiltersSheet({
               })
             }
             aria-label="Maximum distance"
+          />
+        </section>
+
+        <section className="border-border mt-6 flex items-center justify-between gap-4 rounded-2xl border p-4">
+          <label htmlFor="verified-only" className="min-w-0">
+            <span className="flex items-center gap-1.5 font-extrabold">
+              Verified only <VerifiedBadge />
+            </span>
+            <span className="text-muted-foreground block text-sm">Only people who passed a selfie check.</span>
+          </label>
+          <Switch
+            id="verified-only"
+            checked={draft.pref_verified_only}
+            onCheckedChange={(v) => setDraft({ ...draft, pref_verified_only: v })}
           />
         </section>
 

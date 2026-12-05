@@ -51,6 +51,7 @@ import { cn } from '@/lib/utils'
 import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { fire } from '@/lib/client/fire'
 import { RelativeTime } from '@/components/ui/relative-time'
+import { VerifiedBadge } from '@/components/cards/verified-badge'
 
 const LINK_RE =
   /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|io|co|me|app|ly|gg)\b|@[a-z0-9._%+-]+\.[a-z]{2,}|\d{3}[\s.-]?\d{3}[\s.-]?\d{4})/i
@@ -411,7 +412,10 @@ export function ChatThread(props: Props) {
             ) : null}
           </span>
           <span className="min-w-0">
-            <h1 className="block truncate text-base leading-tight font-extrabold">{other.name}</h1>
+            <h1 className="block truncate text-base leading-tight font-extrabold">
+              {other.name}
+              {other.verified ? <VerifiedBadge className="ml-1" /> : null}
+            </h1>
             <span className="text-muted-foreground block truncate text-xs font-semibold">
               {typing
                 ? 'typing…'

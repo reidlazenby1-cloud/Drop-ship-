@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { Crown, Eye, PencilLine, Settings, ShieldCheck, Clock } from 'lucide-react'
+import { ChevronRight, Crown, Eye, PencilLine, Settings, ShieldCheck, Clock } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getCatalog } from '@/lib/data/catalog'
@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/misc'
 import { NotificationBell } from '@/components/app/nav'
 import { SelfPreview } from '@/components/me/self-preview'
+import { VerifiedBadge } from '@/components/cards/verified-badge'
+import type { VerificationState } from '@/lib/verification'
 import { brand } from '@/config/brand'
 import type { ProfileCard } from '@/lib/types'
 
@@ -34,13 +36,15 @@ export default function ProfilePage() {
 async function ProfileLoader() {
   const viewer = await requireMember('/profile')
   const supabase = await createClient()
-  const [self, summary, catalog, entitlements, photos] = await Promise.all([
+  const [self, summary, catalog, entitlements, photos, verification] = await Promise.all([
     supabase.rpc('get_profile', { p_user: viewer.id }),
     getViewerSummary(supabase, viewer),
     getCatalog(),
     getEntitlements(supabase),
     getMyPhotos(supabase, viewer.id),
+    supabase.rpc('get_verification'),
   ])
+  const verify = (verification.data as unknown as VerificationState | null)?.status ?? 'none'
   const card = self.data as unknown as ProfileCard
   const publicCard: ProfileCard = { ...card, photos: card.photos.filter((p) => p.status === 'approved'), score: null }
   const pending = photos.filter((p) => p.status !== 'approved').length
@@ -75,6 +79,7 @@ async function ProfileLoader() {
             <div className="min-w-0 flex-1">
               <p className="font-display text-3xl leading-none font-semibold">
                 {p.display_name} <span className="text-muted-foreground">{card.age}</span>
+                {p.verified_at ? <VerifiedBadge className="ml-1.5 size-[0.75em]" /> : null}
               </p>
               <p className="text-muted-foreground mt-1 text-sm">{p.city_label}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -105,6 +110,34 @@ async function ProfileLoader() {
               </Link>
             </Button>
           </div>
+
+          {verify !== 'approved' ? (
+            <Link
+              href="/verify"
+              className="border-border bg-card hover:bg-foreground/5 flex items-center gap-4 rounded-3xl border p-4 transition"
+            >
+              <span className="from-azure/25 to-brand-500/15 flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br">
+                {verify === 'pending' ? <Clock className="text-azure size-6" /> : <VerifiedBadge className="size-7" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-extrabold">
+                  {verify === 'pending'
+                    ? 'Verification in review'
+                    : verify === 'rejected'
+                      ? 'Verification didn’t pass'
+                      : 'Get verified'}
+                </span>
+                <span className="text-muted-foreground block text-sm">
+                  {verify === 'pending'
+                    ? 'We’re comparing your selfie with your photos.'
+                    : verify === 'rejected'
+                      ? 'See why and try again with a new pose.'
+                      : 'A one-minute selfie check earns you the badge.'}
+                </span>
+              </span>
+              <ChevronRight className="text-muted-foreground size-5" />
+            </Link>
+          ) : null}
 
           {!entitlements.premium ? (
             <Link

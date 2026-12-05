@@ -124,3 +124,31 @@ export async function updateConfigAction(config: {
   revalidatePath('/admin/settings')
   return { ok: true }
 }
+
+/** Records the decision, then deletes the selfie: only the outcome is kept. */
+export async function reviewVerificationAction(id: string, approve: boolean, reason?: string): Promise<Result> {
+  await requireAdmin()
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('admin_review_verification', {
+    p_id: id,
+    p_approve: approve,
+    p_reason: reason,
+  })
+  if (error || !data) return { ok: false, error: friendlyError(error) }
+  const { path } = data as { path: string | null }
+  if (path) {
+    const { error: removeError } = await createAdminClient().storage.from('verification').remove([path])
+    if (removeError) console.error('[admin] selfie delete failed', removeError.message)
+  }
+  revalidatePath('/admin/verifications')
+  return { ok: true }
+}
+
+export async function revokeVerificationAction(userId: string, reason: string): Promise<Result> {
+  await requireAdmin()
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('admin_revoke_verification', { p_user: userId, p_reason: reason })
+  if (error) return { ok: false, error: friendlyError(error) }
+  revalidatePath(`/admin/users/${userId}`)
+  return { ok: true }
+}

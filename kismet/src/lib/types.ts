@@ -31,6 +31,8 @@ export type ProfileCard = {
   drinking: Habit | null
   smoking: Habit | null
   active_recently: boolean
+  /** Passed selfie verification. */
+  verified?: boolean
   photos: CardPhoto[]
   prompts: CardPrompt[]
   score: CompatScore | null
@@ -104,6 +106,7 @@ export type MiniCard = {
   thumb_path: string | null
   blur: string | null
   status: string
+  verified?: boolean
 }
 
 export type MatchListItem = {

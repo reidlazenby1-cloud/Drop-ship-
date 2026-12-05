@@ -184,7 +184,7 @@ export function PremiumView({
                             <span className="text-ink-400 mt-0.5 block text-sm">
                               {billingLine(p)}
                               {p.savingsPct ? (
-                                <span className="text-brand-400 font-bold"> · Save {p.savingsPct}%</span>
+                                <span className="text-brand-400 block font-bold">Save {p.savingsPct}%</span>
                               ) : null}
                             </span>
                           </span>

@@ -455,7 +455,7 @@ export function ChatThread(props: Props) {
 
       <div
         ref={scroller}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-4"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-4 lg:px-[max(1.5rem,calc((100%-46rem)/2))]"
         onScroll={(e) => {
           if (e.currentTarget.scrollTop < 80) void loadOlder()
         }}
@@ -469,9 +469,7 @@ export function ChatThread(props: Props) {
         ) : (
           <div className="flex flex-col items-center px-4 pt-6 pb-4 text-center">
             <ScoreRing value={other.score?.total ?? 0} label="match" />
-            <p className="font-display mt-3 text-3xl leading-none font-semibold">
-              You matched with {other.name}
-            </p>
+            <p className="font-display mt-3 text-3xl leading-none font-semibold">You matched with {other.name}</p>
             <p className="text-muted-foreground mt-1 text-sm">
               <RelativeTime date={props.createdAt} suffix=" ago" />
             </p>
@@ -570,7 +568,7 @@ export function ChatThread(props: Props) {
           </Link>
         </div>
       ) : (
-        <footer className="safe-bottom border-border bg-background/95 border-t px-3 pt-2 backdrop-blur-xl">
+        <footer className="safe-bottom border-border bg-background/95 border-t px-3 pt-2 backdrop-blur-xl lg:px-[max(1.5rem,calc((100%-46rem)/2))]">
           {!iSent ? (
             <div className="no-scrollbar -mx-3 mb-2 flex gap-2 overflow-x-auto px-3 pb-1">
               <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs font-black tracking-wider uppercase">

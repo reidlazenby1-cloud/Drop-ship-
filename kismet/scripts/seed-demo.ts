@@ -448,7 +448,8 @@ function artwork(kind: number, name: string, palette: [string, string, string]) 
   const sans = 'DejaVu Sans, Arial, sans-serif'
   const serif = 'DejaVu Serif, Georgia, serif'
   const base = `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/>`
-  const demo = `<rect x="48" y="96" width="190" height="64" rx="32" fill="rgba(0,0,0,0.55)"/><text x="143" y="140" font-family="${sans}" font-size="34" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="4">DEMO</text>`
+  // Inset from the left: swipe cards are taller than 4:5, so object-cover crops about 12% off each side.
+  const demo = `<rect x="170" y="96" width="190" height="64" rx="32" fill="rgba(0,0,0,0.55)"/><text x="265" y="140" font-family="${sans}" font-size="34" font-weight="700" fill="#fff" text-anchor="middle" letter-spacing="4">DEMO</text>`
   let body = ''
   if (kind === 0) {
     // A big initial on a soft disc, like an avatar.

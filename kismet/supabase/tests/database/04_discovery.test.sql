@@ -147,5 +147,60 @@ select ok(
   'impressions feed the stats'
 );
 
+-- ---------------------------------------------------------------------------
+-- Today's picks
+-- ---------------------------------------------------------------------------
+select pg_temp.login((select id from ids where name = 'viewer'));
+create temp table picks1 as select public.get_daily_picks() as p;
+create temp table picks2 as select public.get_daily_picks() as p;
+reset role;
+select is(jsonb_array_length((select p -> 'picks' from picks1)), 3, 'free members get 3 picks');
+select is(jsonb_array_length((select p -> 'locked' from picks1)), 3, '...and 3 locked teasers');
+select is(
+  (select p -> 'picks' -> 0 ->> 'name' from picks1), 'Great', 'the strongest Same Page match is the first pick'
+);
+select ok(
+  (select bool_and(not (x ? 'name') and not (x ? 'id') and not (x ? 'photos')) from picks1, jsonb_array_elements(p -> 'locked') x),
+  'locked picks never reveal who they are'
+);
+select is((select p -> 'picks' from picks2), (select p -> 'picks' from picks1), 'picks are fixed for the day');
+select is(
+  (select count(*)::integer from public.daily_picks where user_id = (select id from ids where name = 'viewer')),
+  6, 'six picks are stored once per day'
+);
+select is(
+  (select count(*)::integer from public.impressions where viewer_id = (select id from ids where name = 'viewer') and source = 'picks'),
+  3, 'only unlocked picks count as impressions'
+);
+
+-- Plus unlocks all six.
+insert into public.subscriptions (user_id, stripe_customer_id, stripe_subscription_id, status, plan, current_period_end)
+values ((select id from ids where name = 'viewer'), 'cus_picks', 'sub_picks', 'active', 'premium_monthly', now() + interval '30 days');
+select pg_temp.login((select id from ids where name = 'viewer'));
+create temp table picks3 as select public.get_daily_picks() as p;
+reset role;
+select is(jsonb_array_length((select p -> 'picks' from picks3)), 6, 'Plus members see all 6 picks');
+select is(jsonb_array_length((select p -> 'locked' from picks3)), 0, '...with nothing locked');
+
+-- Liking a pick shows up on the pick.
+select pg_temp.login((select id from ids where name = 'viewer'));
+select public.swipe((select id from ids where name = 'great'), 'like');
+create temp table picks4 as select public.get_daily_picks() as p;
+reset role;
+select is((select p -> 'picks' -> 0 ->> 'my_swipe' from picks4), 'like', 'picks show what you did with them');
+
+-- Tomorrow's picks don't repeat today's.
+update public.daily_picks set day = day - 1 where user_id = (select id from ids where name = 'viewer');
+select pg_temp.login((select id from ids where name = 'viewer'));
+create temp table picks5 as select public.get_daily_picks() as p;
+reset role;
+select ok(
+  not exists (
+    select 1 from picks5, jsonb_array_elements(p -> 'picks') x
+    where (x ->> 'id')::uuid in (select target_id from public.daily_picks where user_id = (select id from ids where name = 'viewer') and day < (select (p ->> 'day')::date from picks5))
+  ),
+  'picks from the last week are not repeated'
+);
+
 select * from finish();
 rollback;

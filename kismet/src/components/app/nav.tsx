@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion } from 'motion/react'
-import { Bell, Heart, MessageCircle, Settings, UserRound } from 'lucide-react'
+import { Bell, Heart, MessageCircle, Settings, Sparkles, UserRound } from 'lucide-react'
 import { LogoMark } from '@/components/brand/logo'
 import { VennIcon } from '@/components/brand/venn-icon'
 import { useCounts } from './counts-provider'
@@ -12,6 +12,7 @@ import { brand } from '@/config/brand'
 
 const ITEMS = [
   { href: '/discover', label: 'Discover', icon: VennIcon, badge: null },
+  { href: '/today', label: 'Today', icon: Sparkles, badge: null },
   { href: '/likes', label: 'Likes', icon: Heart, badge: 'likes' },
   { href: '/matches', label: 'Matches', icon: MessageCircle, badge: 'messages' },
   { href: '/profile', label: 'Profile', icon: UserRound, badge: null },
@@ -39,7 +40,7 @@ function TabBarView({ pathname }: { pathname: string | null }) {
       aria-label="Main"
       className="border-border bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur-xl lg:hidden"
     >
-      <ul className="safe-bottom mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5">
+      <ul className="safe-bottom mx-auto grid max-w-lg grid-cols-5 px-1 pt-1.5">
         {ITEMS.map((item) => {
           const active = pathname ? isActive(pathname, item.href) : false
           const count = item.badge ? counts[item.badge] : 0

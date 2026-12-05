@@ -8,7 +8,7 @@ import { brand } from '@/config/brand'
 import { formatCountdown } from '@/lib/utils'
 import type { Allowances } from '@/lib/types'
 
-export type PaywallReason = 'likes' | 'superlikes' | 'rewind' | 'boost' | 'filters' | 'likes-you'
+export type PaywallReason = 'likes' | 'superlikes' | 'rewind' | 'boost' | 'filters' | 'likes-you' | 'picks'
 
 function copyFor(reason: PaywallReason, a?: Allowances): { title: string; body: string } {
   switch (reason) {
@@ -39,6 +39,11 @@ function copyFor(reason: PaywallReason, a?: Allowances): { title: string; body: 
       return {
         title: 'See who likes you',
         body: 'Skip the guessing. See everyone who liked you and match instantly.',
+      }
+    case 'picks':
+      return {
+        title: 'Unlock all of today’s picks',
+        body: 'Your strongest Same Page matches, six every day instead of three. Plus everyone who already likes you.',
       }
   }
 }

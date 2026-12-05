@@ -115,3 +115,15 @@ export type MatchListItem = {
   unread_count: number
   other: MiniCard
 }
+
+/** Today's picks (get_daily_picks). Locked teasers carry only a score and a blur placeholder. */
+export type DailyPick = ProfileCard & { position: number }
+export type LockedPick = { position: number; score: number; blur: string | null }
+export type DailyPicks = {
+  day: string
+  next_at: string
+  premium: boolean
+  unlocked: number
+  picks: DailyPick[]
+  locked: LockedPick[]
+}

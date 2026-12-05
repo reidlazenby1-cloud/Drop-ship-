@@ -181,6 +181,104 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_picks: {
+        Row: {
+          created_at: string
+          day: string
+          position: number
+          score: number
+          target_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          position: number
+          score: number
+          target_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          position?: number
+          score?: number
+          target_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'daily_picks_target_id_fkey'
+            columns: ['target_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'daily_picks_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      impressions: {
+        Row: {
+          explore: boolean
+          id: number
+          model: string
+          position: number
+          rank: number | null
+          score: number | null
+          shown_at: string
+          source: string
+          target_id: string
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          explore?: boolean
+          id?: never
+          model?: string
+          position: number
+          rank?: number | null
+          score?: number | null
+          shown_at?: string
+          source?: string
+          target_id: string
+          viewer_id: string
+        }
+        Update: {
+          explore?: boolean
+          id?: never
+          model?: string
+          position?: number
+          rank?: number | null
+          score?: number | null
+          shown_at?: string
+          source?: string
+          target_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'impressions_target_id_fkey'
+            columns: ['target_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'impressions_viewer_id_fkey'
+            columns: ['viewer_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       interests: {
         Row: {
           category: string
@@ -1122,6 +1220,7 @@ export type Database = {
       finish_email_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
       finish_push_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
       forget_stripe_event: { Args: { p_event_id: string }; Returns: undefined }
+      get_daily_picks: { Args: Record<PropertyKey, never>; Returns: Json }
       get_entitlements: { Args: Record<PropertyKey, never>; Returns: Json }
       get_like_count: { Args: Record<PropertyKey, never>; Returns: number }
       get_likes_received: { Args: { p_limit?: number }; Returns: Json }

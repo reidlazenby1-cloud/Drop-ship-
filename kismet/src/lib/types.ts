@@ -35,6 +35,8 @@ export type ProfileCard = {
   prompts: CardPrompt[]
   score: CompatScore | null
   superliked_you?: boolean
+  /** Joined in the last 72 hours (discovery gives new members a head start). */
+  new_here?: boolean
   match_id?: string | null
   my_swipe?: 'pass' | 'like' | 'superlike' | null
   is_self?: boolean

@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { Star } from 'lucide-react'
+import { Sparkles, Star } from 'lucide-react'
 import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { publicPhotoUrl } from '@/lib/photos'
 import { GOALS } from '@/lib/compat'
@@ -57,6 +57,10 @@ export function ProfileGrid({
               {card.superliked_you ? (
                 <span className="bg-gold text-ink-950 absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold">
                   <Star className="size-3 fill-current" /> Starred you
+                </span>
+              ) : card.new_here ? (
+                <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/35 px-2 py-0.5 text-[10px] font-extrabold text-white backdrop-blur-md">
+                  <Sparkles className="size-3" /> New
                 </span>
               ) : null}
             </button>

@@ -192,6 +192,10 @@ export function ProfileSlides({
         <div className="bg-gold text-ink-950 pointer-events-none absolute top-6 left-4 z-20 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold shadow-lg">
           <Star className="size-3.5 fill-current" /> Starred you
         </div>
+      ) : card.new_here && index === 0 ? (
+        <div className="pointer-events-none absolute top-6 left-4 z-20 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-xs font-extrabold text-white shadow-lg backdrop-blur-md">
+          <Sparkles className="size-3.5" /> New here
+        </div>
       ) : null}
 
       {mode === 'full' && onLikeItem && (slide.kind === 'photo' || slide.kind === 'prompt') ? (

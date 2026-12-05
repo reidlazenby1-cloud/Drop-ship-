@@ -456,7 +456,7 @@ body.locked { overflow: hidden; }
 .px-modal .px-mw { margin: 16px 0 26px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 400 11px/1.6 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 
 /* not found */
-.px-missing { padding: clamp(80px, 12vw, 180px) 0; }
+.px-missing { padding-top: clamp(80px, 12vw, 180px); padding-bottom: clamp(80px, 12vw, 180px); }
 .px-missing h1 { margin: 20px 0 18px; font: 400 clamp(48px, 7vw, 112px)/.92 var(--serif); letter-spacing: -.025em; }
 .px-missing h1 em { font-style: italic; }
 .px-missing p { max-width: 48ch; color: var(--muted); margin: 0 0 28px; }

@@ -1,12 +1,13 @@
 /*
- * Service worker: offline fallback page and a cache for immutable build assets.
+ * Service worker: offline fallback page, a cache for immutable build assets, and web push.
  *
  * - Pages always come from the network (they're personal and change constantly). If the network is gone,
  *   an offline page is shown instead of the browser's error screen.
  * - Hashed build assets (/_next/static) are immutable, so they're served cache-first for fast repeat loads.
  * - Nothing else is cached: no API responses, no photos, no messages. Private data never touches Cache Storage.
+ * - Push: shows match, message, like and star notifications sent by /api/push/dispatch, and sets the app badge.
  */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL_CACHE = `app-shell-${VERSION}`
 const STATIC_CACHE = `app-static-${VERSION}`
 const OFFLINE_URL = '/offline.html'
@@ -75,4 +76,96 @@ self.addEventListener('fetch', (event) => {
       })(),
     )
   }
+})
+
+// ── Web push ────────────────────────────────────────────────────────────────────────────────────
+
+const APP_ICON = '/icons/icon-192.png'
+const BADGE_ICON = '/icons/badge-96.png'
+
+// Safari revokes push permission if a push doesn't show a notification, so Apple browsers always show one.
+const isAppleWebKit = /iPhone|iPad|Macintosh/.test(self.navigator.userAgent) && !/Chrome|CriOS|Firefox|FxiOS|Edg/.test(self.navigator.userAgent)
+
+function samePath(clientUrl, path) {
+  try {
+    return new URL(clientUrl).pathname === new URL(path, self.location.origin).pathname
+  } catch {
+    return false
+  }
+}
+
+async function setBadge(count) {
+  if (typeof count !== 'number' || !self.navigator.setAppBadge) return
+  try {
+    if (count > 0) await self.navigator.setAppBadge(count)
+    else await self.navigator.clearAppBadge()
+  } catch {
+    // Badging unsupported or not allowed; nothing to do.
+  }
+}
+
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { title: 'Kismet', body: event.data ? event.data.text() : '' }
+  }
+  event.waitUntil(
+    (async () => {
+      await setBadge(data.badge)
+      const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/discover'
+      // Already looking at this chat: the app shows the message itself.
+      if (!isAppleWebKit) {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+        if (windows.some((c) => c.visibilityState === 'visible' && c.focused && samePath(c.url, url))) return
+      }
+      await self.registration.showNotification(data.title || 'Kismet', {
+        body: data.body || '',
+        icon: data.icon || APP_ICON,
+        badge: BADGE_ICON,
+        tag: data.tag || undefined,
+        renotify: Boolean(data.tag),
+        timestamp: Date.now(),
+        data: { url },
+      })
+    })(),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = new URL(event.notification.data?.url || '/discover', self.location.origin)
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const client = windows.find((c) => new URL(c.url).origin === self.location.origin)
+      if (client) {
+        await client.focus()
+        // The app listens for this and navigates client-side (keeps state, no full reload).
+        client.postMessage({ type: 'kismet:navigate', url: url.pathname + url.search })
+        return
+      }
+      await self.clients.openWindow(url.href)
+    })(),
+  )
+})
+
+// The browser rotated the subscription (expiry, key change). Re-register it for whoever is signed in.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(
+    (async () => {
+      const options = event.oldSubscription?.options
+      const subscription =
+        event.newSubscription ||
+        (options ? await self.registration.pushManager.subscribe(options).catch(() => null) : null)
+      if (!subscription) return
+      await fetch('/api/push/subscription', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(subscription.toJSON()),
+      }).catch(() => undefined)
+    })(),
+  )
 })

@@ -7,7 +7,7 @@ export async function GET() {
   const auth = await getApiUser()
   if (!auth) return jsonError(401, 'not_authenticated')
   const { supabase, userId } = auth
-  const [profile, photos, prompts, swipes, matches, messages, notifications, subscription, reports, blocks] =
+  const [profile, photos, prompts, swipes, matches, messages, notifications, subscription, reports, blocks, devices] =
     await Promise.all([
       supabase.from('profiles').select('*').eq('id', userId).single(),
       supabase.from('photos').select('id, status, position, created_at').eq('user_id', userId),
@@ -23,6 +23,10 @@ export async function GET() {
         .maybeSingle(),
       supabase.from('reports').select('reason, details, source, status, created_at').eq('reporter_id', userId),
       supabase.from('blocks').select('blocked_id, created_at').eq('blocker_id', userId),
+      supabase
+        .from('push_subscriptions')
+        .select('user_agent, created_at, last_seen_at, last_success_at')
+        .eq('user_id', userId),
     ])
   const { location: _location, prompt_terms: _terms, ...safeProfile } = profile.data ?? {}
   void _location
@@ -39,6 +43,7 @@ export async function GET() {
     subscription: subscription.data,
     reports_filed: reports.data,
     blocks: blocks.data,
+    push_devices: devices.data,
   }
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

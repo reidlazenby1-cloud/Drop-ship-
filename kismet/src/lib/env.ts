@@ -9,6 +9,8 @@ export const publicEnv = {
   legalReviewed: process.env.NEXT_PUBLIC_LEGAL_REVIEWED === 'true',
   /** Show "Continue with Google" only once the Google provider is enabled in Supabase Auth. */
   googleSignIn: process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN === 'true',
+  /** VAPID public key for web push. Empty hides every "turn on notifications" control. */
+  vapidPublicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '',
 }
 
 export function assertPublicEnv() {
@@ -27,6 +29,8 @@ type ServerKey =
   | 'EMAIL_FROM'
   | 'CRON_SECRET'
   | 'APP_SECRET'
+  | 'VAPID_PRIVATE_KEY'
+  | 'VAPID_SUBJECT'
 
 const hints: Record<ServerKey, string> = {
   SUPABASE_SECRET_KEY: 'Supabase secret (service role) key, server only.',
@@ -34,8 +38,10 @@ const hints: Record<ServerKey, string> = {
   STRIPE_WEBHOOK_SECRET: 'Signing secret of the Stripe webhook endpoint (whsec_...).',
   RESEND_API_KEY: 'Resend API key (re_...).',
   EMAIL_FROM: 'Verified sender, e.g. "Kismet <hello@yourdomain.com>".',
-  CRON_SECRET: 'Random string that authorizes /api/cron/notify.',
+  CRON_SECRET: 'Random string that authorizes /api/cron/notify and /api/push/dispatch.',
   APP_SECRET: 'Random 32+ char string used to sign unsubscribe links and cookies.',
+  VAPID_PRIVATE_KEY: 'Web push private key, generated with `npm run vapid`.',
+  VAPID_SUBJECT: 'Contact for push services, e.g. "mailto:support@yourdomain.com".',
 }
 
 export function serverEnv(key: ServerKey): string {

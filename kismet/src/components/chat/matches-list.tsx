@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { MatchListItem } from '@/lib/types'
 import { RelativeTime } from '@/components/ui/relative-time'
+import { PushPrompt } from '@/components/notifications/push-prompt'
 
 export function MatchesList({ initial }: { initial: MatchListItem[] }) {
   const [matches, setMatches] = useState(initial)
@@ -34,6 +35,8 @@ export function MatchesList({ initial }: { initial: MatchListItem[] }) {
         <h1 className="font-display text-4xl leading-none font-semibold">Matches</h1>
         <NotificationBell className="lg:hidden" />
       </header>
+
+      {matches.length > 0 ? <PushPrompt className="mt-5" /> : null}
 
       {matches.length === 0 ? (
         <div className="border-border mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-12 text-center">

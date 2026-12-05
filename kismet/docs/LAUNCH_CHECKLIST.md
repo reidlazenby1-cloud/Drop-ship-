@@ -24,6 +24,7 @@ Work through this before you invite real members. Items marked **(blocker)** mus
 - [ ] **(blocker)** No demo data in production: `npm run purge:demo -- --dry-run` against production reports 0 profiles, and `select show_demo_profiles from public.app_config;` returns `false`.
 - [ ] **(blocker)** Full journey tested on a real iPhone (Safari) and Android phone (Chrome): sign-up, onboarding, photos, discover, like, match, chat, report, block, Plus purchase, cancellation, account deletion.
 - [ ] PWA install tested on both platforms, including opening from the home screen.
+- [ ] Push notifications tested on both platforms (iPhone: from the Home Screen app): a like, a match and a message each arrive within seconds, and tapping one opens the right screen.
 - [ ] Daily limits reviewed in **Admin → Settings** (25 free likes, 1 free star, 5 Plus stars by default).
 - [ ] Enough real members in your launch city that a new member sees good profiles on day one (see the README's playbook).
 - [ ] Optional: Google sign-in enabled (DEPLOY.md, step 8).

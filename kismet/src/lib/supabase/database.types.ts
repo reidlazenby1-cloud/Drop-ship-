@@ -374,6 +374,9 @@ export type Database = {
           emailed_at: string | null
           id: string
           match_id: string | null
+          push_claimed_at: string | null
+          push_status: string
+          pushed_at: string | null
           read_at: string | null
           type: Database['public']['Enums']['notification_type']
           updated_at: string
@@ -390,6 +393,9 @@ export type Database = {
           emailed_at?: string | null
           id?: string
           match_id?: string | null
+          push_claimed_at?: string | null
+          push_status?: string
+          pushed_at?: string | null
           read_at?: string | null
           type: Database['public']['Enums']['notification_type']
           updated_at?: string
@@ -405,6 +411,9 @@ export type Database = {
           emailed_at?: string | null
           id?: string
           match_id?: string | null
+          push_claimed_at?: string | null
+          push_status?: string
+          pushed_at?: string | null
           read_at?: string | null
           type?: Database['public']['Enums']['notification_type']
           updated_at?: string
@@ -573,6 +582,9 @@ export type Database = {
           premium_comp_until: string | null
           prompt_ids: string[]
           prompt_terms: string[]
+          push_on_like: boolean
+          push_on_match: boolean
+          push_on_message: boolean
           role: Database['public']['Enums']['app_role']
           show_me: Database['public']['Enums']['gender'][]
           smoking: Database['public']['Enums']['habit'] | null
@@ -620,6 +632,9 @@ export type Database = {
           premium_comp_until?: string | null
           prompt_ids?: string[]
           prompt_terms?: string[]
+          push_on_like?: boolean
+          push_on_match?: boolean
+          push_on_message?: boolean
           role?: Database['public']['Enums']['app_role']
           show_me?: Database['public']['Enums']['gender'][]
           smoking?: Database['public']['Enums']['habit'] | null
@@ -666,6 +681,9 @@ export type Database = {
           premium_comp_until?: string | null
           prompt_ids?: string[]
           prompt_terms?: string[]
+          push_on_like?: boolean
+          push_on_match?: boolean
+          push_on_message?: boolean
           role?: Database['public']['Enums']['app_role']
           show_me?: Database['public']['Enums']['gender'][]
           smoking?: Database['public']['Enums']['habit'] | null
@@ -711,6 +729,54 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          failures: number
+          id: string
+          last_seen_at: string
+          last_success_at: string | null
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          failures?: number
+          id?: string
+          last_seen_at?: string
+          last_success_at?: string | null
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          failures?: number
+          id?: string
+          last_seen_at?: string
+          last_success_at?: string | null
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'push_subscriptions_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       reports: {
         Row: {
@@ -1027,6 +1093,7 @@ export type Database = {
       can_read_review_object: { Args: { p_name: string }; Returns: boolean }
       can_view_profile: { Args: { p_target: string }; Returns: boolean }
       claim_email_notifications: { Args: { p_limit?: number }; Returns: Json }
+      claim_push_notifications: { Args: { p_limit?: number }; Returns: Json }
       compat_breakdown: {
         Args: {
           a_drinking: Database['public']['Enums']['habit']
@@ -1050,8 +1117,10 @@ export type Database = {
       contains_contact_info: { Args: { p_text: string }; Returns: boolean }
       contains_link: { Args: { p_text: string }; Returns: boolean }
       delete_photo: { Args: { p_photo_id: string }; Returns: Json }
+      delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined }
       discover_profiles: { Args: { p_exclude?: string[]; p_limit?: number }; Returns: Json }
       finish_email_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
+      finish_push_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
       forget_stripe_event: { Args: { p_event_id: string }; Returns: undefined }
       get_entitlements: { Args: Record<PropertyKey, never>; Returns: Json }
       get_like_count: { Args: Record<PropertyKey, never>; Returns: number }
@@ -1089,6 +1158,7 @@ export type Database = {
       rate_limit_hit: { Args: { p_bucket: string; p_max: number; p_window_seconds: number }; Returns: boolean }
       react_to_message: { Args: { p_emoji?: string; p_message_id: string }; Returns: undefined }
       realtime_topic_allowed: { Args: { p_publish: boolean; p_topic: string }; Returns: boolean }
+      record_push_delivery: { Args: { p_endpoint: string; p_gone?: boolean; p_ok: boolean }; Returns: undefined }
       record_stripe_event: { Args: { p_event_id: string; p_type: string }; Returns: boolean }
       register_photo: {
         Args: {
@@ -1144,6 +1214,10 @@ export type Database = {
           p_gender_identity: string
           p_show_me: Database['public']['Enums']['gender'][]
         }
+        Returns: undefined
+      }
+      save_push_subscription: {
+        Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent?: string }
         Returns: undefined
       }
       search_cities: {

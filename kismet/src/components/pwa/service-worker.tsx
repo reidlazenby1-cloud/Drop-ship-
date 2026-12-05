@@ -1,12 +1,17 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 /**
- * Registers /sw.js in production builds (offline page + cached build assets). In development it removes any worker
- * left over from a production run on the same origin, so stale assets never shadow hot reloads.
+ * Registers /sw.js in production builds (offline page, cached build assets, web push). In development it
+ * removes any worker left over from a production run on the same origin, so stale assets never shadow
+ * hot reloads. Also follows notification taps: the worker asks an open tab to navigate instead of
+ * opening a second window.
  */
 export function ServiceWorker() {
+  const router = useRouter()
+
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
     if (process.env.NODE_ENV !== 'production') {
@@ -24,5 +29,18 @@ export function ServiceWorker() {
     if (document.readyState === 'complete') register()
     else window.addEventListener('load', register, { once: true })
   }, [])
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; url?: unknown } | null
+      if (data?.type !== 'kismet:navigate' || typeof data.url !== 'string') return
+      // Same-origin paths only.
+      if (data.url.startsWith('/') && !data.url.startsWith('//')) router.push(data.url)
+    }
+    navigator.serviceWorker.addEventListener('message', onMessage)
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage)
+  }, [router])
+
   return null
 }

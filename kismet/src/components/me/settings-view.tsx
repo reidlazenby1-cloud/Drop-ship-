@@ -35,6 +35,8 @@ import { deleteAccountAction } from '@/app/(app)/settings/actions'
 import { cn } from '@/lib/utils'
 import { promptInstall, useInstallState } from '@/components/pwa/install'
 import { IosInstallSheet } from '@/components/pwa/ios-install-sheet'
+import { disablePush, usePushState } from '@/lib/client/push'
+import { publicEnv } from '@/lib/env'
 import type { Entitlements } from '@/lib/types'
 import type { Database } from '@/lib/supabase/database.types'
 
@@ -46,6 +48,9 @@ export function SettingsView(props: {
   paused: boolean
   emailOnMatch: boolean
   emailOnMessage: boolean
+  pushOnMatch: boolean
+  pushOnMessage: boolean
+  pushOnLike: boolean
   unit: 'mi' | 'km'
   premium: boolean
   subscription: Entitlements['subscription']
@@ -148,6 +153,13 @@ export function SettingsView(props: {
         </Row>
       </Group>
 
+      {publicEnv.vapidPublicKey ? (
+        <PushGroup
+          initial={{ match: props.pushOnMatch, message: props.pushOnMessage, like: props.pushOnLike }}
+          update={update}
+        />
+      ) : null}
+
       <Group title="Email">
         <Row title="New matches" hint="An email when you match and haven't opened the app.">
           <Switch
@@ -222,7 +234,18 @@ export function SettingsView(props: {
 
       <Group title="Account">
         <Row title="Signed in as" hint={props.email ?? 'Google account'}>
-          <form action="/auth/signout" method="post">
+          <form
+            action="/auth/signout"
+            method="post"
+            onSubmit={(event) => {
+              // Stop pushes to this device for this account before the session ends.
+              event.preventDefault()
+              const form = event.currentTarget
+              void disablePush({ keepBrowserSubscription: true })
+                .catch(() => undefined)
+                .finally(() => form.submit())
+            }}
+          >
             <Button size="sm" variant="outline" type="submit">
               <LogOut /> Sign out
             </Button>
@@ -281,6 +304,86 @@ export function SettingsView(props: {
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+function PushGroup({
+  initial,
+  update,
+}: {
+  initial: { match: boolean; message: boolean; like: boolean }
+  update: (values: ProfileUpdate, revert: () => void) => Promise<void>
+}) {
+  const push = usePushState()
+  const [prefs, setPrefs] = useState(initial)
+  const [howTo, setHowTo] = useState(false)
+
+  const hint = {
+    loading: ' ',
+    unsupported: 'This browser can’t show notifications. Try Chrome, Edge, Firefox or Safari.',
+    'needs-install': `On iPhone and iPad, add ${brand.name} to your Home Screen first.`,
+    blocked: 'Blocked in your browser. Allow notifications for this site in its settings, then come back.',
+    off: 'Matches and messages the moment they happen.',
+    on: 'On for this device.',
+  }[push.state]
+
+  const toggle = (key: keyof typeof prefs, column: keyof ProfileUpdate) => (value: boolean) => {
+    setPrefs((p) => ({ ...p, [key]: value }))
+    void update({ [column]: value } as ProfileUpdate, () => setPrefs((p) => ({ ...p, [key]: !value })))
+  }
+
+  return (
+    <Group title="Push notifications">
+      <Row title="This device" hint={hint}>
+        {push.state === 'on' || push.state === 'off' ? (
+          <Switch
+            checked={push.state === 'on'}
+            disabled={push.busy}
+            aria-label="Push notifications on this device"
+            onCheckedChange={async (value) => {
+              try {
+                const next = value ? await push.enable() : await push.disable()
+                if (value && next === 'blocked') toast.error('Notifications are blocked in your browser settings.')
+              } catch {
+                toast.error('Couldn’t change notifications. Try again in a moment.')
+              }
+            }}
+          />
+        ) : push.state === 'needs-install' ? (
+          <>
+            <Button size="sm" onClick={() => setHowTo(true)}>
+              How
+            </Button>
+            <IosInstallSheet open={howTo} onOpenChange={setHowTo} />
+          </>
+        ) : null}
+      </Row>
+      {push.state === 'on' ? (
+        <>
+          <Row title="New matches">
+            <Switch
+              checked={prefs.match}
+              aria-label="Push new matches"
+              onCheckedChange={toggle('match', 'push_on_match')}
+            />
+          </Row>
+          <Row title="Messages" hint="Shows who wrote and the first line.">
+            <Switch
+              checked={prefs.message}
+              aria-label="Push new messages"
+              onCheckedChange={toggle('message', 'push_on_message')}
+            />
+          </Row>
+          <Row title="Likes and stars" hint="At most one like alert every few hours.">
+            <Switch
+              checked={prefs.like}
+              aria-label="Push likes and stars"
+              onCheckedChange={toggle('like', 'push_on_like')}
+            />
+          </Row>
+        </>
+      ) : null}
+    </Group>
   )
 }
 

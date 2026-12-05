@@ -1,6 +1,7 @@
 /**
  * Generates every app icon from the two-circle mark (src/components/brand/logo.tsx):
- * PWA and maskable icons, home-screen shortcut icons, the Apple touch icon, icon.svg and a multi-size favicon.ico.
+ * PWA and maskable icons, home-screen shortcut icons, the Android notification badge, the Apple touch icon,
+ * icon.svg and a multi-size favicon.ico.
  *
  *   npm run icons
  *
@@ -36,6 +37,9 @@ const bleed = (scale: number) =>
   svg32(
     `<rect width="32" height="32" fill="${ROSE}"/><g transform="translate(16 16) scale(${scale}) translate(-16 -16)">${GLYPH}</g>`,
   )
+
+/** Android's status-bar badge: the glyph alone, white on transparent (Android tints it). */
+const badge = svg32(`<g transform="translate(16 16) scale(1.3) translate(-16 -16)">${GLYPH}</g>`)
 
 /** Shortcut icons reuse the app's tab icons on a rose tile. */
 function shortcut(icon: React.ComponentType<LucideProps>) {
@@ -79,6 +83,7 @@ async function main() {
     [join(iconsDir, 'icon-512.png'), await png(plate, 512)],
     [join(iconsDir, 'icon-maskable-192.png'), await png(bleed(0.75), 192)],
     [join(iconsDir, 'icon-maskable-512.png'), await png(bleed(0.75), 512)],
+    [join(iconsDir, 'badge-96.png'), await png(badge, 96)],
     [join(iconsDir, 'shortcut-discover.png'), await png(shortcut(VennIcon), 96)],
     [join(iconsDir, 'shortcut-likes.png'), await png(shortcut(Heart), 96)],
     [join(iconsDir, 'shortcut-matches.png'), await png(shortcut(MessageCircle), 96)],

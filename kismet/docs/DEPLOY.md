@@ -124,16 +124,19 @@ Do this in **test mode** first; you'll repeat it in live mode at the end.
    | `NEXT_PUBLIC_SUPPORT_EMAIL`            | `support@yourdomain.com`                                |
    | `NEXT_PUBLIC_SAFETY_EMAIL`             | `safety@yourdomain.com`                                 |
    | `NEXT_PUBLIC_LEGAL_ENTITY`             | your company's legal name                               |
+   | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`         | from `npm run vapid` (web push)                         |
+   | `VAPID_PRIVATE_KEY`                    | from `npm run vapid`                                    |
+   | `VAPID_SUBJECT`                        | `mailto:support@yourdomain.com`                         |
 
-   Leave `MAILPIT_URL` unset in production, and keep `NEXT_PUBLIC_LEGAL_REVIEWED` unset until a lawyer has reviewed the legal pages.
+   Leave `MAILPIT_URL` unset in production, and keep `NEXT_PUBLIC_LEGAL_REVIEWED` unset until a lawyer has reviewed the legal pages. Run `npm run vapid` once on your computer for the three web push values, and keep them: generating new ones later makes every member turn notifications on again.
 
 4. Click **Deploy**. The first build takes about three minutes.
 5. **Settings → Domains** → add `yourdomain.com` (and `www.yourdomain.com`, redirecting to the root). Add the DNS records Vercel shows.
 6. If you changed any `NEXT_PUBLIC_` value after the first deploy, go to **Deployments → ⋯ → Redeploy**: those values are built into the bundle.
 
-## 7. Turn on the email worker
+## 7. Turn on the email worker and push notifications
 
-Notification emails (new matches, messages, likes) are sent by a Supabase cron job that calls your site every minute. It needs two secrets in Supabase Vault. In the Supabase **SQL Editor**:
+Notification emails (new matches, messages) are sent by a Supabase cron job that calls your site every minute, and push notifications are sent the moment something happens by a database trigger that calls `/api/push/dispatch`. Both need the same two secrets in Supabase Vault. In the Supabase **SQL Editor**:
 
 ```sql
 select vault.create_secret('https://yourdomain.com', 'app_url');
@@ -152,6 +155,8 @@ select status_code, content, created from net._http_response order by created de
 ```
 
 `status_code` 200 means your site accepted the call; 401 means the two `CRON_SECRET` values don't match.
+
+To check push, turn on notifications in **Settings → Push notifications** on your phone (on iPhone, add the site to your Home Screen first and open it from there), then have a second account like you. `select push_status, count(*) from public.notifications group by 1;` shows `sent` when it works; `skipped` everywhere usually means the VAPID variables are missing in Vercel.
 
 ## 8. Optional: Google sign-in
 
@@ -196,14 +201,15 @@ Remove them with `npm run purge:demo` (same variables) before real people use th
 
 ## Troubleshooting
 
-| Symptom                                                          | Fix                                                                                                                                                                                   |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign-in email never arrives                                      | Check Supabase **Authentication → Logs**. Usually custom SMTP isn't set (step 4.3), the Resend domain isn't verified, or the hourly email rate limit was hit (step 4.5).              |
-| Email arrives but has no code                                    | The template doesn't contain `{{ .Token }}`. Repaste the templates (step 4.4).                                                                                                        |
-| "Redirect URL not allowed" or Google sign-in loops back to login | The domain isn't in Supabase's Redirect URLs (step 4.1), or Site URL still says `localhost`.                                                                                          |
-| Links in emails or the sitemap point to localhost                | `NEXT_PUBLIC_SITE_URL` was missing at build time. Set it and redeploy.                                                                                                                |
-| Checkout says "temporarily unavailable"                          | `STRIPE_SECRET_KEY` isn't set, or `npm run stripe:setup` wasn't run for this mode (test vs live).                                                                                     |
-| Paid, but the profile isn't Plus                                 | Stripe → Developers → Webhooks → your endpoint → recent deliveries. A 400 means `STRIPE_WEBHOOK_SECRET` doesn't match this endpoint (test and live endpoints have different secrets). |
-| No notification emails                                           | Step 7: check `cron.job_run_details` and `net._http_response`. A 401 means the `CRON_SECRET` values differ; no rows means the Vault secrets are missing.                              |
-| Photos never appear on profiles                                  | They're waiting for approval in **Admin → Photos**.                                                                                                                                   |
-| The site is missing from Google                                  | Only the production deployment is indexable (preview URLs send `noindex`). Submit `https://yourdomain.com/sitemap.xml` in Google Search Console.                                      |
+| Symptom                                                          | Fix                                                                                                                                                                                                  |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-in email never arrives                                      | Check Supabase **Authentication → Logs**. Usually custom SMTP isn't set (step 4.3), the Resend domain isn't verified, or the hourly email rate limit was hit (step 4.5).                             |
+| Email arrives but has no code                                    | The template doesn't contain `{{ .Token }}`. Repaste the templates (step 4.4).                                                                                                                       |
+| "Redirect URL not allowed" or Google sign-in loops back to login | The domain isn't in Supabase's Redirect URLs (step 4.1), or Site URL still says `localhost`.                                                                                                         |
+| Links in emails or the sitemap point to localhost                | `NEXT_PUBLIC_SITE_URL` was missing at build time. Set it and redeploy.                                                                                                                               |
+| Checkout says "temporarily unavailable"                          | `STRIPE_SECRET_KEY` isn't set, or `npm run stripe:setup` wasn't run for this mode (test vs live).                                                                                                    |
+| Paid, but the profile isn't Plus                                 | Stripe → Developers → Webhooks → your endpoint → recent deliveries. A 400 means `STRIPE_WEBHOOK_SECRET` doesn't match this endpoint (test and live endpoints have different secrets).                |
+| No push notifications                                            | The VAPID variables are missing or were changed (step 6), the Vault secrets are missing (step 7), or, on iPhone, the site wasn't opened from the Home Screen icon. Check `push_status` as in step 7. |
+| No notification emails                                           | Step 7: check `cron.job_run_details` and `net._http_response`. A 401 means the `CRON_SECRET` values differ; no rows means the Vault secrets are missing.                                             |
+| Photos never appear on profiles                                  | They're waiting for approval in **Admin → Photos**.                                                                                                                                                  |
+| The site is missing from Google                                  | Only the production deployment is indexable (preview URLs send `noindex`). Submit `https://yourdomain.com/sitemap.xml` in Google Search Console.                                                     |

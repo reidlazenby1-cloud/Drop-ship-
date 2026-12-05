@@ -34,6 +34,9 @@ async function SettingsLoader() {
       paused={p.status === 'paused'}
       emailOnMatch={p.email_on_match}
       emailOnMessage={p.email_on_message}
+      pushOnMatch={p.push_on_match}
+      pushOnMessage={p.push_on_message}
+      pushOnLike={p.push_on_like}
       unit={p.distance_unit === 'km' ? 'km' : 'mi'}
       premium={entitlements.premium}
       subscription={entitlements.subscription}

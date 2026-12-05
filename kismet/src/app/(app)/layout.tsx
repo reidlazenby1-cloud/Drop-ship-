@@ -4,6 +4,7 @@ import { CountsProvider, CountsSync } from '@/components/app/counts-provider'
 import { ActivityHeartbeat } from '@/components/app/heartbeat'
 import { RealtimeListener } from '@/components/app/realtime-listener'
 import { InstallBanner } from '@/components/pwa/install-banner'
+import { PushSync } from '@/components/notifications/push-prompt'
 import { createClient } from '@/lib/supabase/server'
 import { getUnreadCounts } from '@/lib/data/app'
 
@@ -24,6 +25,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <TabBar />
       </Suspense>
       <ActivityHeartbeat />
+      <PushSync />
       <Suspense fallback={null}>
         <RealtimeListener />
       </Suspense>

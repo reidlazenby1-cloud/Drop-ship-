@@ -286,7 +286,8 @@
       title = C.materialLabels[state.metal[0]]; eyebrow = 'Shop by material';
     }
     if (state.q) { title = 'Results for “' + state.q + '”'; eyebrow = 'Search the catalogue'; lede = ''; crumbs = []; }
-    $('#ph-title').innerHTML = state.q ? 'Results for <em>“' + esc(state.q) + '”</em>' : esc(title);
+    $('.cx-title').classList.toggle('is-q', !!state.q);
+    $('#ph-title').innerHTML = state.q ? 'Results for “<em>' + esc(state.q) + '</em>”' : esc(title);
     $('#ph-eyebrow').textContent = eyebrow;
     $('#ph-lede').textContent = lede;
     var cr = '<a href="index.html">Home</a><span aria-hidden="true">/</span><a href="shop.html">Watches</a>';
@@ -314,9 +315,14 @@
     state.tag = ''; state.q = ''; state.min = state.max = null; $('#qs').value = '';
   }
   var lastFocus = null;
+  // The drawer is moved to <body> while open so that it stacks above the sticky header
+  // (an animated <main> forms its own stacking context), then returned to the sidebar.
+  var home = document.createComment('filters'), backT;
   function openFilters() {
-    var f = $('#filters');
+    var f = $('#filters'), sc = $('#fscrim');
     lastFocus = document.activeElement;
+    clearTimeout(backT);
+    if (f.parentNode !== document.body) { f.parentNode.insertBefore(home, f); document.body.appendChild(sc); document.body.appendChild(f); void f.offsetWidth; }
     f.classList.add('open'); $('#fscrim').classList.add('on'); document.body.classList.add('locked');
     $('#ftoggle').setAttribute('aria-expanded', 'true');
     f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-labelledby', 'f-title');
@@ -329,6 +335,11 @@
     $('#ftoggle').setAttribute('aria-expanded', 'false');
     f.removeAttribute('role'); f.removeAttribute('aria-modal');
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    backT = setTimeout(putBack, window.innerWidth > 980 ? 0 : 650);
+  }
+  function putBack() {
+    var f = $('#filters');
+    if (home.parentNode && !f.classList.contains('open')) { home.parentNode.insertBefore($('#fscrim'), home); home.parentNode.insertBefore(f, home); home.parentNode.removeChild(home); }
   }
   function bind() {
     $('#filters').addEventListener('change', function (e) {

@@ -61,8 +61,8 @@
   function credit(ph) {
     if (!ph || ph.supplier) return ph && ph.credit ? esc(ph.credit) : '';
     var lic = ph.license ? (ph.licenseUrl ? '<a href="' + esc(ph.licenseUrl) + '" target="_blank" rel="noopener license">' + esc(ph.license) + '</a>' : esc(ph.license)) : '';
-    var src = ph.source ? ' via <a href="' + esc(ph.source) + '" target="_blank" rel="noopener">Wikimedia Commons</a>' : '';
-    return 'Photo: ' + esc(ph.credit || 'Unknown author') + (lic ? ', ' + lic : '') + src;
+    var src = ph.source ? ' via <a href="' + esc(ph.source) + '" target="_blank" rel="noopener">' + esc(ph.sourceName || 'Wikimedia Commons') + '</a>' : '';
+    return 'Photo: ' + esc(ph.credit || 'Unknown author') + (lic ? ', ' + lic : '') + src + (ph.modified ? '. ' + esc(ph.modified) : '') + (ph.shows ? '. Shows ref. ' + esc(ph.shows) : '');
   }
 
   /* ---------------- rendering ---------------- */

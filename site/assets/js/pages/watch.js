@@ -6,7 +6,7 @@
   var root = $('#pdp-root');
 
   if (!w) {
-    root.innerHTML = '<div class="wrap empty" style="padding:120px 20px"><h3>We couldn’t find that watch</h3><p class="lede" style="margin:0 auto 24px">It may have been sold or the link may be incomplete.</p><a class="btn" href="shop.html">Browse all watches</a></div>';
+    root.innerHTML = '<div class="wrap px-missing"><span class="label brass">Not in the catalogue</span><h1>We couldn’t find <em>that watch.</em></h1><p>It may have been sold, or the link may be incomplete.</p><a class="btn" href="shop.html">Browse all watches ' + A.I.arrow + '</a></div>';
     return;
   }
   var c = A.collOf(w), b = A.brandOf(w);
@@ -72,55 +72,96 @@
   /* ---------------- layout ---------------- */
   var statusLabel = w.status === 'current' ? 'Current production' : (w.status === 'vintage' ? 'Vintage' : 'Discontinued');
   var canBuy = w.price != null;
+  var sizeText = w.sizeLabel || w.size + ' mm';
   var specs = [
-    ['Brand', b.name], ['Collection', c.name], ['Model', w.name], ['Reference', w.ref], ['Nickname', w.nickname], ['Case size', w.sizeLabel || w.size + ' mm'],
+    ['Brand', b.name], ['Collection', c.name], ['Model', w.name], ['Reference', w.ref], ['Nickname', w.nickname], ['Case size', sizeText],
     ['Case material', w.material], ['Bezel', w.bezel], ['Dial', w.dial], ['Bracelet / strap', w.bracelet], ['Movement', w.movement],
     ['Power reserve', w.power ? 'Approx. ' + w.power + ' hours' : (/quartz/i.test(w.movement) ? 'Quartz' : '—')], ['Water resistance', w.wr.toLocaleString('en-US') + ' m / ' + Math.round(w.wr * 3.28084).toLocaleString('en-US') + ' ft'],
     ['Production', production()], ['Availability', statusLabel], ['Condition', w.condition], ['Style', C.styleLabels[w.style]]
   ].filter(function (r) { return r[1]; });
 
-  root.innerHTML =
-    '<div class="wrap" style="padding-top:26px"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="' + A.shopUrl({ brand: b.slug }) + '">' + esc(b.name) + '</a><span aria-hidden="true">/</span><a href="' + A.shopUrl({ collection: c.slug }) + '">' + esc(c.name) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(w.ref) + '</span></nav></div>' +
-    '<div class="wrap pdp">' +
-      '<div class="gallery-col">' +
-        '<div class="gallery">' +
-          '<div class="thumbs" role="tablist" aria-label="Images">' +
-            views.map(function (v, i) { return '<button role="tab" class="' + (i === 0 ? 'on' : '') + '" data-v="' + i + '" aria-selected="' + (i === 0) + '" aria-label="' + esc(v.label) + '">' + viewArt(v, true) + '</button>'; }).join('') +
-          '</div>' +
-          '<div class="stage' + (views[0].kind === 'photo' ? ' has-photo' : '') + '" id="stage" role="img" aria-label="' + esc(A.label(w)) + '"><div class="badges" style="position:absolute;top:16px;left:16px;display:flex;flex-direction:column;gap:6px;z-index:2">' + A.badges(w) + '</div><div class="render-wrap" id="stage-art">' + viewArt(views[0]) + '</div></div>' +
-        '</div>' +
-        '<p class="photo-credit" id="photo-credit">' + caption(views[0]) + '</p>' +
-      '</div>' +
-      '<div class="info">' +
-        '<a class="eyebrow coll" href="' + A.shopUrl({ brand: b.slug }) + '">' + esc(b.name) + '</a> <span class="eyebrow muted">·</span> <a class="eyebrow muted coll" href="' + A.shopUrl({ collection: c.slug }) + '">' + esc(c.name) + '</a>' +
-        '<h1>' + esc(w.name) + '</h1>' +
-        (w.nickname ? '<div class="nick">“' + esc(w.nickname) + '”</div>' : '') +
-        '<div class="refline"><span>Ref. <strong>' + esc(w.ref) + '</strong></span><span>' + esc(w.sizeLabel || w.size + ' mm') + '</span><span>' + esc(w.material) + '</span><span>' + esc(w.dial) + ' dial</span><span>' + esc(production()) + '</span></div>' +
-        '<div class="price"><span>' + (canBuy ? A.price(w.price) : 'Price on request') + '</span><small>' + esc(w.condition) + ' · ' + statusLabel + '<br>' + (canBuy ? 'Taxes confirmed with your order' : 'Sourced to order') + '</small></div>' +
-        '<div class="actions">' +
-          (canBuy ? '<button class="btn" id="add">' + (A.inBag(w.id) ? 'In your bag — view bag' : 'Add to bag') + '</button>' : '<button class="btn" data-enquire>Enquire to purchase</button>') +
-          '<button class="wish' + (A.inWish(w.id) ? ' on' : '') + '" data-wish="' + esc(w.id) + '" aria-pressed="' + A.inWish(w.id) + '" aria-label="Save to wishlist">' + A.I.heart + '</button>' +
-        '</div>' +
-        '<div class="enquire"><button class="link-arrow" data-enquire style="font-size:11px">' + (canBuy ? 'Ask a question or request photographs' : 'Request photographs and availability') + ' ' + A.I.arrow + '</button></div>' +
-        '<div class="keyspecs"><div><span>Case</span><strong>' + esc(w.sizeLabel ? w.size + ' mm' : w.size + ' mm') + '</strong></div><div><span>Movement</span><strong>' + esc(shortMove(w.movement)) + '</strong></div><div><span>Reserve</span><strong>' + (w.power ? w.power + ' h' : '—') + '</strong></div><div><span>Water</span><strong>' + w.wr.toLocaleString('en-US') + ' m</strong></div></div>' +
-        '<div class="acc open"><button aria-expanded="true">Overview<i></i></button><div class="acc-body">' + describe() + '</div></div>' +
-        '<div class="acc"><button aria-expanded="false">Specifications<i></i></button><div class="acc-body"><table class="spec-table">' + specs.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div></div>' +
-        '<div class="acc"><button aria-expanded="false">Condition &amp; authenticity<i></i></button><div class="acc-body"><p>' + esc(CONDITION[w.condition] || '') + '</p><p>Every watch is checked against its reference and serial, and its movement is inspected before it ships. Our ' + SITE.warrantyMonths + '-month warranty covers the movement against mechanical defects.</p></div></div>' +
-        '<div class="acc"><button aria-expanded="false">Delivery &amp; returns<i></i></button><div class="acc-body"><p>Complimentary fully insured shipping in discreet packaging, signature required. Orders are dispatched once payment has cleared and the watch has passed its final inspection.</p><p>Unworn watches may be returned within ' + SITE.returnDays + ' days of delivery in their original condition, with all tags and packaging intact.</p></div></div>' +
-        '<div class="acc"><button aria-expanded="false">About ' + esc(b.name) + '<i></i></button><div class="acc-body"><p>' + esc(b.blurb) + '</p><p><a class="link-arrow" style="font-size:11px" href="' + A.shopUrl({ brand: b.slug }) + '">All ' + esc(b.name) + ' watches ' + A.I.arrow + '</a></p></div></div>' +
-        '<div class="perks" style="margin-top:8px">' +
-          '<div>' + A.I.shield + '<span><strong>Authenticity guaranteed</strong>Verified before dispatch</span></div>' +
-          '<div>' + A.I.cert + '<span><strong>' + SITE.warrantyMonths + '-month warranty</strong>Movement coverage</span></div>' +
-          '<div>' + A.I.truck + '<span><strong>Insured shipping</strong>Complimentary, tracked</span></div>' +
-          '<div>' + A.I.chat + '<span><strong>Personal concierge</strong>' + esc(SITE.phone) + '</span></div>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-
   function shortMove(m) {
     var x = m.replace(/^Calibre\s*/i, '').replace(/\s*\(.*\)$/, '');
     return x.length > 16 ? (/automatic/i.test(m) ? 'Automatic' : (/manual|hand/i.test(m) ? 'Manual' : x.slice(0, 14) + '…')) : x;
   }
+  function two(n) { return n < 10 ? '0' + n : String(n); }
+  function years() { return w.status === 'current' ? 'Since ' + w.year : (w.endYear ? w.year + '–' + w.endYear : 'From ' + w.year); }
+
+  var sheet = [
+    ['Case', w.sizeLabel ? w.sizeLabel.replace(/\s*mm$/, '') : w.size, 'mm'],
+    ['Material', w.material],
+    ['Movement', shortMove(w.movement)],
+    ['Power reserve', w.power || '—', w.power ? 'h' : ''],
+    ['Water resistance', w.wr.toLocaleString('en-US'), 'm'],
+    ['Production', years()]
+  ];
+
+  var accs = [
+    ['Overview', describe()],
+    ['Specifications', '<table class="px-spec">' + specs.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>'],
+    ['Condition &amp; authenticity', '<p>' + esc(CONDITION[w.condition] || '') + '</p><p>Every watch is checked against its reference and serial, and its movement is inspected before it ships. Our ' + SITE.warrantyMonths + '-month warranty covers the movement against mechanical defects.</p>'],
+    ['Delivery &amp; returns', '<p>Complimentary fully insured shipping in discreet packaging, signature required. Orders are dispatched once payment has cleared and the watch has passed its final inspection.</p><p>Unworn watches may be returned within ' + SITE.returnDays + ' days of delivery in their original condition, with all tags and packaging intact.</p>'],
+    ['About ' + esc(b.name), '<p>' + esc(b.blurb) + '</p><p><a class="link-arrow" href="' + A.shopUrl({ brand: b.slug }) + '">All ' + esc(b.name) + ' watches ' + A.I.arrow + '</a></p>']
+  ];
+
+  root.innerHTML =
+    '<div class="px">' +
+      '<div class="px-gcol"><div class="px-gallery" id="gallery">' +
+        '<div class="px-stage' + (views[0].kind === 'photo' ? ' has-photo' : '') + '" id="stage">' +
+          '<span class="px-axis h" aria-hidden="true"></span><span class="px-axis v" aria-hidden="true"></span>' +
+          '<span class="px-reg tl" aria-hidden="true"></span><span class="px-reg tr" aria-hidden="true"></span><span class="px-reg bl" aria-hidden="true"></span><span class="px-reg br" aria-hidden="true"></span>' +
+          '<div class="px-tag tl"><span id="fig">' + figLabel(0) + '</span><div class="badges">' + A.badges(w) + '</div></div>' +
+          '<div class="px-tag tr">Ref. <b>' + esc(w.ref) + '</b><br>' + esc(sizeText) + '</div>' +
+          '<div class="px-tag bl px-live" id="live-tag"' + (views[0].kind === 'photo' ? ' hidden' : '') + '><i aria-hidden="true"></i><span>Shown at your local time <b id="live-time"></b></span></div>' +
+          '<div class="px-art" id="stage-art">' + viewArt(views[0]) + '</div>' +
+          '<button type="button" class="px-zoom" id="zoom" aria-pressed="false"><i aria-hidden="true"></i>Zoom</button>' +
+        '</div>' +
+        '<div class="px-strip">' +
+          (views.length > 1 ? '<div class="px-thumbs" role="tablist" aria-label="Images">' +
+            views.map(function (v, i) { return '<button type="button" role="tab" data-v="' + i + '" aria-selected="' + (i === 0) + '" aria-controls="stage" aria-label="' + esc(v.label) + '"><span class="px-th">' + viewArt(v, true) + '</span>' + two(i + 1) + ' ' + esc(v.label.replace(/ view$/, '')) + '</button>'; }).join('') +
+          '</div>' : '<span></span>') +
+          '<p class="px-credit" id="photo-credit">' + caption(views[0]) + '</p>' +
+        '</div>' +
+      '</div></div>' +
+
+      '<div class="px-info">' +
+        '<nav class="px-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="shop.html">Watches</a><span aria-hidden="true">/</span><a href="' + A.shopUrl({ brand: b.slug }) + '">' + esc(b.name) + '</a><span aria-hidden="true">/</span><a href="' + A.shopUrl({ collection: c.slug }) + '">' + esc(c.name) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(w.ref) + '</span></nav>' +
+        '<div class="px-house"><a href="' + A.shopUrl({ brand: b.slug }) + '">' + esc(b.name) + '</a><span class="dot" aria-hidden="true"></span><a href="' + A.shopUrl({ collection: c.slug }) + '">' + esc(c.name) + '</a></div>' +
+        '<h1 class="px-title">' + esc(w.name) + '</h1>' +
+        (w.nickname ? '<p class="px-nick">“' + esc(w.nickname) + '”</p>' : '') +
+        '<ul class="px-refline"><li>Ref. <b>' + esc(w.ref) + '</b></li><li>' + esc(sizeText) + '</li><li>' + esc(w.material) + '</li><li>' + esc(w.dial) + ' dial</li></ul>' +
+
+        '<div class="px-buy">' +
+          '<div class="px-price"><span class="amt' + (canBuy ? '' : ' por') + '">' + esc(A.price(w.price)) + '</span><span class="meta"><b>' + esc(w.condition) + '</b>' + (w.condition !== statusLabel ? ' · ' + esc(statusLabel) : '') + '<br>' + (canBuy ? 'Taxes confirmed with your order' : 'Sourced to order') + '</span></div>' +
+          '<div class="px-actions" id="actions">' +
+            (canBuy ? '<button type="button" class="btn block" id="add">' + (A.inBag(w.id) ? 'In your bag · view bag' : 'Add to bag') + ' ' + A.I.arrow + '</button>' : '<button type="button" class="btn block" data-enquire>Enquire to purchase ' + A.I.arrow + '</button>') +
+            '<button type="button" class="px-wish' + (A.inWish(w.id) ? ' on' : '') + '" data-wish="' + esc(w.id) + '" aria-pressed="' + A.inWish(w.id) + '" aria-label="Save to wishlist">' + A.I.heart + '</button>' +
+          '</div>' +
+          '<div class="px-ask"><button type="button" class="link-arrow" data-enquire>' + (canBuy ? 'Ask a question or request photographs' : 'Request photographs and availability') + ' ' + A.I.arrow + '</button><span>Concierge · ' + esc(SITE.hours || '') + '</span></div>' +
+        '</div>' +
+
+        '<section class="px-sheet" aria-labelledby="sheet-h"><div class="px-sheet-h"><h2 id="sheet-h">Technical sheet</h2><span>Ref. ' + esc(w.ref) + '</span></div><dl>' +
+          sheet.map(function (r, i) { return '<div><dt><i>' + two(i + 1) + '</i>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</dd></div>'; }).join('') +
+        '</dl></section>' +
+
+        '<div class="px-accs">' +
+          accs.map(function (a, i) {
+            var open = i === 0;
+            return '<div class="px-acc' + (open ? ' open' : '') + '"><h2><button type="button" aria-expanded="' + open + '" aria-controls="acc-' + i + '" id="acc-b' + i + '"><span class="n">' + two(i + 1) + '</span><span class="t">' + a[0] + '</span><i aria-hidden="true"></i></button></h2>' +
+              '<div class="px-acc-body" id="acc-' + i + '" role="region" aria-labelledby="acc-b' + i + '">' + a[1] + '</div></div>';
+          }).join('') +
+        '</div>' +
+
+        '<div class="px-perks">' +
+          '<div>' + A.I.shield + '<span><strong>Authenticity guaranteed</strong><span>Verified before dispatch</span></span></div>' +
+          '<div>' + A.I.cert + '<span><strong>' + SITE.warrantyMonths + '-month warranty</strong><span>Movement coverage</span></span></div>' +
+          '<div>' + A.I.truck + '<span><strong>Insured shipping</strong><span>Complimentary, tracked</span></span></div>' +
+          '<div>' + A.I.chat + '<span><strong>Personal concierge</strong><span>' + esc(SITE.phone) + '</span></span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  function figLabel(i) { return 'Fig. ' + two(i + 1) + ' / ' + two(views.length) + ' <b>' + esc(views[i].label) + '</b>'; }
 
   /* ---------------- related ---------------- */
   var same = C.all.filter(function (x) { return x.collection === w.collection && x.id !== w.id; })
@@ -132,20 +173,22 @@
   var similar = C.all.filter(function (x) { return x.brand !== w.brand && x.style === w.style && x.status === w.status; })
     .sort(function (a2, b2) { return Math.abs((a2.price || 2e5) - (w.price || 2e5)) - Math.abs((b2.price || 2e5) - (w.price || 2e5)); })
     .slice(0, 8);
-  var rel = '';
-  if (same.length) rel += section('rel-same', 'More from the collection', b.name + ' ' + c.name, same, A.shopUrl({ collection: c.slug }));
-  if (house.length) rel += section('rel-house', 'More from ' + b.name, 'Other ' + b.name + ' collections', house, A.shopUrl({ brand: b.slug }));
-  if (similar.length) rel += section('rel-sim', 'You may also like', C.styleLabels[w.style] + ' from other houses', similar, A.shopUrl({ style: w.style }));
+  var rel = '', n = 0;
+  if (same.length) rel += section('rel-same', 'More from the <em>' + esc(c.name) + '</em>', b.name + ' · ' + c.name, same, A.shopUrl({ collection: c.slug }));
+  if (house.length) rel += section('rel-house', 'Elsewhere at <em>' + esc(b.name) + '</em>', 'Other ' + b.name + ' collections', house, A.shopUrl({ brand: b.slug }));
+  if (similar.length) rel += section('rel-sim', 'From <em>other houses</em>', C.styleLabels[w.style], similar, A.shopUrl({ style: w.style }));
   var recent = loadRecent().filter(function (x) { return x !== w.id && C.byId[x]; }).map(function (x) { return C.byId[x]; });
-  if (recent.length) rel += section('rel-recent', 'Recently viewed', 'Pick up where you left off', recent.slice(0, 8), null);
-  $('#related').innerHTML = rel;
+  if (recent.length) rel += section('rel-recent', 'Recently <em>viewed</em>', 'Pick up where you left off', recent.slice(0, 8), null);
+  $('#related').innerHTML = rel ? '<div class="px-related">' + rel + '</div>' : '';
   saveRecent(w.id);
 
-  function section(idr, eyebrow, title, items, href) {
-    return '<section class="section tight" style="border-top:1px solid var(--line)"><div class="wrap"><div class="section-head"><div><span class="eyebrow">' + esc(eyebrow) + '</span><h2 class="display h3" style="margin-top:10px">' + esc(title) + '</h2></div>' +
-      '<div style="display:flex;gap:22px;align-items:center">' + (href ? '<a class="link-arrow" href="' + href + '">View all ' + A.I.arrow + '</a>' : '') +
-      '<div class="rail-nav" data-rail="' + idr + '"><button data-dir="prev" aria-label="Previous">' + A.I.left + '</button><button data-dir="next" aria-label="Next">' + A.I.right + '</button></div></div></div>' +
-      '<div class="rail" id="' + idr + '">' + items.map(A.card).join('') + '</div></div></section>';
+  function section(idr, title, sub, items, href) {
+    n++;
+    return '<section aria-labelledby="' + idr + '-h"><div class="wrap">' +
+      '<div class="sec-head"><span class="idx">(' + two(n) + ')</span><div><span class="label">' + esc(sub) + '</span><h2 class="display t-2" id="' + idr + '-h">' + title + '</h2></div>' +
+      '<div class="aside">' + (href ? '<a class="link-arrow" href="' + href + '">View all ' + A.I.arrow + '</a>' : '') +
+      (items.length > 4 ? '<div class="rail-nav" data-rail="' + idr + '"><button type="button" data-dir="prev" aria-label="Previous">' + A.I.left + '</button><button type="button" data-dir="next" aria-label="Next">' + A.I.right + '</button></div>' : '') + '</div></div>' +
+      '<div class="rail" id="' + idr + '">' + items.map(function (x) { return A.card(x); }).join('') + '</div></div></section>';
   }
   function loadRecent() { try { return JSON.parse(localStorage.getItem('mrd.recent')) || []; } catch (e) { return []; } }
   function saveRecent(x) {
@@ -155,39 +198,106 @@
     } catch (e) { /* ignore */ }
   }
 
+  /* ---------------- sticky bag bar (small screens) ---------------- */
+  var bar = document.createElement('div');
+  bar.className = 'px-bar'; bar.id = 'px-bar'; bar.setAttribute('aria-hidden', 'true');
+  bar.innerHTML = '<div class="px-bar-t"><strong>' + esc(w.name) + (w.nickname ? ' <em>' + esc(w.nickname) + '</em>' : '') + '</strong><span>' + esc(A.price(w.price)) + ' · Ref. ' + esc(w.ref) + '</span></div>' +
+    (canBuy ? '<button type="button" class="btn sm" id="bar-add" tabindex="-1">' + (A.inBag(w.id) ? 'View bag' : 'Add to bag') + '</button>' : '<button type="button" class="btn sm" data-enquire tabindex="-1">Enquire</button>');
+  document.body.appendChild(bar);
+
   /* ---------------- interactions ---------------- */
-  $$('.thumbs button').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var v = views[+btn.dataset.v];
-      $$('.thumbs button').forEach(function (x) { x.classList.toggle('on', x === btn); x.setAttribute('aria-selected', x === btn); });
-      var st = $('#stage');
-      st.classList.remove('zoom');
-      st.classList.toggle('has-photo', v.kind === 'photo');
-      $('#stage-art').innerHTML = viewArt(v);
+  var stage = $('#stage'), art = $('#stage-art'), zoomBtn = $('#zoom');
+  function setZoom(on, e) {
+    if (on && e) {
+      var r = stage.getBoundingClientRect();
+      art.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%';
+    } else if (on) art.style.transformOrigin = '50% 50%';
+    stage.classList.toggle('zoom', on);
+    zoomBtn.setAttribute('aria-pressed', on);
+  }
+  var cur = 0;
+  function show(i) {
+    if (i === cur) return;
+    cur = i;
+    var v = views[i];
+    $$('.px-thumbs button').forEach(function (x) { x.setAttribute('aria-selected', +x.dataset.v === i); });
+    setZoom(false);
+    art.classList.add('swap');
+    setTimeout(function () {
+      stage.classList.toggle('has-photo', v.kind === 'photo');
+      art.innerHTML = viewArt(v);
       $('#photo-credit').innerHTML = caption(v);
+      $('#fig').innerHTML = figLabel(i);
+      $('#live-tag').hidden = v.kind === 'photo';
+      art.classList.remove('swap');
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
+  }
+  $$('.px-thumbs button').forEach(function (btn) {
+    btn.addEventListener('click', function () { show(+btn.dataset.v); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var tabs = $$('.px-thumbs button'), k = (+btn.dataset.v + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[k].focus(); show(k);
     });
   });
-  $('#stage').addEventListener('click', function (e) {
-    var s = this, r = s.getBoundingClientRect();
-    var x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
-    $('#stage-art').style.transformOrigin = x + '% ' + y + '%';
-    s.classList.toggle('zoom');
+  stage.addEventListener('click', function (e) { setZoom(!stage.classList.contains('zoom'), e); });
+  zoomBtn.addEventListener('click', function (e) { e.stopPropagation(); setZoom(!stage.classList.contains('zoom')); });
+
+  // the drawing's hands show the visitor's local time
+  (A.live || window.WatchRender.live)($('#gallery'));
+  var liveEl = $('#live-time');
+  function tick() { liveEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+  tick(); setInterval(tick, 1000);
+
+  $$('.px-acc > h2 > button').forEach(function (btn) {
+    btn.addEventListener('click', function () { var a = btn.parentNode.parentNode; a.classList.toggle('open'); btn.setAttribute('aria-expanded', a.classList.contains('open')); });
   });
-  $$('.acc > button').forEach(function (btn) {
-    btn.addEventListener('click', function () { var a = btn.parentNode; a.classList.toggle('open'); btn.setAttribute('aria-expanded', a.classList.contains('open')); });
-  });
-  var add = $('#add');
-  if (add) add.addEventListener('click', function () {
+
+  function addAction() {
     if (A.inBag(w.id)) { A.openDrawer('bag'); return; }
-    A.addToBag(w.id); add.textContent = 'In your bag — view bag';
-  });
+    A.addToBag(w.id); syncBag();
+  }
+  function syncBag() {
+    var a = $('#add'), ba = $('#bar-add');
+    if (a) a.innerHTML = (A.inBag(w.id) ? 'In your bag · view bag' : 'Add to bag') + ' ' + A.I.arrow;
+    if (ba) ba.textContent = A.inBag(w.id) ? 'View bag' : 'Add to bag';
+  }
+  var add = $('#add');
+  if (add) add.addEventListener('click', addAction);
+  var barAdd = $('#bar-add');
+  if (barAdd) barAdd.addEventListener('click', addAction);
+  document.addEventListener('bag:change', syncBag);
+
+  // show the bar once the main buttons have scrolled away
+  var actions = $('#actions');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      var e = es[0], on = !e.isIntersecting && e.boundingClientRect.top < 0;
+      bar.classList.toggle('on', on);
+      bar.setAttribute('aria-hidden', !on);
+      $$('button', bar).forEach(function (x) { x.tabIndex = on ? 0 : -1; });
+    }).observe(actions);
+  }
+
+  // sticky offset: the height of the sticky site header
+  function measure() {
+    var h = document.querySelector('.site-header'), top = 0;
+    if (h) { var cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') top = Math.round(h.getBoundingClientRect().height); }
+    document.documentElement.style.setProperty('--cat-top', top + 'px');
+    // where the header ends at the top of the page (below the announcement bar)
+    if (h) document.documentElement.style.setProperty('--cat-start', Math.round(h.getBoundingClientRect().bottom + window.pageYOffset) + 'px');
+  }
+  measure();
+  window.addEventListener('resize', measure);
 
   /* enquiry modal */
   var modal = $('#enquiry');
   $('#enq-watch').textContent = b.name + ' ' + A.fullName(w) + ' · Ref. ' + w.ref + ' · ' + w.dial;
   $('#enq-msg').value = 'I’m interested in the ' + b.name + ' ' + w.name + ' ' + w.ref + ' (' + w.dial + '). Please send availability and photographs of the watch' + (w.status !== 'current' ? ', with condition details' : '') + '.';
-  $$('[data-enquire]').forEach(function (btn) {
-    btn.addEventListener('click', function () { modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('locked'); setTimeout(function () { $('#enq-name').focus(); }, 40); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-enquire]')) return;
+    modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('locked');
+    setTimeout(function () { $('#enq-name').focus(); }, 40);
   });
   $('#enq-form').addEventListener('submit', function (e) {
     e.preventDefault();

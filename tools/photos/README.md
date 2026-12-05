@@ -61,3 +61,22 @@ WIKIMEDIA_CONTACT="you@example.com" python3 tools/photos/fetch_selected.py
 Only assign a photo when its dial, bezel and material match the listing. A photo of a different configuration would misrepresent the watch.
 
 `fetch_selected.py` checks each file's licence again before downloading and refuses anything that doesn't allow commercial use.
+
+## Reference photos from Openverse (Flickr), on one uniform background
+
+This route needs no contact address. Openverse (openverse.org) indexes openly licensed images, and these scripts keep only Flickr photos whose licence allows commercial use and modification: CC0, public domain, CC BY and CC BY-SA. The network must allow `api.openverse.org` and `live.staticflickr.com`.
+
+```sh
+node tools/photos/export_catalog.js > tools/photos/cache/catalog.json
+python3 tools/photos/openverse_search.py      # candidates + previews (about 60 API requests)
+python3 tools/photos/make_ov_sheets.py        # contact sheets in cache/ov_sheets/
+# write picks into tools/photos/selection_ov.json: {"<watch-id>": [{"ov": "<openverse id>"}]}
+python3 tools/photos/fetch_openverse.py       # download, cut out, uniform background
+python3 tools/photos/build_manifest.py        # write site/assets/js/photos.js
+```
+
+`cutout.py` removes each photo's background with BiRefNet (MIT licence, run locally through `rembg`). It then places the watch on the site's bone background (#E8E3D9) at 1200×1500, centred and scaled the same way, with a soft shadow, so every photograph matches the illustrations. Replacing the background is a modification, and the credit says so ("Background removed"). CC BY-SA derivatives stay CC BY-SA.
+
+Setup: `pip install "rembg[cpu]" opencv-python-headless pillow numpy`. The model, about 220 MB, downloads on first use.
+
+The same matching rule applies here: only pick a photo when brand, model, dial, bezel and case metal match the listing. Skip anything that looks like an official brand or retailer press image, or that carries a watermark or shows a face.

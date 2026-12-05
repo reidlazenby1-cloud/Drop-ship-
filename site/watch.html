@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#111112">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/catalog.css">
 </head>
 <body data-page="watch">
   <a class="skip" href="#main">Skip to content</a>
@@ -19,13 +20,13 @@
   </main>
 
   <!-- Enquiry modal -->
-  <div class="modal" id="enquiry" aria-hidden="true">
+  <div class="modal px-modal" id="enquiry" aria-hidden="true">
     <div class="scrim" data-close></div>
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="enq-h">
       <button class="close-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-      <span class="eyebrow">Private enquiry</span>
-      <h3 id="enq-h" style="margin-top:10px">Speak with the concierge</h3>
-      <p class="form-note" id="enq-watch" style="margin:0 0 22px"></p>
+      <span class="label brass">Private enquiry</span>
+      <h3 id="enq-h">Speak with <em>the concierge</em></h3>
+      <p class="px-mw" id="enq-watch"></p>
       <form class="form" id="enq-form">
         <div class="two">
           <label>Name<input id="enq-name" required autocomplete="name"></label>

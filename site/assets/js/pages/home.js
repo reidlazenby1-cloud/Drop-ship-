@@ -147,7 +147,7 @@
   }).join('');
   preview.innerHTML = C.brands.map(function (b) {
     var w = signature[b.slug] || firstOf(b.slug);
-    return '<div class="h-pv">' + WR.svg(w.look, { seed: w.id }) + '<span class="label h-pv-cap">' + esc(w.name) + ' · ' + esc(w.ref) + '</span></div>';
+    return '<div class="h-pv"><div class="h-pv-art">' + A.art(w) + '</div><span class="label h-pv-cap">' + esc(w.name) + '</span><span class="label h-pv-ref">Ref. ' + esc(w.ref) + '</span></div>';
   }).join('');
 
   (function houses() {
@@ -220,7 +220,7 @@
 
   var renders = $('#icons-renders'), chapters = $('#icons-chapters');
   renders.innerHTML = icons.map(function (c, i) {
-    return '<div class="h-ir' + (i === 0 ? ' on' : '') + '">' + WR.svg(c.w.look, { seed: c.w.id }) + '</div>';
+    return '<div class="h-ir' + (i === 0 ? ' on' : '') + '">' + A.art(c.w) + '</div>';
   }).join('');
   chapters.innerHTML = icons.map(function (c, i) {
     var w = c.w, coll = C.collection(c.coll) || { name: c.title };
@@ -246,7 +246,7 @@
   $('#icons-of').textContent = pad2(icons.length);
 
   (function iconsScroll() {
-    var irs = $$('.h-ir', renders), cur = -1, nEl = $('#icons-n'), nameEl = $('#icons-name');
+    var irs = $$('.h-ir', renders), cur = -1, nEl = $('#icons-n'), nameEl = $('#icons-name'), refEl = $('#icons-ref'), sinceEl = $('#icons-since');
     function set(i) {
       if (i === cur) return;
       irs.forEach(function (r, j) {
@@ -255,7 +255,9 @@
       });
       $$('.h-chapter', chapters).forEach(function (c, j) { c.classList.toggle('on', j === i); });
       nEl.textContent = pad2(i + 1);
-      nameEl.textContent = A.brandOf(icons[i].w).name + ' ' + icons[i].title;
+      nameEl.textContent = A.brandOf(icons[i].w).name + ' · ' + icons[i].title;
+      refEl.textContent = 'Ref. ' + icons[i].w.ref;
+      sinceEl.textContent = 'Since ' + icons[i].since;
       cur = i;
     }
     set(0);

@@ -1,34 +1,70 @@
 (function () {
   'use strict';
-  var A = window.App, C = window.Catalog, SITE = window.SITE, $ = A.$, esc = A.esc;
+  var A = window.App, C = window.Catalog, SITE = window.SITE, K = window.Content, $ = A.$, esc = A.esc;
+  var external = SITE.checkoutMode === 'external' && SITE.checkoutUrl;
+  var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+  var pieces = function (n) { return n + ' watch' + (n === 1 ? '' : 'es'); };
+  var stopLive = null;
+
+  // reassurance under the form, from the store settings
+  $('#assure').innerHTML = [
+    'Authenticated before dispatch',
+    SITE.freeShippingNote,
+    SITE.warrantyMonths + '-month warranty',
+    SITE.returnDays + '-day returns on unworn watches'
+  ].filter(Boolean).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  $('#bag-empty-text').textContent = 'Find your next watch among ' + C.all.length + ' references from ' + (['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][C.brands.length] || C.brands.length) + ' houses: current, discontinued and vintage.';
+
+  function emptyArt(on) {
+    var box = $('#bag-empty-art');
+    if (!on) { if (stopLive) { stopLive(); stopLive = null; } return; }
+    if (!box.firstChild) {
+      var w = C.find('126610LN') || C.all[0];
+      box.innerHTML = A.art(w, { view: 'dial', illustration: true });
+    }
+    if (!stopLive && window.WatchRender && WatchRender.live) stopLive = WatchRender.live(box);
+  }
 
   function draw() {
-    var ids = A.bag();
+    var ids = A.bag(), n = ids.length, t = A.bagTotals();
     var lines = $('#bag-lines');
-    $('#bag-empty').hidden = ids.length > 0;
-    $('#checkout').hidden = ids.length === 0;
-    lines.innerHTML = ids.map(function (id) {
+    $('#bag-layout').classList.toggle('is-empty', n === 0);
+    $('#bag-empty').hidden = n > 0;
+    $('#checkout').hidden = n === 0;
+    $('#bag-head').hidden = n === 0;
+    $('#bag-next').hidden = n === 0 || !!external;
+    emptyArt(n === 0);
+
+    $('#bag-tally').innerHTML = '<div><dt>Pieces</dt><dd>' + pad(n) + '</dd></div>' +
+      '<div><dt>Subtotal</dt><dd>' + (n ? A.fmt.format(t.sum) + (t.por ? '+' : '') : '&mdash;') + '</dd></div>';
+
+    lines.innerHTML = ids.map(function (id, i) {
       var w = C.byId[id];
-      return '<div class="line-item" style="grid-template-columns:150px 1fr;gap:26px;padding:26px 0">' +
-        '<a class="thumb" href="' + A.watchUrl(w) + '">' + A.placeholder(w, 'dial') + '</a>' +
-        '<div style="display:flex;flex-direction:column;justify-content:center">' +
-          '<span class="eyebrow muted" style="font-size:10px"><strong style="color:var(--ink)">' + esc(A.brandOf(w).name) + '</strong> \u00b7 ' + esc(A.collOf(w).name) + '</span>' +
-          '<div class="t" style="font-size:26px;margin-top:6px">' + esc(w.name) + (w.nickname ? ' <em style="color:var(--muted)">' + esc(w.nickname) + '</em>' : '') + '</div>' +
-          '<div class="s">Ref. ' + esc(w.ref) + ' · ' + esc(w.sizeLabel || w.size + ' mm') + ' · ' + esc(w.material) + ' · ' + esc(w.dial) + '<br>' + esc(w.condition) + '</div>' +
-          '<div class="row"><button class="rm" data-remove="' + esc(w.id) + '">Remove</button><span class="p" style="font-size:16px">' + A.price(w.price) + '</span></div>' +
-        '</div></div>';
+      return '<li class="cx-line">' +
+        '<a class="cx-line-media" href="' + A.watchUrl(w) + '" tabindex="-1" aria-hidden="true">' + A.placeholder(w, 'dial') + '</a>' +
+        '<div class="cx-line-body">' +
+          '<span class="cx-line-kicker"><span>No. ' + pad(i + 1) + '</span>' + esc(A.brandOf(w).name) + ' &middot; ' + esc(A.collOf(w).name) + '</span>' +
+          '<a class="cx-line-name" href="' + A.watchUrl(w) + '">' + esc(w.name) + (w.nickname ? ' <em>' + esc(w.nickname) + '</em>' : '') + '</a>' +
+          '<span class="cx-line-spec">Ref. ' + esc(w.ref) + ' &middot; ' + esc(w.sizeLabel || w.size + ' mm') + ' &middot; ' + esc(w.material) + ' &middot; ' + esc(w.dial) + ' dial</span>' +
+          '<span class="cx-line-cond">' + esc(w.condition) + '</span>' +
+          '<button class="cx-line-rm" type="button" data-remove="' + esc(w.id) + '" aria-label="Remove ' + esc(A.label(w)) + ' from your bag">Remove</button>' +
+        '</div>' +
+        '<span class="cx-line-price' + (w.price == null ? ' por' : '') + '">' + A.price(w.price) + '</span>' +
+      '</li>';
     }).join('');
-    var t = A.bagTotals();
-    $('#sum').innerHTML =
-      '<div class="totals"><span>Subtotal (' + ids.length + ' watch' + (ids.length === 1 ? '' : 'es') + ')</span><span>' + A.fmt.format(t.sum) + '</span></div>' +
-      (t.por ? '<div class="totals"><span>Priced on request</span><span>' + t.por + '</span></div>' : '') +
-      '<div class="totals"><span>Insured shipping</span><span>Complimentary</span></div>' +
-      '<div class="totals"><span>Taxes &amp; duties</span><span>Confirmed with your order</span></div>' +
-      '<div class="totals grand"><span>Total</span><span>' + A.fmt.format(t.sum) + (t.por ? '+' : '') + '</span></div>';
+
+    $('#sum-count').textContent = pieces(n);
+    $('#sum').innerHTML = '<dl class="cx-totals">' +
+      '<div><dt>Subtotal</dt><dd>' + A.fmt.format(t.sum) + '</dd></div>' +
+      (t.por ? '<div><dt>Priced on request</dt><dd>' + t.por + '</dd></div>' : '') +
+      '<div><dt>Insured shipping</dt><dd>Complimentary</dd></div>' +
+      '<div><dt>Taxes &amp; duties</dt><dd>Confirmed with your order</dd></div>' +
+      '<div class="grand"><dt>Total</dt><dd>' + A.fmt.format(t.sum) + (t.por ? '+' : '') + '</dd></div>' +
+    '</dl>';
     A.hydrate(lines);
   }
 
-  if (SITE.checkoutMode === 'external' && SITE.checkoutUrl) {
+  if (external) {
     $('#o-submit').textContent = 'Continue to secure checkout';
     $('#o-note').textContent = 'You will be redirected to our secure payment partner to complete your purchase.';
   }
@@ -37,7 +73,7 @@
     e.preventDefault();
     var ids = A.bag();
     if (!ids.length) return;
-    if (SITE.checkoutMode === 'external' && SITE.checkoutUrl) { location.href = SITE.checkoutUrl; return; }
+    if (external) { location.href = SITE.checkoutUrl; return; }
     var t = A.bagTotals();
     var items = ids.map(function (id, i) {
       var w = C.byId[id];
@@ -52,4 +88,5 @@
 
   document.addEventListener('bag:change', draw);
   draw();
+  if (K) A.reveal(document);
 })();

@@ -5,30 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wishlist | Meridian</title>
   <meta name="description" content="Your saved watches.">
-  <meta name="theme-color" content="#111112">
+  <meta name="theme-color" content="#f3f0ea">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/content.css">
 </head>
 <body data-page="wishlist">
   <a class="skip" href="#main">Skip to content</a>
   <div id="app-header"></div>
 
-  <main id="main">
-    <header class="page-head">
+  <main id="main" class="cx">
+    <header class="cx-hero is-light">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Wishlist</span></nav>
-        <div style="margin-top:28px"><span class="eyebrow">Saved on this device</span></div>
-        <h1 class="display h2" style="margin-top:14px">Your wishlist</h1>
+        <div class="cx-hero-meta">
+          <nav class="cx-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Wishlist</span></nav>
+          <span class="cx-hide-sm">Saved on this device</span>
+        </div>
+        <div class="cx-hero-main">
+          <h1 class="display t-1 cx-title lines reveal"><span class="ln"><span>Your <em>wishlist.</em></span></span></h1>
+          <dl class="cx-tally reveal" style="--d:.2s" id="wish-tally"></dl>
+        </div>
       </div>
     </header>
-    <section class="section tight">
+
+    <section class="cx-sec tight">
       <div class="wrap">
-        <div class="grid" id="wish-grid"></div>
-        <div class="empty" id="wish-empty" hidden>
-          <h3>Nothing saved yet</h3>
-          <p class="lede" style="margin:0 auto 24px">Tap the heart on any watch to keep it here for later.</p>
-          <a class="btn" href="shop.html">Discover the collection</a>
+        <div class="cx-wish-bar" id="wish-bar">
+          <p class="cx-body cx-muted">Saved in this browser only. Ask the concierge about any of these references, or add them to your bag to request an order.</p>
+          <div class="cx-actions">
+            <button class="btn sm" type="button" id="wish-all">Add all to bag</button>
+            <a class="btn sm ghost" href="contact.html">Ask the concierge</a>
+          </div>
         </div>
+        <div class="cx-cards" id="wish-grid"></div>
+
+        <div class="cx-empty" id="wish-empty" hidden>
+          <div class="cx-empty-art" id="wish-empty-art" aria-hidden="true"></div>
+          <div class="cx-empty-copy">
+            <span class="label">Saved on this device</span>
+            <h2 class="display t-2">Nothing saved <em>yet.</em></h2>
+            <p class="cx-body cx-muted">Tap the heart on any watch to keep it here for later.</p>
+            <div class="cx-actions">
+              <a class="btn" href="shop.html">Discover the collection <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
+              <a class="btn ghost" href="collections.html">Brands &amp; collections</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cx-sec" id="wish-start" aria-labelledby="start-h" hidden>
+      <div class="wrap">
+        <div class="cx-head">
+          <span class="idx">(01)</span>
+          <h2 class="display t-2" id="start-h">A few to <em>begin with.</em></h2>
+          <a class="link-arrow cx-head-aside" href="shop.html">Shop all watches <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="cx-cards" id="wish-suggest"></div>
       </div>
     </section>
   </main>
@@ -48,17 +81,7 @@
   <script src="assets/js/photos.js"></script>
   <script src="assets/js/app.js"></script>
   <script>App.boot();</script>
-  <script>
-  (function () {
-    function draw() {
-      var ids = App.wish(), g = App.$('#wish-grid');
-      App.$('#wish-empty').hidden = ids.length > 0;
-      g.innerHTML = ids.map(function (id) { return App.card(Catalog.byId[id]); }).join('');
-      App.hydrate(g);
-    }
-    document.addEventListener('wish:change', draw);
-    draw();
-  })();
-  </script>
+  <script src="assets/js/pages/content.js"></script>
+  <script src="assets/js/pages/wishlist.js"></script>
 </body>
 </html>

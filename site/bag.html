@@ -5,35 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your bag | Meridian</title>
   <meta name="description" content="Review your bag and request your order.">
-  <meta name="theme-color" content="#111112">
+  <meta name="theme-color" content="#f3f0ea">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/content.css">
 </head>
 <body data-page="bag">
   <a class="skip" href="#main">Skip to content</a>
   <div id="app-header"></div>
 
-  <main id="main">
-    <header class="page-head">
+  <main id="main" class="cx">
+    <header class="cx-hero is-light">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Bag</span></nav>
-        <h1 class="display h2" style="margin-top:28px">Your bag</h1>
+        <div class="cx-hero-meta">
+          <nav class="cx-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Bag</span></nav>
+          <span class="cx-hide-sm">Order request &middot; No payment taken now</span>
+        </div>
+        <div class="cx-hero-main">
+          <h1 class="display t-1 cx-title lines reveal"><span class="ln"><span>Your <em>bag.</em></span></span></h1>
+          <dl class="cx-tally reveal" style="--d:.2s" id="bag-tally"></dl>
+        </div>
       </div>
     </header>
-    <section class="section tight">
-      <div class="wrap" style="display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(30px,5vw,80px)" id="bag-layout">
-        <div>
-          <div id="bag-lines"></div>
-          <div class="empty" id="bag-empty" hidden>
-            <h3>Your bag is empty</h3>
-            <p class="lede" style="margin:0 auto 24px">Find your next watch among more than 350 references from six houses.</p>
-            <a class="btn" href="shop.html">Shop all watches</a>
+
+    <section class="cx-sec tight">
+      <div class="wrap cx-bag" id="bag-layout">
+        <div class="cx-bag-main">
+          <div class="cx-lines-head" id="bag-head"><span>Piece</span><span>Price</span></div>
+          <ol class="cx-lines" id="bag-lines"></ol>
+
+          <div class="cx-empty" id="bag-empty" hidden>
+            <div class="cx-empty-art" id="bag-empty-art" aria-hidden="true"></div>
+            <div class="cx-empty-copy">
+              <span class="label">Nothing in your bag</span>
+              <h2 class="display t-2">Your bag is <em>empty.</em></h2>
+              <p class="cx-body cx-muted" id="bag-empty-text">Find your next watch among more than 350 references from six houses.</p>
+              <div class="cx-actions">
+                <a class="btn" href="shop.html">Shop all watches <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
+                <a class="btn ghost" href="collections.html">Brands &amp; collections</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="cx-next" id="bag-next">
+            <span class="label">What happens next</span>
+            <ol>
+              <li><span>01</span><h3>Request</h3><p>Send your order request. No payment is taken now.</p></li>
+              <li><span>02</span><h3>Confirmation</h3><p>Our concierge confirms availability, the final price and secure payment options with you directly, usually within one business day.</p></li>
+              <li><span>03</span><h3>Payment</h3><p>By bank wire or by card through a secure payment link.</p></li>
+              <li><span>04</span><h3>Delivery</h3><p>Fully insured, in discreet packaging, with tracking and signature on delivery.</p></li>
+            </ol>
           </div>
         </div>
-        <aside id="checkout" style="align-self:start;position:sticky;top:100px;background:var(--white);padding:34px;border:1px solid var(--line)">
-          <span class="eyebrow">Order summary</span>
-          <div id="sum" style="margin:16px 0 24px"></div>
-          <form class="form" id="order-form">
+
+        <aside class="cx-checkout" id="checkout" aria-labelledby="sum-h">
+          <div class="cx-checkout-head"><h2 class="display" id="sum-h">Order summary</h2><span class="label" id="sum-count"></span></div>
+          <div id="sum"></div>
+          <form class="form cx-order" id="order-form">
             <div class="two">
               <label>First name<input id="o-first" required autocomplete="given-name"></label>
               <label>Last name<input id="o-last" required autocomplete="family-name"></label>
@@ -41,14 +69,14 @@
             <label>Email<input id="o-email" type="email" required autocomplete="email"></label>
             <label>Phone<input id="o-phone" type="tel" required autocomplete="tel"></label>
             <label>Shipping country<select id="o-country" autocomplete="country-name"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>European Union</option><option>Australia</option><option>Other</option></select></label>
-            <label>Notes<textarea id="o-notes" placeholder="Engraving, delivery window, trade-in..." style="min-height:80px"></textarea></label>
+            <label>Notes<textarea id="o-notes" placeholder="Engraving, delivery window, trade-in..."></textarea></label>
             <button class="btn block" type="submit" id="o-submit">Request order</button>
-            <p class="form-note" style="margin:0" id="o-note">No payment is taken now. Our concierge confirms availability, final price and secure payment options with you directly, usually within one business day.</p>
+            <p class="form-note" id="o-note">No payment is taken now. Our concierge confirms availability, final price and secure payment options with you directly, usually within one business day.</p>
           </form>
+          <ul class="cx-assure" id="assure"></ul>
         </aside>
       </div>
     </section>
-    <style>@media (max-width: 980px) { #bag-layout { grid-template-columns: 1fr !important; } #checkout { position: static !important; } }</style>
   </main>
 
   <div id="app-footer"></div>
@@ -66,6 +94,7 @@
   <script src="assets/js/photos.js"></script>
   <script src="assets/js/app.js"></script>
   <script>App.boot();</script>
+  <script src="assets/js/pages/content.js"></script>
   <script src="assets/js/pages/bag.js"></script>
 </body>
 </html>

@@ -19,12 +19,6 @@
     <!-- Hero: live time, one watch per house -->
     <section class="h-hero" aria-labelledby="hero-h">
       <div class="wrap h-hero-in">
-        <div class="h-hero-top">
-          <span class="label">51°28′38″N · 0°00′05″W</span>
-          <span class="label h-hero-top-mid">Longitude 0°, the prime meridian</span>
-          <span class="label h-hero-clock"><span class="h-dot" aria-hidden="true"></span>Your time <time id="hero-time" class="h-hero-time">--:--:--</time> <span id="hero-tz"></span></span>
-        </div>
-
         <div class="h-hero-copy">
           <p class="label brass h-hero-kicker"><span id="hero-total">353</span> references · six houses</p>
           <h1 class="display t-hero lines reveal h-hero-title" id="hero-h">
@@ -40,6 +34,8 @@
 
         <div class="h-hero-stage" id="hero-stage">
           <div class="h-hero-meridian" aria-hidden="true"></div>
+          <p class="h-hero-coord"><span class="label">The prime meridian</span><span class="label h-hero-coord-v">51°28′38″N · 0°00′05″W</span></p>
+          <p class="h-hero-read"><span class="label">Hands set to your time</span><span class="h-hero-time-row"><time id="hero-time" class="h-hero-time">--:--:--</time><span class="label" id="hero-tz"></span></span></p>
           <svg class="h-ring" viewBox="0 0 600 600" aria-hidden="true" id="hero-ring"></svg>
           <div class="h-hero-slides" id="hero-slides"></div>
         </div>
@@ -98,11 +94,12 @@
         <div class="h-icons-grid">
           <div class="h-icons-stage" aria-hidden="true">
             <div class="h-icons-sticky">
-              <svg class="h-ring" viewBox="0 0 600 600" id="icons-ring"></svg>
-              <div class="h-icons-renders" id="icons-renders"></div>
-              <div class="h-icons-meta">
-                <span class="label"><span id="icons-n">01</span> / <span id="icons-of">07</span></span>
-                <span class="label" id="icons-name"></span>
+              <div class="h-plate">
+                <span class="label h-plate-tl"><span id="icons-n">01</span> / <span id="icons-of">07</span></span>
+                <span class="label h-plate-tr" id="icons-ref"></span>
+                <div class="h-icons-renders" id="icons-renders"></div>
+                <span class="label h-plate-bl" id="icons-name"></span>
+                <span class="label h-plate-br" id="icons-since"></span>
               </div>
             </div>
           </div>

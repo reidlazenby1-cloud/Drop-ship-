@@ -94,12 +94,34 @@ def main():
                 if p.get(k) is not None:
                     entry[k] = p[k]
             manifest.setdefault(wid, []).append(entry)
+    # 3. Openverse (Flickr) reference photos, cut out onto the uniform background
+    sel_ov_path, meta_ov_path = os.path.join(HERE, 'selection_ov.json'), os.path.join(HERE, 'meta_ov.json')
+    if os.path.exists(sel_ov_path):
+        sel_ov = json.load(open(sel_ov_path))
+        meta_ov = json.load(open(meta_ov_path)) if os.path.exists(meta_ov_path) else {}
+        for wid, picks in sel_ov.items():
+            if wid.startswith('_'):
+                continue
+            for p in picks:
+                m = meta_ov.get(p['ov'])
+                if not m:
+                    missing.append(p['ov'])
+                    continue
+                entry = {
+                    'src': m['src'], 'thumb': m['thumb'], 'w': m['width'], 'h': m['height'],
+                    'credit': m['artist'], 'license': m['licence'], 'licenseUrl': m['licence_url'],
+                    'source': m['page'], 'sourceName': m.get('sourceName', 'Flickr'), 'title': m['title'],
+                    'modified': m.get('modified', ''), 'fit': 'contain', 'uniform': True
+                }
+                if p.get('shows'):
+                    entry['shows'] = p['shows']
+                manifest.setdefault(wid, []).append(entry)
     if known is not None:
         unknown = [k for k in manifest if k not in known]
         for k in unknown:
             print('warning: no catalog entry with id', k)
     if missing:
-        print('warning: %d selected files have not been fetched yet (run fetch_selected.py)' % len(set(missing)))
+        print('warning: %d selected photos have not been fetched yet (run fetch_selected.py / fetch_openverse.py)' % len(set(missing)))
 
     body = json.dumps(manifest, indent=1, ensure_ascii=False, sort_keys=True)
     with open(OUT, 'w') as fh:

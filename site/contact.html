@@ -5,33 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact | Meridian</title>
   <meta name="description" content="Speak with our concierge about sourcing a watch from Rolex, Audemars Piguet, Richard Mille, Omega, Panerai or TAG Heuer, or selling and trading your own.">
-  <meta name="theme-color" content="#111112">
+  <meta name="theme-color" content="#0b0b0c">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/content.css">
 </head>
-<body data-page="contact">
+<body data-page="contact" data-header="overlay">
   <a class="skip" href="#main">Skip to content</a>
   <div id="app-header"></div>
 
-  <main id="main">
-    <header class="page-head">
+  <main id="main" class="cx">
+    <header class="cx-hero dark grain">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Contact</span></nav>
-        <div style="margin-top:28px"><span class="eyebrow">Client services</span></div>
-        <h1 class="display h2" style="margin-top:14px">Speak with the concierge</h1>
-        <p class="lede">Looking for a specific reference, dial or year? Want to sell or trade? We reply to every enquiry personally, usually within one business day.</p>
+        <div class="cx-hero-meta">
+          <nav class="cx-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Contact</span></nav>
+          <span class="cx-hide-sm">Client services</span>
+        </div>
+        <div class="cx-hero-main">
+          <h1 class="display t-1 cx-title lines reveal">
+            <span class="ln"><span>Speak with</span></span>
+            <span class="ln" style="--i:1"><span>the <em>concierge.</em></span></span>
+          </h1>
+          <dl class="cx-direct reveal" style="--d:.3s">
+            <div><dt>Email</dt><dd><a id="c-email" href="#"></a></dd></div>
+            <div><dt>Telephone</dt><dd><a id="c-phone" href="#"></a></dd></div>
+            <div><dt>Hours</dt><dd id="c-hours"></dd></div>
+          </dl>
+        </div>
+        <div class="cx-hero-foot">
+          <p class="cx-lede reveal" style="--d:.25s">Looking for a specific reference, dial or year? Want to sell or trade? We reply to every enquiry personally, usually within one business day.</p>
+        </div>
+        <div class="cx-clocks reveal" style="--d:.4s">
+          <div class="cx-clocks-head"><span class="label">The hour around the world</span><span class="label">Your time <time data-clock data-fmt="hm">--:--</time></span></div>
+          <ul class="cx-clock-list" id="city-clocks"></ul>
+        </div>
       </div>
     </header>
 
-    <section class="section tight">
-      <div class="wrap contact-grid">
-        <div>
-          <div class="contact-card"><h4>Email</h4><p><a id="c-email" href="#"></a></p></div>
-          <div class="contact-card"><h4>Telephone</h4><p><a id="c-phone" href="#"></a></p></div>
-          <div class="contact-card"><h4>Hours</h4><p id="c-hours"></p></div>
-          <div class="contact-card" id="sell"><h4>Sell or trade</h4><p style="font-size:18px;line-height:1.6;font-family:var(--sans);color:var(--muted)">We buy and accept trade-ins on modern and vintage watches. Send the reference, year, condition and whether you have the box and papers, and we&rsquo;ll come back with an offer.</p></div>
+    <!-- (01) Enquiry form -->
+    <section class="cx-sec" id="enquiry" aria-labelledby="form-h">
+      <div class="wrap cx-split">
+        <div class="cx-split-intro">
+          <div class="cx-kicker"><span class="idx">(01)</span><span class="label">Enquiries</span></div>
+          <h2 class="display t-2 lines reveal" id="form-h"><span class="ln"><span>Write to <em>us.</em></span></span></h2>
+          <p class="cx-body cx-muted reveal">Tell us the reference, dial, budget and timeline you have in mind, or ask about a listing or an existing order. Your message opens in your email app, ready to send.</p>
         </div>
-        <form class="form" id="contact-form">
+        <form class="form cx-form reveal" id="contact-form">
           <div class="two">
             <label>Name<input id="cf-name" required autocomplete="name"></label>
             <label>Phone<input id="cf-phone" type="tel" autocomplete="tel"></label>
@@ -39,16 +58,44 @@
           <label>Email<input id="cf-email" type="email" required autocomplete="email"></label>
           <label>Subject<select id="cf-subject"><option>Sourcing a watch</option><option>Question about a listing</option><option>Selling or trading a watch</option><option>An existing order</option><option>Something else</option></select></label>
           <label>Message<textarea id="cf-msg" required placeholder="Reference, dial, budget, timeline..."></textarea></label>
-          <button class="btn" type="submit" style="justify-self:start">Send message</button>
-          <p class="form-note" style="margin:0">Opens your email app with your message ready to send.</p>
+          <div class="cx-form-foot">
+            <button class="btn" type="submit">Send message <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
+            <p class="form-note">Opens your email app with your message ready to send.</p>
+          </div>
         </form>
       </div>
     </section>
 
-    <section class="section stone" id="faq">
-      <div class="wrap" style="max-width:920px">
-        <div class="section-head"><div><span class="eyebrow">Questions</span><h2 class="display h2" style="margin-top:12px">Frequently asked</h2></div></div>
-        <div class="faq" id="faq-list"></div>
+    <!-- (02) Sell or trade -->
+    <section class="cx-sec dark grain" id="sell" aria-labelledby="sell-h">
+      <div class="wrap cx-sell">
+        <div class="cx-sell-intro">
+          <div class="cx-kicker"><span class="idx">(02)</span><span class="label">Sell or trade</span></div>
+          <h2 class="display t-1 lines reveal" id="sell-h"><span class="ln"><span>Sell or</span></span><span class="ln" style="--i:1"><span><em>trade.</em></span></span></h2>
+          <p class="cx-body reveal">We buy and accept trade-ins on modern and vintage watches. Send the reference, year, condition and whether you have the box and papers, and we&rsquo;ll come back with an offer.</p>
+          <button class="btn light reveal" type="button" id="sell-start">Start a sell or trade enquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="cx-sell-list">
+          <span class="label">What to send</span>
+          <ol data-stagger>
+            <li class="reveal"><span>01</span><strong>Reference</strong><em>The model number, for example Ref. 126610LN</em></li>
+            <li class="reveal"><span>02</span><strong>Year</strong><em>As shown on the warranty card or papers</em></li>
+            <li class="reveal"><span>03</span><strong>Condition</strong><em>Worn, unworn, serviced, any marks</em></li>
+            <li class="reveal"><span>04</span><strong>Box &amp; papers</strong><em>Whether they are included</em></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- (03) FAQ -->
+    <section class="cx-sec" id="faq" aria-labelledby="faq-h">
+      <div class="wrap">
+        <div class="cx-head">
+          <span class="idx">(03)</span>
+          <h2 class="display t-2" id="faq-h">Frequently <em>asked.</em></h2>
+          <a class="link-arrow cx-head-aside" href="about.html#authenticity">How we authenticate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="cx-acc" id="faq-list"></div>
       </div>
     </section>
   </main>
@@ -68,32 +115,7 @@
   <script src="assets/js/photos.js"></script>
   <script src="assets/js/app.js"></script>
   <script>App.boot();</script>
-  <script>
-  (function () {
-    var S = window.SITE, A = App;
-    var e = A.$('#c-email'); e.textContent = S.email; e.href = 'mailto:' + S.email;
-    var p = A.$('#c-phone'); p.textContent = S.phone; p.href = 'tel:' + S.phone.replace(/[^+\d]/g, '');
-    A.$('#c-hours').textContent = S.hours;
-    var faq = [
-      ['Are your watches authentic?', 'Yes. Every watch is authenticated before dispatch: reference and serial, case, dial, hands, bezel, bracelet and movement are checked for originality. If a watch were ever shown not to be authentic, we refund it in full.'],
-      ['How is my watch shipped?', 'Fully insured, in discreet packaging, with tracking and signature on delivery. Shipping is complimentary. Orders ship once payment has cleared and the final inspection is complete.'],
-      ['Can I return a watch?', 'Unworn watches can be returned within ' + S.returnDays + ' days of delivery, in their original condition with all packaging. Contact us first and we arrange insured return shipping.'],
-      ['What does the warranty cover?', 'Our ' + S.warrantyMonths + '-month warranty covers mechanical defects of the movement. It excludes accidental damage, water ingress on vintage watches and normal wear.'],
-      ['Why do some watches say \u201cPrice on request\u201d?', 'Exceptionally rare pieces, such as the Paul Newman Daytona, current Richard Mille models, gem-set references and allocation-only novelties, are priced individually based on the exact example available. Ask the concierge for a quote.'],
-      ['Are the images photographs of the actual watch?', 'Where a watch has a photograph, it is a reference photo of the model, credited on the product page and on the image credits page. Other watches are shown as illustrations of their configuration. Photographs and video of the exact watch you are buying are available on request before purchase.'],
-      ['Are you an authorised dealer?', 'No. We are an independent retailer and are not affiliated with Rolex, Audemars Piguet, Richard Mille, Omega, Panerai or TAG Heuer. This is why we can offer discontinued and vintage references and many current models without a waiting list.'],
-      ['How do I pay?', 'Once you request an order, our concierge confirms availability and the final price, then arranges payment by bank wire or card through a secure payment link.']
-    ];
-    A.$('#faq-list').innerHTML = faq.map(function (f, i) { return '<div class="acc' + (i === 0 ? ' open' : '') + '"><button aria-expanded="' + (i === 0) + '">' + A.esc(f[0]) + '<i></i></button><div class="acc-body"><p>' + A.esc(f[1]) + '</p></div></div>'; }).join('');
-    A.$$('#faq-list .acc > button').forEach(function (b) { b.addEventListener('click', function () { var a = b.parentNode; a.classList.toggle('open'); b.setAttribute('aria-expanded', a.classList.contains('open')); }); });
-    A.$('#contact-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var body = 'Name: ' + A.$('#cf-name').value + '\nEmail: ' + A.$('#cf-email').value + '\nPhone: ' + A.$('#cf-phone').value + '\n\n' + A.$('#cf-msg').value;
-      location.href = 'mailto:' + S.email + '?subject=' + encodeURIComponent(A.$('#cf-subject').value) + '&body=' + encodeURIComponent(body);
-      A.toast('Your email app is opening with your message ready to send.');
-    });
-    if (location.hash === '#faq' || location.hash === '#sell') setTimeout(function () { var t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }, 50);
-  })();
-  </script>
+  <script src="assets/js/pages/content.js"></script>
+  <script src="assets/js/pages/contact.js"></script>
 </body>
 </html>

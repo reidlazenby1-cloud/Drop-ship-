@@ -5,27 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Image credits | Meridian</title>
   <meta name="description" content="Credits and licences for the photographs used on this site.">
-  <meta name="theme-color" content="#111112">
+  <meta name="theme-color" content="#f3f0ea">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/content.css">
 </head>
 <body data-page="credits">
   <a class="skip" href="#main">Skip to content</a>
   <div id="app-header"></div>
 
-  <main id="main">
-    <header class="page-head">
+  <main id="main" class="cx">
+    <header class="cx-hero is-light">
       <div class="wrap">
-        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Image credits</span></nav>
-        <div style="margin-top:28px"><span class="eyebrow">Photography</span></div>
-        <h1 class="display h2" style="margin-top:14px">Image credits</h1>
-        <p class="lede">Reference photographs on this site come from Wikimedia Commons and are used under the free licences listed below, which permit commercial use with attribution. They show the model, not the specific watch for sale; photographs of the exact watch are available on request. Watches without a photograph are shown as illustrations.</p>
+        <div class="cx-hero-meta">
+          <nav class="cx-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Image credits</span></nav>
+          <span class="cx-hide-sm">Photography &middot; Licences</span>
+        </div>
+        <div class="cx-hero-main">
+          <h1 class="display t-1 cx-title lines reveal"><span class="ln"><span>Image <em>credits.</em></span></span></h1>
+          <dl class="cx-tally reveal" style="--d:.2s" id="credit-tally"></dl>
+        </div>
+        <div class="cx-hero-foot">
+          <p class="cx-lede reveal" style="--d:.25s">Reference photographs on this site come from Wikimedia Commons and are used under the free licences listed below, which permit commercial use with attribution. They show the model, not the specific watch for sale; photographs of the exact watch are available on request. Watches without a photograph are shown as illustrations.</p>
+        </div>
       </div>
     </header>
-    <section class="section tight">
+
+    <section class="cx-sec tight">
       <div class="wrap">
-        <p class="form-note" id="credit-count" style="margin:0 0 28px"></p>
-        <div class="credit-grid" id="credit-grid"></div>
+        <dl class="cx-policy reveal">
+          <div><dt><span class="idx">01</span>Source</dt><dd>Wikimedia Commons, with the author credited for every photograph.</dd></div>
+          <div><dt><span class="idx">02</span>Licence</dt><dd>Free licences that permit commercial use with attribution, linked from each credit.</dd></div>
+          <div><dt><span class="idx">03</span>Subject</dt><dd>The model, not the specific watch for sale. Photographs of the exact watch are available on request.</dd></div>
+        </dl>
+
+        <p class="cx-count" id="credit-count"></p>
+        <div class="cx-credits" id="credit-grid"></div>
+
+        <div class="cx-credits-empty" id="credit-empty" hidden>
+          <div class="cx-credits-note">
+            <h2 class="display t-2">Drawn, <em>for now.</em></h2>
+            <p class="cx-body cx-muted">No licensed reference photographs are in use yet: every watch is currently shown as an illustration, drawn from its specification. Credits will appear here as photographs are added.</p>
+            <a class="link-arrow" href="shop.html">Browse the illustrated catalogue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></a>
+          </div>
+          <ul class="cx-plates" id="credit-plates"></ul>
+        </div>
       </div>
     </section>
   </main>
@@ -45,25 +69,7 @@
   <script src="assets/js/photos.js"></script>
   <script src="assets/js/app.js"></script>
   <script>App.boot();</script>
-  <script>
-  (function () {
-    var A = App, C = Catalog, esc = A.esc, P = window.PHOTOS || {}, byFile = {}, order = [];
-    Object.keys(P).forEach(function (id) {
-      P[id].forEach(function (ph) {
-        if (ph.supplier) return;
-        var k = ph.source || ph.src;
-        if (!byFile[k]) { byFile[k] = { ph: ph, used: [] }; order.push(k); }
-        if (C.byId[id]) byFile[k].used.push(C.byId[id]);
-      });
-    });
-    A.$('#credit-count').textContent = order.length ? order.length + ' licensed photograph' + (order.length === 1 ? '' : 's') + ' in use.' : 'No licensed reference photographs are in use yet: every watch is currently shown as an illustration.';
-    A.$('#credit-grid').innerHTML = order.map(function (k) {
-      var it = byFile[k], ph = it.ph;
-      return '<figure class="credit-card"><img src="' + esc(ph.thumb || ph.src) + '" alt="" loading="lazy"><figcaption><h3>' + esc((ph.title || '').replace(/\.(jpe?g|png|webp)$/i, '')) + '</h3>' +
-        '<p>' + A.credit(ph) + '</p>' +
-        '<p>Used for: ' + it.used.slice(0, 4).map(function (w) { return '<a href="' + A.watchUrl(w) + '">' + esc(A.brandOf(w).name + ' ' + w.ref) + '</a>'; }).join(', ') + (it.used.length > 4 ? ' and ' + (it.used.length - 4) + ' more' : '') + '</p></figcaption></figure>';
-    }).join('');
-  })();
-  </script>
+  <script src="assets/js/pages/content.js"></script>
+  <script src="assets/js/pages/credits.js"></script>
 </body>
 </html>

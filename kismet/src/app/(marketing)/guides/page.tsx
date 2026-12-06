@@ -46,7 +46,10 @@ export default function GuidesPage() {
       </ul>
 
       <section className="bg-ink-950 text-ink-50 relative mt-16 overflow-hidden rounded-[2rem] px-6 py-12 text-center sm:px-12">
-        <div aria-hidden className="bg-brand-600/30 absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full blur-3xl" />
+        <div
+          aria-hidden
+          className="bg-brand-600/30 absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full blur-3xl"
+        />
         <h2 className="font-display relative text-4xl leading-[1.05] font-semibold sm:text-5xl">
           Skip the guessing entirely.
         </h2>

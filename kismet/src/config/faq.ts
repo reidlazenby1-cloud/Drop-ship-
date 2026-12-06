@@ -4,7 +4,7 @@ import { brand } from '@/config/brand'
 export const FAQ: { q: string; a: string }[] = [
   {
     q: `Is ${brand.name} free?`,
-    a: `Yes. Creating a profile, seeing ${brand.signatureFeature} scores, liking, matching and messaging are free, with a daily allowance of likes. ${brand.premiumName} is an optional subscription that removes the cap and adds extras like seeing who liked you, a weekly boost, rewind and dealbreaker filters. Safety tools are free for everyone.`,
+    a: `Yes. Creating a profile, seeing ${brand.signatureFeature} scores, liking, matching and messaging are free, with a daily allowance of likes. ${brand.premiumName} is an optional subscription that removes the cap and adds extras like seeing who liked you, more daily picks, rewind and dealbreaker filters. ${brand.selectName} adds priority likes and a weekly boost. Safety tools are free for everyone.`,
   },
   {
     q: `What is ${brand.signatureFeature}?`,

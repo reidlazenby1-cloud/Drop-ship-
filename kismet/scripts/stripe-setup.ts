@@ -1,19 +1,21 @@
 /**
- * One-time (idempotent) Stripe setup for the premium membership (brand.premiumName).
+ * One-time (idempotent) Stripe setup for memberships (Plus and Select) and star and boost packs.
  *
  *   npm run stripe:setup                                              # product + prices + portal
  *   npm run stripe:setup -- --webhook-url https://yourdomain.com/api/stripe/webhook
  *
- * Creates (or reuses) the premium product and three recurring prices identified by lookup
- * keys (the app finds prices by lookup key, so you can change amounts later in Stripe without a
- * deploy), configures the customer portal (cancel at period end, switch plans, update card,
- * invoices), and optionally creates the webhook endpoint and prints its signing secret.
+ * Creates (or reuses) the Plus and Select products with their recurring prices, and the Stars and
+ * Boosts products with one-time pack prices, all identified by lookup keys (the app finds prices by
+ * lookup key, so you can change amounts later in Stripe without a deploy). Configures the customer
+ * portal (cancel at period end, switch plans and tiers, update card, invoices), and optionally creates
+ * the webhook endpoint and prints its signing secret.
  *
  * Uses STRIPE_SECRET_KEY from the environment. Run it once with your test key, once with live.
  */
 import Stripe from 'stripe'
 import { brand } from '../src/config/brand'
-import { PLAN_DEFAULTS, PLAN_KEYS } from '../src/config/plans'
+import { PLAN_DEFAULTS, PLAN_KEYS, formatMoney } from '../src/config/plans'
+import { PACK_DEFAULTS, PACK_KEYS, packLabel } from '../src/config/packs'
 
 const key = process.env.STRIPE_SECRET_KEY
 if (!key) {
@@ -30,47 +32,88 @@ const WEBHOOK_EVENTS: Stripe.WebhookEndpointCreateParams.EnabledEvent[] = [
   'customer.subscription.created',
   'customer.subscription.updated',
   'customer.subscription.deleted',
+  'checkout.session.async_payment_succeeded',
+  'charge.refunded',
 ]
 
 async function main() {
   const mode = key!.startsWith('sk_live') ? 'LIVE' : 'TEST'
   console.log(`Stripe ${mode} mode`)
 
-  // Product. Found by metadata rather than name, so renaming the brand later never creates a duplicate.
-  const products = await stripe.products.search({ query: "metadata['app_product']:'premium'" })
-  const product =
-    products.data[0] ??
-    (await stripe.products.create({
-      name: brand.premiumName,
-      description:
-        'See who likes you, unlimited likes, more stars every day, a weekly boost, rewind and dealbreaker filters.',
-      metadata: { app_product: 'premium' },
-    }))
-  console.log(`Product: ${product.id} (${product.name})`)
+  // Products are found by metadata rather than name, so renaming the brand never creates duplicates.
+  async function ensureProduct(appProduct: string, name: string, description: string) {
+    const found = await stripe.products.search({ query: `metadata['app_product']:'${appProduct}'` })
+    const product =
+      found.data[0] ?? (await stripe.products.create({ name, description, metadata: { app_product: appProduct } }))
+    console.log(`Product ${appProduct}: ${product.id} (${product.name})`)
+    return product
+  }
 
-  // Prices (by lookup key)
-  const existing = await stripe.prices.list({ lookup_keys: [...PLAN_KEYS], active: true, limit: 10 })
-  const prices: Stripe.Price[] = []
-  for (const lookupKey of PLAN_KEYS) {
+  // Prices are found by lookup key; amounts can be changed in Stripe later without a deploy.
+  // Stripe accepts at most 10 lookup keys per request.
+  const existing = {
+    data: [
+      ...(await stripe.prices.list({ lookup_keys: [...PLAN_KEYS], active: true, limit: 20 })).data,
+      ...(await stripe.prices.list({ lookup_keys: [...PACK_KEYS], active: true, limit: 20 })).data,
+    ],
+  }
+  async function ensurePrice(
+    product: Stripe.Product,
+    lookupKey: string,
+    amountCents: number,
+    nickname: string,
+    recurring?: { interval: 'month' | 'year'; interval_count: number },
+  ) {
     const found = existing.data.find((p) => p.lookup_key === lookupKey)
     if (found) {
-      prices.push(found)
       console.log(`Price ${lookupKey}: ${found.id} (exists)`)
-      continue
+      return found
     }
-    const plan = PLAN_DEFAULTS[lookupKey]
     const created = await stripe.prices.create({
       product: product.id,
       currency: 'usd',
-      unit_amount: plan.amountCents,
-      recurring: { interval: plan.interval, interval_count: plan.intervalCount },
+      unit_amount: amountCents,
+      ...(recurring ? { recurring } : {}),
       lookup_key: lookupKey,
       transfer_lookup_key: true,
-      nickname: `${brand.premiumName} · ${plan.label}`,
+      nickname,
       tax_behavior: 'exclusive',
     })
-    prices.push(created)
-    console.log(`Price ${lookupKey}: ${created.id} (created, $${(plan.amountCents / 100).toFixed(2)})`)
+    console.log(`Price ${lookupKey}: ${created.id} (created, ${formatMoney(amountCents)})`)
+    return created
+  }
+
+  const tiers = {
+    plus: await ensureProduct(
+      'premium',
+      brand.premiumName,
+      'See who likes you, unlimited likes, 5 stars a week, a monthly boost, rewind and dealbreaker filters.',
+    ),
+    select: await ensureProduct(
+      'select',
+      brand.selectName,
+      'Everything in Plus, with your likes seen first, 10 daily picks, 10 stars and a boost every week.',
+    ),
+  }
+  const prices: Stripe.Price[] = []
+  for (const lookupKey of PLAN_KEYS) {
+    const plan = PLAN_DEFAULTS[lookupKey]
+    const name = plan.tier === 'select' ? brand.selectName : brand.premiumName
+    prices.push(
+      await ensurePrice(tiers[plan.tier], lookupKey, plan.amountCents, `${name} · ${plan.label}`, {
+        interval: plan.interval,
+        interval_count: plan.intervalCount,
+      }),
+    )
+  }
+
+  const packProducts = {
+    star: await ensureProduct('stars', 'Stars', 'Stars put you first in their likes, with your note.'),
+    boost: await ensureProduct('boosts', 'Boosts', '30 minutes at the front of the line in your area.'),
+  }
+  for (const lookupKey of PACK_KEYS) {
+    const pack = PACK_DEFAULTS[lookupKey]
+    await ensurePrice(packProducts[pack.kind], lookupKey, pack.amountCents, packLabel(pack.kind, pack.quantity))
   }
 
   // Customer portal
@@ -90,7 +133,11 @@ async function main() {
       enabled: true,
       default_allowed_updates: ['price'],
       proration_behavior: 'create_prorations',
-      products: [{ product: product.id, prices: prices.map((p) => p.id) }],
+      // Members can switch between Plus and Select plans; changes are prorated.
+      products: (['plus', 'select'] as const).map((tier) => ({
+        product: tiers[tier].id,
+        prices: prices.filter((p) => p.product === tiers[tier].id).map((p) => p.id),
+      })),
     },
   }
   const businessProfile = {

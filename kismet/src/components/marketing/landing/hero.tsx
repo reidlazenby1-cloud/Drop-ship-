@@ -65,7 +65,7 @@ export function Hero() {
 
           <div
             aria-hidden
-            className="animate-float bg-brand-600 absolute -right-2 -bottom-4 max-w-[15rem] sm:-bottom-6 rounded-3xl rounded-br-md px-4 py-3 text-sm font-bold text-white shadow-2xl [--float-rotate:3deg] [animation-delay:-3s] sm:-right-6"
+            className="animate-float bg-brand-600 absolute -right-2 -bottom-4 max-w-[15rem] rounded-3xl rounded-br-md px-4 py-3 text-sm font-bold text-white shadow-2xl [--float-rotate:3deg] [animation-delay:-3s] sm:-right-6 sm:-bottom-6"
           >
             Tacos Thursday? I know a place with live music.
           </div>

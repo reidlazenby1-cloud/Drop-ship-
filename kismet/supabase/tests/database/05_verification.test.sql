@@ -130,9 +130,11 @@ reset role;
 select pg_temp.login((select id from ids where name = 'mod'));
 insert into out values ('queue', public.admin_verification_queue(10));
 reset role;
-select is(jsonb_array_length((select v from out where k = 'queue')), 1, 'the queue holds the submitted selfie');
-select is((select v -> 0 ->> 'display_name' from out where k = 'queue'), 'Wes', '...with who sent it');
-select is(jsonb_array_length((select v -> 0 -> 'photos' from out where k = 'queue')), 1, '...and their profile photos to compare');
+create temp table q as
+  select e as item from out, jsonb_array_elements(v) e where k = 'queue' and e ->> 'user_id' = (select id::text from ids where name = 'wes');
+select is((select count(*)::integer from q), 1, 'the queue holds the submitted selfie');
+select is((select item ->> 'display_name' from q), 'Wes', '...with who sent it');
+select is(jsonb_array_length((select item -> 'photos' from q)), 1, '...and their profile photos to compare');
 
 select pg_temp.login((select id from ids where name = 'mod'));
 select throws_ok(

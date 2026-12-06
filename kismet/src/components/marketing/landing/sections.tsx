@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Crown,
   Eye,
+  Gem,
   HeartHandshake,
   MapPin,
   MessageSquareLock,
@@ -16,8 +17,9 @@ import { VennIcon } from '@/components/brand/venn-icon'
 import { SamePageDemo } from '@/components/marketing/landing/same-page-demo'
 import { actionsCopy, brand } from '@/config/brand'
 import { FAQ } from '@/config/faq'
-import { formatMoney } from '@/config/plans'
+import { formatMoney, type Plan, type Tier } from '@/config/plans'
 import { getPlans } from '@/lib/server/billing'
+import { cn } from '@/lib/utils'
 
 const MARQUEE = [
   '💞 Looking for my person',
@@ -175,91 +177,149 @@ export function SamePageSection() {
   )
 }
 
-/** Free vs premium, priced from Stripe (cached), so the page never shows a stale price. */
+/** Free, Plus and Select, priced from Stripe (cached), so the page never shows a stale price. */
 export async function Pricing() {
   const { plans } = await getPlans()
-  const monthly = plans.find((p) => p.key === 'premium_monthly')
-  const cheapest = plans.reduce<(typeof plans)[number] | undefined>(
-    (best, p) => (!best || p.perMonthCents < best.perMonthCents ? p : best),
-    undefined,
-  )
+  const fromPrice = (tier: Tier) =>
+    plans
+      .filter((p) => p.tier === tier)
+      .reduce<Plan | undefined>((best, p) => (!best || p.perMonthCents < best.perMonthCents ? p : best), undefined)
+  const monthlyOf = (tier: Tier) =>
+    plans.find((p) => p.tier === tier && p.interval === 'month' && p.intervalCount === 1)
   const free = [
     `Full ${brand.signatureFeature} scores and reasons`,
-    'Free likes every day, plus stars',
+    '3 hand-picked matches every day',
+    'Free likes every day, and a star every week',
     'Likes with a comment on any photo or prompt',
-    'Unlimited messages with your matches',
+    'Unlimited messages and Verified badge',
     'Every safety tool. Safety is never a paid feature',
   ]
   const plus = [
     'See everyone who likes you',
     'Unlimited likes',
-    'More stars every day',
-    'A boost every week',
+    '6 daily picks and 5 stars a week',
+    'A boost every month',
     'Rewind your last swipe',
     'Dealbreaker filters: kids, drinking, smoking, minimum match',
   ]
+  const select = ['Your likes are seen first', '10 daily picks', '10 stars a week', 'A boost every week']
   return (
     <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
       <SectionHeading
         eyebrow="Pricing"
-        title="Free to date. Plus if you want more."
+        title="Free to date. More when you want it."
         intro="Everything you need to meet someone is free. Upgrade when you want to skip ahead."
       />
-      <div className="mt-12 grid gap-4 md:grid-cols-2">
+      <div className="mt-12 grid gap-4 lg:grid-cols-3">
         <div className="bg-card flex flex-col rounded-[2rem] border p-6 sm:p-8">
           <h3 className="text-2xl font-extrabold">{brand.name}</h3>
           <p className="mt-2">
             <span className="font-display text-5xl font-semibold">$0</span>
             <span className="text-muted-foreground ml-2 font-semibold">forever</span>
           </p>
+          <p className="text-muted-foreground mt-1 text-sm">No card needed.</p>
           <PerkList items={free} />
           <Button asChild size="lg" variant="outline" className="mt-8">
             <Link href="/signup">Join free</Link>
           </Button>
         </div>
-        <div className="dark bg-ink-950 text-ink-50 relative flex flex-col overflow-hidden rounded-[2rem] border border-white/10 p-6 sm:p-8">
-          <div
-            aria-hidden
-            className="bg-brand-600/30 pointer-events-none absolute -top-24 -right-24 size-72 rounded-full blur-3xl"
-          />
-          <h3 className="relative flex items-center gap-2 text-2xl font-extrabold">
-            <Crown className="text-brand-400 size-6" /> {brand.premiumName}
-          </h3>
-          {cheapest ? (
-            <p className="relative mt-2">
-              <span className="text-ink-300 mr-2 font-semibold">from</span>
-              <span className="font-display text-5xl font-semibold">
-                {formatMoney(cheapest.perMonthCents, cheapest.currency)}
-              </span>
-              <span className="text-ink-300 ml-1 font-semibold">/month</span>
-            </p>
-          ) : null}
-          {cheapest && monthly && cheapest.key !== monthly.key ? (
-            <p className="text-ink-300 relative mt-1 text-sm">
-              Billed {formatMoney(cheapest.amountCents, cheapest.currency)} per{' '}
-              {cheapest.interval === 'year' ? 'year' : `${cheapest.intervalCount} months`}, or{' '}
-              {formatMoney(monthly.amountCents, monthly.currency)} month to month. Cancel anytime.
-            </p>
-          ) : (
-            <p className="text-ink-300 relative mt-1 text-sm">Cancel anytime.</p>
-          )}
-          <p className="text-ink-200 relative mt-6 text-sm font-bold">Everything in free, plus:</p>
-          <PerkList items={plus} className="relative" />
-          <Button asChild size="lg" className="relative mt-8">
-            <Link href="/signup">Start free, upgrade anytime</Link>
-          </Button>
-        </div>
+        <TierCard
+          tier="plus"
+          name={brand.premiumName}
+          from={fromPrice('plus')}
+          monthly={monthlyOf('plus')}
+          lead="Everything in free, plus:"
+          items={plus}
+        />
+        <TierCard
+          tier="select"
+          name={brand.selectName}
+          from={fromPrice('select')}
+          monthly={monthlyOf('select')}
+          lead="Everything in Plus, and:"
+          items={select}
+        />
       </div>
+      <p className="text-muted-foreground mt-6 text-center text-sm">
+        Need one more chance this week? Stars and boosts are also sold in small packs, no membership needed.
+      </p>
     </section>
   )
 }
 
-function PerkList({ items, className }: { items: string[]; className?: string }) {
+function TierCard({
+  tier,
+  name,
+  from,
+  monthly,
+  lead,
+  items,
+}: {
+  tier: Tier
+  name: string
+  from: Plan | undefined
+  monthly: Plan | undefined
+  lead: string
+  items: string[]
+}) {
+  const gold = tier === 'select'
+  const Icon = gold ? Gem : Crown
+  return (
+    <div
+      className={cn(
+        'dark bg-ink-950 text-ink-50 relative flex flex-col overflow-hidden rounded-[2rem] border p-6 sm:p-8',
+        gold ? 'border-gold/30' : 'border-white/10',
+      )}
+    >
+      <div
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute -top-24 -right-24 size-72 rounded-full blur-3xl',
+          gold ? 'bg-gold/20' : 'bg-brand-600/30',
+        )}
+      />
+      <h3 className="relative flex items-center gap-2 text-2xl font-extrabold">
+        <Icon className={cn('size-6', gold ? 'text-gold' : 'text-brand-400')} /> {name}
+      </h3>
+      {from ? (
+        <p className="relative mt-2">
+          <span className="text-ink-300 mr-2 font-semibold">from</span>
+          <span className="font-display text-5xl font-semibold">{formatMoney(from.perMonthCents, from.currency)}</span>
+          <span className="text-ink-300 ml-1 font-semibold">/month</span>
+        </p>
+      ) : null}
+      {from && monthly && from.key !== monthly.key ? (
+        <p className="text-ink-300 relative mt-1 text-sm">
+          Billed {formatMoney(from.amountCents, from.currency)} per{' '}
+          {from.interval === 'year' ? 'year' : `${from.intervalCount} months`}, or{' '}
+          {formatMoney(monthly.amountCents, monthly.currency)} month to month. Cancel anytime.
+        </p>
+      ) : (
+        <p className="text-ink-300 relative mt-1 text-sm">Cancel anytime.</p>
+      )}
+      <p className="text-ink-200 relative mt-6 text-sm font-bold">{lead}</p>
+      <PerkList items={items} className="relative" iconClassName={gold ? 'text-gold' : undefined} />
+      <Button asChild size="lg" className={cn('relative mt-8', gold && 'bg-gold text-ink-950 hover:bg-gold/90')}>
+        <Link href="/signup">Start free, upgrade anytime</Link>
+      </Button>
+    </div>
+  )
+}
+
+function PerkList({
+  items,
+  className,
+  iconClassName,
+}: {
+  items: string[]
+  className?: string
+  iconClassName?: string
+}) {
   return (
     <ul className={`mt-6 grid flex-1 content-start gap-3 ${className ?? ''}`}>
       {items.map((item) => (
         <li key={item} className="flex gap-3">
-          <Check className="text-link mt-0.5 size-5 shrink-0" strokeWidth={2.6} aria-hidden />
+          <Check className={cn('text-link mt-0.5 size-5 shrink-0', iconClassName)} strokeWidth={2.6} aria-hidden />
           {item}
         </li>
       ))}

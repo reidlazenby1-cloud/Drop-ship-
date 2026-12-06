@@ -55,19 +55,27 @@ export function ConfigForm({ initial }: { initial: Config }) {
         disabled={pending}
       />
       <NumberSetting
-        label="Free stars per 24 hours"
-        value={config.free_daily_superlikes}
+        label="Free stars per week"
+        value={config.free_weekly_stars}
         min={0}
         max={50}
-        onSave={(v) => save({ free_daily_superlikes: v })}
+        onSave={(v) => save({ free_weekly_stars: v })}
         disabled={pending}
       />
       <NumberSetting
-        label={`${brand.premiumName} stars per 24 hours`}
-        value={config.premium_daily_superlikes}
+        label={`${brand.premiumName} stars per week`}
+        value={config.plus_weekly_stars}
         min={0}
-        max={50}
-        onSave={(v) => save({ premium_daily_superlikes: v })}
+        max={100}
+        onSave={(v) => save({ plus_weekly_stars: v })}
+        disabled={pending}
+      />
+      <NumberSetting
+        label={`${brand.selectName} stars per week`}
+        value={config.select_weekly_stars}
+        min={0}
+        max={100}
+        onSave={(v) => save({ select_weekly_stars: v })}
         disabled={pending}
       />
       <NumberSetting

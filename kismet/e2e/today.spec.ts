@@ -28,5 +28,6 @@ test("today's picks: three free picks, locked teasers open the paywall, liking m
   await expect(page.getByRole('button', { name: 'Like', exact: true })).toHaveCount(2)
 
   const { count } = await admin.from('daily_picks').select('*', { count: 'exact', head: true }).eq('user_id', me)
-  expect(count).toBe(6)
+  // All ten are stored up front, so upgrading later unlocks them without reshuffling the day.
+  expect(count).toBe(10)
 })

@@ -39,6 +39,7 @@ async function SettingsLoader() {
       pushOnLike={p.push_on_like}
       unit={p.distance_unit === 'km' ? 'km' : 'mi'}
       premium={entitlements.premium}
+      tier={entitlements.tier}
       subscription={entitlements.subscription}
     />
   )

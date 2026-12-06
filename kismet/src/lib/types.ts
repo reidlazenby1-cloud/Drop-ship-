@@ -57,10 +57,13 @@ export type ViewerSummary = {
   thumb_url: string | null
 }
 
-/** Daily allowances from app_config (admins can change them). */
-export type Allowances = { free_likes: number; free_superlikes: number; max_superlikes: number }
+/** Daily likes and weekly stars per tier, from app_config (admins can change them). */
+export type Allowances = { free_likes: number; free_stars: number; plus_stars: number; select_stars: number }
+
+export type MemberTier = 'free' | 'plus' | 'select'
 
 export type Entitlements = {
+  tier: MemberTier
   premium: boolean
   likes_limit: number | null
   likes_left: number | null
@@ -68,6 +71,9 @@ export type Entitlements = {
   superlikes_limit: number
   superlikes_left: number
   superlikes_reset_at: string | null
+  /** Purchased stars and boosts (also counted in superlikes_left). */
+  star_credits: number
+  boost_credits: number
   boost_active_until: string | null
   boost_available_at: string | null
   allowances: Allowances
@@ -96,6 +102,8 @@ export type LikeItem =
         | null
       created_at: string
       profile: ProfileCard
+      /** Sent by a Select member; these are sorted first. Not shown, so no one sees who pays. */
+      priority?: boolean
     }
   | { locked: true; action: 'like' | 'superlike'; created_at: string; blur: string | null }
 
@@ -126,6 +134,7 @@ export type DailyPicks = {
   day: string
   next_at: string
   premium: boolean
+  tier: MemberTier
   unlocked: number
   picks: DailyPick[]
   locked: LockedPick[]

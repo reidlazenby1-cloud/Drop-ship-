@@ -113,8 +113,9 @@ export async function updateConfigAction(config: {
   auto_approve_photos?: boolean
   show_demo_profiles?: boolean
   free_daily_likes?: number
-  free_daily_superlikes?: number
-  premium_daily_superlikes?: number
+  free_weekly_stars?: number
+  plus_weekly_stars?: number
+  select_weekly_stars?: number
   max_signups_per_minute?: number
 }): Promise<Result> {
   await requireAdmin()
@@ -148,6 +149,15 @@ export async function revokeVerificationAction(userId: string, reason: string): 
   await requireAdmin()
   const supabase = await createClient()
   const { error } = await supabase.rpc('admin_revoke_verification', { p_user: userId, p_reason: reason })
+  if (error) return { ok: false, error: friendlyError(error) }
+  revalidatePath(`/admin/users/${userId}`)
+  return { ok: true }
+}
+
+export async function grantCreditsAction(userId: string, kind: 'star' | 'boost', amount: number): Promise<Result> {
+  await requireAdmin()
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('admin_grant_credits', { p_user: userId, p_kind: kind, p_amount: amount })
   if (error) return { ok: false, error: friendlyError(error) }
   revalidatePath(`/admin/users/${userId}`)
   return { ok: true }

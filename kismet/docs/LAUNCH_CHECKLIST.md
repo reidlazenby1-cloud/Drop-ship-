@@ -25,7 +25,7 @@ Work through this before you invite real members. Items marked **(blocker)** mus
 - [ ] **(blocker)** Full journey tested on a real iPhone (Safari) and Android phone (Chrome): sign-up, onboarding, photos, discover, like, match, chat, report, block, Plus purchase, cancellation, account deletion.
 - [ ] PWA install tested on both platforms, including opening from the home screen.
 - [ ] Push notifications tested on both platforms (iPhone: from the Home Screen app): a like, a match and a message each arrive within seconds, and tapping one opens the right screen.
-- [ ] Daily limits reviewed in **Admin → Settings** (25 free likes, 1 free star, 5 Plus stars by default).
+- [ ] Limits reviewed in **Admin → Settings** (25 free likes a day; 1 free, 5 Plus and 10 Select stars a week by default).
 - [ ] Enough real members in your launch city that a new member sees good profiles on day one (see the README's playbook).
 - [ ] Optional: Google sign-in enabled (DEPLOY.md, step 8).
 
@@ -33,6 +33,8 @@ Work through this before you invite real members. Items marked **(blocker)** mus
 
 - [ ] **(blocker)** Stripe in live mode: `npm run stripe:setup` run with the live key, and the live `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` set in Vercel.
 - [ ] **(blocker)** One real purchase made and refunded on production, and the webhook delivery shows 200 in Stripe.
+- [ ] **(blocker)** One star pack bought on production: the stars appear on the success page, and a full refund in Stripe takes them back.
+- [ ] A Plus member upgraded to Select through the confirm screen, and the prorated invoice looks right.
 - [ ] Stripe Tax decided with your accountant (`STRIPE_AUTOMATIC_TAX=true` once registrations are set up).
 - [ ] Refund policy written and linked from the terms; Stripe branding and receipts set.
 - [ ] Stripe Radar left on, and email alerts set for disputes.

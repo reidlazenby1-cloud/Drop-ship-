@@ -1,16 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import type Stripe from 'stripe'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { getStripe, syncSubscription } from '@/lib/server/billing'
+import { getStripe, grantPackFromSession, reversePackForPaymentIntent, syncSubscription } from '@/lib/server/billing'
 import { optionalServerEnv } from '@/lib/env'
 
 /**
  * Stripe webhook. Verifies the signature against the raw body, records each event id once (Stripe
  * retries; we never double-process), and mirrors subscription state into the database. If handling
- * fails, the event id is released and a 500 tells Stripe to retry.
+ * fails, the event id is released and a 500 tells Stripe to retry. Pack purchases are credited to the
+ * ledger keyed on the Checkout session, so they are granted once however often Stripe retries.
  *
- * Subscribe the endpoint to: checkout.session.completed, customer.subscription.created,
- * customer.subscription.updated, customer.subscription.deleted.
+ * Subscribe the endpoint to: checkout.session.completed, checkout.session.async_payment_succeeded,
+ * customer.subscription.created, customer.subscription.updated, customer.subscription.deleted,
+ * charge.refunded.
  */
 export async function POST(request: NextRequest) {
   const client = getStripe()
@@ -41,6 +43,18 @@ export async function POST(request: NextRequest) {
         const userId = session.client_reference_id ?? session.metadata?.user_id
         const customer = typeof session.customer === 'string' ? session.customer : session.customer?.id
         if (userId && customer) await admin.rpc('set_stripe_customer', { p_user: userId, p_customer: customer })
+        // Card payments are paid by now; bank debits finish later (async_payment_succeeded).
+        await grantPackFromSession(session)
+        break
+      }
+      case 'checkout.session.async_payment_succeeded':
+        await grantPackFromSession(event.data.object)
+        break
+      case 'charge.refunded': {
+        const charge = event.data.object
+        const intent = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id
+        // Only full refunds take credits back; partial refunds are goodwill.
+        if (intent && charge.refunded) await reversePackForPaymentIntent(client, intent)
         break
       }
       case 'customer.subscription.created':

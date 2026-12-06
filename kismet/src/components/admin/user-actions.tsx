@@ -4,7 +4,12 @@ import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { grantPremiumAction, revokeVerificationAction, setUserStatusAction } from '@/app/admin/actions'
+import {
+  grantCreditsAction,
+  grantPremiumAction,
+  revokeVerificationAction,
+  setUserStatusAction,
+} from '@/app/admin/actions'
 import { brand } from '@/config/brand'
 
 export function UserActions({
@@ -136,6 +141,29 @@ export function UserActions({
         >
           Remove
         </Button>
+      </div>
+
+      <p className="text-muted-foreground mt-2 text-xs font-bold tracking-widest uppercase">Goodwill credits</p>
+      <p className="text-muted-foreground text-xs">
+        Added to their balance and logged in the audit trail. They never expire.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ['star', 5, '+5 stars'],
+            ['boost', 1, '+1 boost'],
+          ] as const
+        ).map(([kind, amount, label]) => (
+          <Button
+            key={kind}
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() => run(`${label.slice(1)} added.`, () => grantCreditsAction(userId, kind, amount))}
+          >
+            {label}
+          </Button>
+        ))}
       </div>
     </div>
   )

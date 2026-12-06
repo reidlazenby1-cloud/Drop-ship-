@@ -97,9 +97,14 @@ Do this in **test mode** first; you'll repeat it in live mode at the end.
    ```
 
    It's safe to run again: it reuses what already exists. It creates:
-   - the **Kismet Plus** product with prices `premium_monthly` ($19.99), `premium_quarterly` ($44.97 every 3 months) and `premium_annual` ($119.88 a year), found by lookup key so you can change amounts in Stripe later without a deploy;
-   - a **customer portal** configuration (cancel at period end, switch plans, update card, invoices);
-   - a **webhook endpoint** for `checkout.session.completed` and `customer.subscription.created/updated/deleted`. It prints the endpoint's **signing secret** (`whsec_...`); save it as `STRIPE_WEBHOOK_SECRET`.
+   - the **Kismet Plus** product with prices `premium_monthly` ($19.99), `premium_semiannual` ($79.99 every 6 months), `premium_quarterly` ($44.97 every 3 months) and `premium_annual` ($119.88 a year);
+   - the **Kismet Select** product with `select_monthly` ($39.99) and `select_semiannual` ($159.99 every 6 months);
+   - **Stars** and **Boosts** products with one-time pack prices (`stars_3`, `stars_12`, `stars_30`, `boosts_1`, `boosts_3`, `boosts_10`);
+   - all found by lookup key, so you can change amounts in Stripe later without a deploy (keep the keys; Select keys must start with `select_`);
+   - a **customer portal** configuration (cancel at period end, switch plans and between Plus and Select with proration, update card, invoices);
+   - a **webhook endpoint** for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.created/updated/deleted` and `charge.refunded`. It prints the endpoint's **signing secret** (`whsec_...`); save it as `STRIPE_WEBHOOK_SECRET`.
+
+   Already set up from an earlier version? Rerun the script to add the new products and prices, and add the two new events (`checkout.session.async_payment_succeeded`, `charge.refunded`) to your existing webhook endpoint in the Stripe dashboard.
 
 3. Optional: **Settings → Branding** (logo, `#e11d52`) so checkout and receipts look like Kismet, and **Tax** if you need to collect sales tax (then set `STRIPE_AUTOMATIC_TAX=true`).
 

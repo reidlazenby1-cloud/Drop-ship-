@@ -40,7 +40,9 @@ export function AuthShell({
           <Logo />
         </Link>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-          <h1 className="font-display text-[2.6rem] leading-[1.04] font-semibold text-balance sm:text-5xl">{headline}</h1>
+          <h1 className="font-display text-[2.6rem] leading-[1.04] font-semibold text-balance sm:text-5xl">
+            {headline}
+          </h1>
           {sub ? <p className="text-muted-foreground mt-3 text-base">{sub}</p> : null}
           <div className="mt-8">{children}</div>
         </div>

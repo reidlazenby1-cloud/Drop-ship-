@@ -60,7 +60,9 @@ function Block({ block }: { block: GuideBlock }) {
               <p className="text-foreground mt-2 font-semibold">{block.strong}</p>
             </div>
           </div>
-          <figcaption className="border-border text-muted-foreground border-t px-5 py-3 text-sm">{block.why}</figcaption>
+          <figcaption className="border-border text-muted-foreground border-t px-5 py-3 text-sm">
+            {block.why}
+          </figcaption>
         </figure>
       )
     case 'tip':

@@ -51,7 +51,10 @@ export const GUIDES: Guide[] = [
               'Skip heavy filters, mirror selfies in a messy room and photos where someone has been cropped out.',
             ],
           },
-          { type: 'tip', text: 'Ask a friend to pick your first photo. People are surprisingly bad at choosing their own.' },
+          {
+            type: 'tip',
+            text: 'Ask a friend to pick your first photo. People are surprisingly bad at choosing their own.',
+          },
         ],
       },
       {

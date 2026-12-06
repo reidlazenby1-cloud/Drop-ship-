@@ -50,8 +50,7 @@ export default function GuidelinesPage() {
       <Section title="3. Keep it clean">
         <ul>
           <li>
-            No nudity or sexually explicit photos. Swimwear is fine in an appropriate context, like the beach or a
-            pool.
+            No nudity or sexually explicit photos. Swimwear is fine in an appropriate context, like the beach or a pool.
           </li>
           <li>
             No unsolicited sexual messages or photos. Openers are filtered until the other person replies, and photos

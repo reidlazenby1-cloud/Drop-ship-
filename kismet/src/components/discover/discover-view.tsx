@@ -166,6 +166,7 @@ export function DiscoverView(props: Props) {
     if (result.status === 'ok' && result.profile) {
       restore(result.profile)
       if (result.action === 'like') setEnt((e) => (e.likes_left === null ? e : { ...e, likes_left: e.likes_left + 1 }))
+      if (result.action === 'superlike') setEnt((e) => ({ ...e, superlikes_left: e.superlikes_left + 1 }))
       toast.success('Rewound. Take another look.')
     } else if (result.status === 'already_matched') {
       toast.message("That one turned into a match. Can't take it back now.")
@@ -174,8 +175,15 @@ export function DiscoverView(props: Props) {
     }
   }
 
+  const boostActive = Boolean(ent.boost_active_until && new Date(ent.boost_active_until) > new Date())
+
   const boost = async () => {
-    if (!ent.premium) {
+    if (boostActive && ent.boost_active_until) {
+      toast.message(`You're boosted for ${formatCountdown(ent.boost_active_until)} more.`)
+      return
+    }
+    // Free members without purchased boosts go straight to the offer (no round trip).
+    if (ent.tier === 'free' && ent.boost_credits === 0) {
       setPaywall({ reason: 'boost' })
       return
     }
@@ -184,12 +192,18 @@ export function DiscoverView(props: Props) {
       toast.error(friendlyError(error))
       return
     }
-    const result = data as { status: string; ends_at?: string; available_at?: string }
+    const result = data as { status: string; ends_at?: string; available_at?: string; source?: string }
     if (result.status === 'ok' || result.status === 'active') {
-      setEnt((e) => ({ ...e, boost_active_until: result.ends_at ?? e.boost_active_until }))
+      setEnt((e) => ({
+        ...e,
+        boost_active_until: result.ends_at ?? e.boost_active_until,
+        boost_credits: result.source === 'credit' ? Math.max(0, e.boost_credits - 1) : e.boost_credits,
+        boost_available_at: result.source === 'included' ? null : e.boost_available_at,
+      }))
       toast.success("You're boosted. You'll be first in line nearby for 30 minutes.")
-    } else if (result.status === 'cooldown' && result.available_at) {
-      toast.message(`Next boost unlocks in ${formatCountdown(result.available_at)}.`)
+    } else {
+      // Included boost on cooldown and no purchased boosts left.
+      setPaywall({ reason: 'boost', resetsAt: result.available_at ?? null })
     }
   }
 
@@ -210,7 +224,6 @@ export function DiscoverView(props: Props) {
   }
 
   const top = deck[0]
-  const boostActive = Boolean(ent.boost_active_until && new Date(ent.boost_active_until) > new Date())
 
   return (
     <div className="flex h-[calc(100dvh-4.5rem-env(safe-area-inset-bottom))] flex-col lg:h-dvh">
@@ -397,6 +410,7 @@ export function DiscoverView(props: Props) {
         reason={paywall?.reason ?? null}
         resetsAt={paywall?.resetsAt}
         allowances={ent.allowances}
+        tier={ent.tier}
         onClose={() => setPaywall(null)}
       />
 

@@ -53,6 +53,7 @@ export function SettingsView(props: {
   pushOnLike: boolean
   unit: 'mi' | 'km'
   premium: boolean
+  tier: Entitlements['tier']
   subscription: Entitlements['subscription']
 }) {
   const supabase = getSupabaseBrowser()
@@ -84,10 +85,10 @@ export function SettingsView(props: {
     <div className="mx-auto w-full max-w-2xl px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-16 lg:px-8 lg:pt-6">
       <h1 className="font-display text-4xl leading-none font-semibold">Settings</h1>
 
-      <Group title={brand.premiumName}>
+      <Group title="Membership">
         {props.premium ? (
           <Row
-            title="Your membership"
+            title={props.tier === 'select' ? brand.selectName : brand.premiumName}
             hint={
               props.subscription?.current_period_end
                 ? `${props.subscription.cancel_at_period_end ? 'Ends' : 'Renews'} ${new Date(props.subscription.current_period_end).toLocaleDateString()}`
@@ -106,7 +107,7 @@ export function SettingsView(props: {
               <Crown className="text-link size-5" />
               <span>
                 <span className="block font-bold">Upgrade to {brand.premiumName}</span>
-                <span className="text-muted-foreground text-sm">See who liked you, unlimited likes, weekly boost</span>
+                <span className="text-muted-foreground text-sm">See who likes you, unlimited likes, daily picks</span>
               </span>
             </span>
             <ChevronRight className="text-muted-foreground size-5" />

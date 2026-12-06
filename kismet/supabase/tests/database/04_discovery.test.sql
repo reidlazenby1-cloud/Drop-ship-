@@ -166,7 +166,7 @@ select ok(
 select is((select p -> 'picks' from picks2), (select p -> 'picks' from picks1), 'picks are fixed for the day');
 select is(
   (select count(*)::integer from public.daily_picks where user_id = (select id from ids where name = 'viewer')),
-  6, 'six picks are stored once per day'
+  10, 'ten picks are stored once per day (enough for any tier)'
 );
 select is(
   (select count(*)::integer from public.impressions where viewer_id = (select id from ids where name = 'viewer') and source = 'picks'),
@@ -180,7 +180,16 @@ select pg_temp.login((select id from ids where name = 'viewer'));
 create temp table picks3 as select public.get_daily_picks() as p;
 reset role;
 select is(jsonb_array_length((select p -> 'picks' from picks3)), 6, 'Plus members see all 6 picks');
-select is(jsonb_array_length((select p -> 'locked' from picks3)), 0, '...with nothing locked');
+select is(jsonb_array_length((select p -> 'locked' from picks3)), 4, '...and see 4 more teased for Select');
+
+-- Select unlocks all ten.
+update public.subscriptions set plan = 'select_monthly' where user_id = (select id from ids where name = 'viewer');
+select pg_temp.login((select id from ids where name = 'viewer'));
+create temp table picks3b as select public.get_daily_picks() as p;
+reset role;
+select is(jsonb_array_length((select p -> 'picks' from picks3b)), 10, 'Select members see all 10 picks');
+select is(jsonb_array_length((select p -> 'locked' from picks3b)), 0, '...with nothing locked');
+select is((select p ->> 'tier' from picks3b), 'select', '...and know their tier');
 
 -- Liking a pick shows up on the pick.
 select pg_temp.login((select id from ids where name = 'viewer'));

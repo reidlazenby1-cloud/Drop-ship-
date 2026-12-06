@@ -10,7 +10,9 @@ test('likes page: free members see blurred likes, premium members match instantl
   const likers = await demoIds('man', 'woman', 3)
   expect(likers.length).toBeGreaterThan(0)
   for (const liker of likers) {
-    await admin.from('swipes').insert({ swiper_id: liker, target_id: me, action: 'like', comment: 'Your Sunday sounds perfect' })
+    await admin
+      .from('swipes')
+      .insert({ swiper_id: liker, target_id: me, action: 'like', comment: 'Your Sunday sounds perfect' })
   }
 
   await signInWithEmail(page, email, '/likes')

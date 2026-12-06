@@ -5,6 +5,8 @@
 export const brand = {
   name: 'Kismet',
   premiumName: 'Kismet Plus',
+  /** The top tier: priority likes, more daily picks, a weekly boost. */
+  selectName: 'Kismet Select',
   tagline: 'Dating without the guesswork.',
   shortPitch: 'See what they want before you match.',
   description:

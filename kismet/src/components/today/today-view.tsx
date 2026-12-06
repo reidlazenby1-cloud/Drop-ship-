@@ -22,6 +22,7 @@ import type {
   DailyPicks,
   Entitlements,
   LockedPick,
+  MemberTier,
   ProfileCard,
   SwipeResult,
   ViewerSummary,
@@ -168,7 +169,11 @@ export function TodayView(props: {
               transition={{ ...spring, delay: picks.length * 0.06 }}
               className="sm:col-span-2 lg:col-span-3"
             >
-              <LockedPicks locked={props.initial.locked} onUnlock={() => setPaywall({ reason: 'picks' })} />
+              <LockedPicks
+                locked={props.initial.locked}
+                tier={ent.tier}
+                onUnlock={() => setPaywall({ reason: 'picks' })}
+              />
             </motion.li>
           ) : null}
         </ol>
@@ -197,6 +202,7 @@ export function TodayView(props: {
         reason={paywall?.reason ?? null}
         resetsAt={paywall?.resetsAt}
         allowances={ent.allowances}
+        tier={ent.tier}
         onClose={() => setPaywall(null)}
       />
     </div>
@@ -358,7 +364,7 @@ function GlassButton({
   )
 }
 
-function LockedPicks({ locked, onUnlock }: { locked: LockedPick[]; onUnlock: () => void }) {
+function LockedPicks({ locked, tier, onUnlock }: { locked: LockedPick[]; tier: MemberTier; onUnlock: () => void }) {
   return (
     <section className="border-border bg-card relative overflow-hidden rounded-[2rem] border p-5 sm:p-6">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -389,11 +395,16 @@ function LockedPicks({ locked, onUnlock }: { locked: LockedPick[]; onUnlock: () 
             Scores like {Math.max(...locked.map((l) => l.score))} are waiting.
           </p>
           <p className="text-muted-foreground mt-1 text-sm">
-            {brand.premiumName} shows all six picks every day, and everyone who already likes you.
+            {tier === 'plus'
+              ? `${brand.selectName} shows all ten picks every day, and puts your likes first in line.`
+              : `${brand.premiumName} shows six picks a day and everyone who already likes you. ${brand.selectName} shows all ten.`}
           </p>
         </div>
-        <Button onClick={onUnlock} className="shrink-0">
-          Unlock picks
+        <Button
+          onClick={onUnlock}
+          className={cn('shrink-0', tier === 'plus' && 'bg-gold text-ink-950 hover:bg-gold/90')}
+        >
+          {tier === 'plus' ? 'Go Select' : 'Unlock picks'}
         </Button>
       </div>
     </section>

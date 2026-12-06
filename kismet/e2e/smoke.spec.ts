@@ -11,7 +11,7 @@ async function horizontalOverflow(page: Page) {
  * The sandbox has a placeholder Stripe key and no route to Stripe, so the paywall logs that it fell back to list
  * prices (the dev server forwards server logs to the browser). That path is expected here and covered by premium.spec.
  */
-const EXPECTED = ['[billing] could not load prices']
+const EXPECTED = ['[billing] could not load prices', '[billing] could not load packs']
 
 /** Every signed-in screen renders without console errors, hydration mismatches, prerender insights or sideways scroll. */
 test('app screens render cleanly', async ({ page }) => {
@@ -27,7 +27,9 @@ test('app screens render cleanly', async ({ page }) => {
   const other = await createMember({ email: uniqueEmail('smokeb'), name: 'Leo', gender: 'man', showMe: ['woman'] })
   const [lo, hi] = me < other ? [me, other] : [other, me]
   const { data: match } = await admin.from('matches').insert({ user_a: lo, user_b: hi }).select('id').single()
-  await admin.from('messages').insert({ match_id: match!.id, kind: 'text', sender_id: other, body: 'Coffee this week?' })
+  await admin
+    .from('messages')
+    .insert({ match_id: match!.id, kind: 'text', sender_id: other, body: 'Coffee this week?' })
 
   await signInWithEmail(page, email, '/discover')
   for (const path of [

@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from 'next/cache'
 import { optionalServerEnv } from '@/lib/env'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { PLAN_DEFAULTS, PLAN_KEYS, withSavings, type Plan, type PlanKey } from '@/config/plans'
+import { PACK_DEFAULTS, PACK_KEYS, isPackKey, type Pack } from '@/config/packs'
 import { brand } from '@/config/brand'
 
 let stripe: Stripe | null = null
@@ -28,7 +29,7 @@ export async function getPlans(): Promise<{ plans: Plan[]; live: boolean }> {
     try {
       // The paywall waits on this, so fail fast and fall back instead of hanging on a Stripe outage.
       const { data } = await client.prices.list(
-        { lookup_keys: [...PLAN_KEYS], active: true, limit: 10 },
+        { lookup_keys: [...PLAN_KEYS], active: true, limit: 20 },
         { timeout: 5000, maxNetworkRetries: 1 },
       )
       const plans = PLAN_KEYS.flatMap((key) => {
@@ -40,8 +41,10 @@ export async function getPlans(): Promise<{ plans: Plan[]; live: boolean }> {
         return [
           {
             key,
+            tier: PLAN_DEFAULTS[key].tier,
             label: PLAN_DEFAULTS[key].label,
             badge: PLAN_DEFAULTS[key].badge,
+            featured: PLAN_DEFAULTS[key].featured,
             priceId: price.id,
             amountCents: price.unit_amount,
             currency: price.currency,
@@ -65,8 +68,10 @@ export async function getPlans(): Promise<{ plans: Plan[]; live: boolean }> {
     plans: withSavings(
       PLAN_KEYS.map((key) => ({
         key,
+        tier: PLAN_DEFAULTS[key].tier,
         label: PLAN_DEFAULTS[key].label,
         badge: PLAN_DEFAULTS[key].badge,
+        featured: PLAN_DEFAULTS[key].featured,
         priceId: null,
         amountCents: PLAN_DEFAULTS[key].amountCents,
         currency: 'usd',
@@ -75,6 +80,77 @@ export async function getPlans(): Promise<{ plans: Plan[]; live: boolean }> {
       })),
     ),
   }
+}
+
+/** Star and boost packs from Stripe by lookup key (cached like plans), falling back to list prices. */
+export async function getPacks(): Promise<{ packs: Pack[]; live: boolean }> {
+  'use cache'
+  cacheTag('plans')
+  const toPack = (key: (typeof PACK_KEYS)[number], amountCents: number, currency: string, priceId: string | null) => {
+    const d = PACK_DEFAULTS[key]
+    return {
+      key,
+      kind: d.kind,
+      quantity: d.quantity,
+      badge: d.badge,
+      priceId,
+      amountCents,
+      currency,
+      eachCents: Math.round(amountCents / d.quantity),
+    }
+  }
+  const client = getStripe()
+  if (client) {
+    try {
+      const { data } = await client.prices.list(
+        { lookup_keys: [...PACK_KEYS], active: true, limit: 20 },
+        { timeout: 5000, maxNetworkRetries: 1 },
+      )
+      const packs = PACK_KEYS.flatMap((key) => {
+        const price = data.find((p) => p.lookup_key === key)
+        if (!price?.unit_amount || price.recurring) return []
+        return [toPack(key, price.unit_amount, price.currency, price.id)]
+      })
+      if (packs.length) {
+        cacheLife('hours')
+        return { packs, live: true }
+      }
+    } catch (error) {
+      console.error('[billing] could not load packs:', error instanceof Error ? error.message : error)
+    }
+  }
+  cacheLife('minutes')
+  return { live: false, packs: PACK_KEYS.map((key) => toPack(key, PACK_DEFAULTS[key].amountCents, 'usd', null)) }
+}
+
+/**
+ * Credits a paid pack to the buyer. Keyed on the Checkout session, so the webhook (and its retries)
+ * and the success page can all call it and the pack is granted exactly once.
+ */
+export async function grantPackFromSession(session: Stripe.Checkout.Session) {
+  if (session.mode !== 'payment' || session.payment_status !== 'paid') return null
+  const userId = session.client_reference_id ?? session.metadata?.user_id
+  const pack = session.metadata?.pack
+  if (!userId || !isPackKey(pack)) return null
+  const { kind, quantity } = PACK_DEFAULTS[pack]
+  const { data, error } = await createAdminClient().rpc('grant_credits', {
+    p_user: userId,
+    p_kind: kind,
+    p_amount: quantity,
+    p_ref: session.id,
+  })
+  if (error) throw error
+  return { userId, pack, kind, quantity, ...(data as { granted: boolean; balance: number }) }
+}
+
+/** A refunded pack takes back whatever of it is still unspent. */
+export async function reversePackForPaymentIntent(client: Stripe, paymentIntent: string) {
+  const sessions = await client.checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 })
+  const session = sessions.data[0]
+  if (!session || session.mode !== 'payment') return 0
+  const { data, error } = await createAdminClient().rpc('reverse_credits', { p_ref: session.id })
+  if (error) throw error
+  return (data as number) ?? 0
 }
 
 export function isPlanKey(value: unknown): value is PlanKey {

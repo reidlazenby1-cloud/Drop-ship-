@@ -16,14 +16,32 @@ const admin1 = require('cities.json/admin1.json')
 const admin1Names = new Map(admin1.map((a) => [a.code, a.name]))
 const countryNames = new Intl.DisplayNames(['en'], { type: 'region' })
 
-const CA = { '01': 'AB', '02': 'BC', '03': 'MB', '04': 'NB', '05': 'NL', '07': 'NS', '08': 'ON', '09': 'PE', '10': 'QC', '11': 'SK', '12': 'YT', '13': 'NT', '14': 'NU' }
+const CA = {
+  '01': 'AB',
+  '02': 'BC',
+  '03': 'MB',
+  '04': 'NB',
+  '05': 'NL',
+  '07': 'NS',
+  '08': 'ON',
+  '09': 'PE',
+  10: 'QC',
+  11: 'SK',
+  12: 'YT',
+  13: 'NT',
+  14: 'NU',
+}
 const AU = { '01': 'ACT', '02': 'NSW', '03': 'NT', '04': 'QLD', '05': 'SA', '06': 'TAS', '07': 'VIC', '08': 'WA' }
 const GB = { ENG: 'England', NIR: 'Northern Ireland', SCT: 'Scotland', WLS: 'Wales' }
 const LOCAL_MARKETS = new Set(['US', 'CA', 'GB', 'AU', 'IE', 'NZ'])
 // Only populated places, skip sections/abandoned/historical features.
 const OK_FEATURES = new Set(['PPL', 'PPLA', 'PPLA2', 'PPLA3', 'PPLA4', 'PPLA5', 'PPLC', 'PPLG', 'PPLS', 'PPLF', 'PPLR'])
 
-const ascii = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[’']/g, "'")
+const ascii = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/[’']/g, "'")
 const q = (s) => (s == null ? 'null' : `'${String(s).replace(/'/g, "''")}'`)
 
 const rows = []

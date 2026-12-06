@@ -38,10 +38,11 @@ export type Database = {
         Row: {
           auto_approve_photos: boolean
           free_daily_likes: number
-          free_daily_superlikes: number
+          free_weekly_stars: number
           id: number
           max_signups_per_minute: number
-          premium_daily_superlikes: number
+          plus_weekly_stars: number
+          select_weekly_stars: number
           show_demo_profiles: boolean
           updated_at: string
           updated_by: string | null
@@ -50,10 +51,11 @@ export type Database = {
         Insert: {
           auto_approve_photos?: boolean
           free_daily_likes?: number
-          free_daily_superlikes?: number
+          free_weekly_stars?: number
           id?: number
           max_signups_per_minute?: number
-          premium_daily_superlikes?: number
+          plus_weekly_stars?: number
+          select_weekly_stars?: number
           show_demo_profiles?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -61,10 +63,11 @@ export type Database = {
         Update: {
           auto_approve_photos?: boolean
           free_daily_likes?: number
-          free_daily_superlikes?: number
+          free_weekly_stars?: number
           id?: number
           max_signups_per_minute?: number
-          premium_daily_superlikes?: number
+          plus_weekly_stars?: number
+          select_weekly_stars?: number
           show_demo_profiles?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -109,6 +112,7 @@ export type Database = {
         Row: {
           ends_at: string
           id: string
+          source: string
           started_at: string
           user_id: string
         }
@@ -116,12 +120,14 @@ export type Database = {
         Insert: {
           ends_at: string
           id?: string
+          source?: string
           started_at?: string
           user_id: string
         }
         Update: {
           ends_at?: string
           id?: string
+          source?: string
           started_at?: string
           user_id?: string
         }
@@ -180,6 +186,45 @@ export type Database = {
           search_name?: string
         }
         Relationships: []
+      }
+      credit_ledger: {
+        Row: {
+          created_at: string
+          delta: number
+          id: number
+          kind: string
+          reason: string
+          ref: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          delta: number
+          id?: never
+          kind: string
+          reason: string
+          ref?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          id?: never
+          kind?: string
+          reason?: string
+          ref?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'credit_ledger_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       daily_picks: {
         Row: {
@@ -1053,6 +1098,7 @@ export type Database = {
           liked_photo_id: string | null
           liked_prompt_id: string | null
           liked_snapshot: Json | null
+          paid_star: boolean
           swiper_id: string
           target_id: string
         }
@@ -1064,6 +1110,7 @@ export type Database = {
           liked_photo_id?: string | null
           liked_prompt_id?: string | null
           liked_snapshot?: Json | null
+          paid_star?: boolean
           swiper_id: string
           target_id: string
         }
@@ -1074,6 +1121,7 @@ export type Database = {
           liked_photo_id?: string | null
           liked_prompt_id?: string | null
           liked_snapshot?: Json | null
+          paid_star?: boolean
           swiper_id?: string
           target_id?: string
         }
@@ -1188,6 +1236,7 @@ export type Database = {
       ack_first_match_safety: { Args: Record<PropertyKey, never>; Returns: undefined }
       activate_boost: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_get_user: { Args: { p_user: string }; Returns: Json }
+      admin_grant_credits: { Args: { p_amount: number; p_kind: string; p_user: string }; Returns: number }
       admin_grant_premium: { Args: { p_days: number; p_user: string }; Returns: string }
       admin_metrics: { Args: { p_days?: number }; Returns: Json }
       admin_photo_queue: { Args: { p_limit?: number }; Returns: Json }
@@ -1225,10 +1274,11 @@ export type Database = {
         Returns: {
           auto_approve_photos: boolean
           free_daily_likes: number
-          free_daily_superlikes: number
+          free_weekly_stars: number
           id: number
           max_signups_per_minute: number
-          premium_daily_superlikes: number
+          plus_weekly_stars: number
+          select_weekly_stars: number
           show_demo_profiles: boolean
           updated_at: string
           updated_by: string | null
@@ -1289,6 +1339,7 @@ export type Database = {
       get_unread_counts: { Args: Record<PropertyKey, never>; Returns: Json }
       get_verification: { Args: Record<PropertyKey, never>; Returns: Json }
       goal_index: { Args: { p_goal: Database['public']['Enums']['relationship_goal'] }; Returns: number }
+      grant_credits: { Args: { p_amount: number; p_kind: string; p_ref: string; p_user: string }; Returns: Json }
       habit_fit: {
         Args: { p_a: Database['public']['Enums']['habit']; p_b: Database['public']['Enums']['habit'] }
         Returns: number
@@ -1301,6 +1352,7 @@ export type Database = {
       kids_stance: { Args: { p_kids: Database['public']['Enums']['kids_plan'] }; Returns: number }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       mark_read: { Args: { p_match_id: string }; Returns: number }
+      member_tier: { Args: { p_user: string }; Returns: string }
       moderation_text: { Args: { p_text: string }; Returns: string }
       nearest_city: {
         Args: { p_lat: number; p_lng: number }
@@ -1363,6 +1415,7 @@ export type Database = {
         }
         Returns: string
       }
+      reverse_credits: { Args: { p_ref: string }; Returns: number }
       rewind_last_swipe: { Args: Record<PropertyKey, never>; Returns: Json }
       save_basics: { Args: { p_birthdate: string; p_display_name: string }; Returns: string }
       save_identity: {

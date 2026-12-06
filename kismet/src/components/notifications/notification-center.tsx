@@ -22,6 +22,7 @@ import { NOTIFICATIONS_CHANGED_EVENT } from '@/components/app/realtime-listener'
 import { useCounts } from '@/components/app/counts-provider'
 import { Button } from '@/components/ui/button'
 import { brand } from '@/config/brand'
+import { tierOfPlan } from '@/config/plans'
 import { cn } from '@/lib/utils'
 import type { MiniCard } from '@/lib/types'
 import { RelativeTime } from '@/components/ui/relative-time'
@@ -105,11 +106,17 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
         href: '/verify',
       }
     case 'premium':
-      return {
-        title: `Welcome to ${brand.premiumName}`,
-        body: 'Unlimited likes, a weekly boost and more are live.',
-        href: '/discover',
-      }
+      return tierOfPlan(typeof item.data.plan === 'string' ? item.data.plan : null) === 'select'
+        ? {
+            title: `Welcome to ${brand.selectName}`,
+            body: 'Your likes now go to the front of the line. Ten picks a day and a weekly boost are live.',
+            href: '/today',
+          }
+        : {
+            title: `Welcome to ${brand.premiumName}`,
+            body: 'See who likes you, unlimited likes, stars and more are live.',
+            href: '/likes',
+          }
   }
 }
 

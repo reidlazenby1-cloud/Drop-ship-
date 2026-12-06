@@ -11,7 +11,7 @@
 
 1. [What's in the product](#whats-in-the-product)
 2. [Same Page, the signature feature](#same-page-the-signature-feature)
-3. [Free vs Kismet Plus](#free-vs-kismet-plus)
+3. [Free, Kismet Plus and Kismet Select](#free-kismet-plus-and-kismet-select)
 4. [Run it locally](#run-it-locally)
 5. [Scripts](#scripts)
 6. [Testing](#testing)
@@ -56,19 +56,23 @@ Every member says what they want (relationship goal, kids, drinking, smoking), p
 
 The math lives in SQL (`compat_breakdown`, `goal_index`, `habit_fit`, `kids_stance` in `supabase/migrations/20261202000700_discovery_matching.sql`), is mirrored in `src/lib/compat.ts` for the UI and is covered by pgTAP tests with a hand-computed case.
 
-## Free vs Kismet Plus
+## Free, Kismet Plus and Kismet Select
 
-|                              | Free                                                             | Kismet Plus                                                         |
-| ---------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Likes                        | 25 a day                                                         | Unlimited                                                           |
-| Stars (super likes)          | 1 a day                                                          | 5 a day                                                             |
-| See who likes you            | Blurred teaser (stars are revealed)                              | Everyone                                                            |
-| Filters                      | Age, distance, who you want to see, relationship goal, interests | Plus dealbreakers: kids, drinking, smoking, minimum Same Page score |
-| Rewind                       | No                                                               | Yes                                                                 |
-| Boost                        | No                                                               | 30 minutes at the front of the line, once a week                    |
-| Chat, matching, safety tools | Full                                                             | Full                                                                |
+|                              | Free                                                             | Kismet Plus                                                         | Kismet Select                                |
+| ---------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------- |
+| Likes                        | 25 a day                                                         | Unlimited                                                           | Unlimited                                    |
+| Daily picks                  | 3 (3 more teased)                                                | 6 (4 more teased)                                                   | All 10                                       |
+| Stars (super likes)          | 1 a week                                                         | 5 a week                                                            | 10 a week                                    |
+| See who likes you            | Blurred teaser (stars are revealed)                              | Everyone                                                            | Everyone                                     |
+| Filters                      | Age, distance, who you want to see, relationship goal, interests | Plus dealbreakers: kids, drinking, smoking, minimum Same Page score | Same as Plus                                 |
+| Rewind                       | No                                                               | Yes                                                                 | Yes                                          |
+| Boost                        | Packs only                                                       | One a month (30 minutes at the front of the line)                   | One a week                                   |
+| Priority likes               | No                                                               | No                                                                  | Sorted first in their Likes, lifted in decks |
+| Chat, matching, safety tools | Full                                                             | Full                                                                | Full                                         |
 
-Default prices ($19.99 a month, $44.97 for 3 months, $119.88 a year) live in Stripe, keyed by lookup keys, so you can change them without a deploy. Daily limits are editable in **Admin → Settings**.
+Default prices: Plus $19.99 a month or $79.99 for 6 months (also $44.97 for 3 months and $119.88 a year behind "All plans"); Select $39.99 a month or $159.99 for 6 months. Star packs (3 for $4.99, 12 for $14.99, 30 for $29.99) and boost packs (1 for $3.99, 3 for $9.99, 10 for $24.99) are one-time purchases for anyone and never expire. All prices live in Stripe, keyed by lookup keys, so you can change them without a deploy. Weekly star allowances are editable in **Admin → Settings**; admins can also add goodwill stars and boosts from a member's page.
+
+**How credits work.** Purchases go into an append-only `credit_ledger`, keyed on the Checkout session, so the webhook, its retries and the success page can all grant a pack and it lands exactly once. Weekly stars are spent first, then purchased ones; rewinding a paid star refunds it. A full refund in Stripe takes back whatever is left of that pack (never below zero). Members on Plus who pick Select switch through Stripe's confirm screen, which shows the prorated price.
 
 ## Run it locally
 
@@ -92,24 +96,24 @@ npm run dev                        # http://localhost:3000
 
 ## Scripts
 
-| Command                                     | What it does                                                                                                    |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                               | Next.js dev server                                                                                              |
-| `npm run build` / `npm start`               | Production build / serve it                                                                                     |
-| `npm run check`                             | Typecheck, lint and unit tests (run before every commit)                                                        |
-| `npm run typecheck`                         | Route type generation + `tsc --noEmit`                                                                          |
-| `npm run lint` / `npm run format`           | ESLint / Prettier                                                                                               |
-| `npm test`                                  | Vitest unit tests (`src/**/*.test.ts`)                                                                          |
-| `npm run test:db`                           | pgTAP database tests (`supabase/tests/database`) against the local stack                                        |
-| `npm run test:e2e`                          | Playwright end-to-end tests against the local stack and dev server                                              |
-| `npm run db:start` / `db:stop` / `db:reset` | Start, stop or rebuild the local Supabase stack (reset re-runs migrations and `seed.sql`)                       |
-| `npm run db:types`                          | Regenerate `src/lib/supabase/database.types.ts`                                                                 |
-| `npm run seed`                              | Create 40 demo profiles (`--like you@example.com`, `--allow-remote` for a private preview)                      |
-| `npm run purge:demo`                        | Delete every demo profile and their photos, and hide demo profiles (`--dry-run` to preview)                     |
-| `npm run make-admin -- email`               | Grant the admin role (`--revoke` to remove it)                                                                  |
-| `npm run stripe:setup`                      | Create the Kismet Plus product, prices and customer portal in Stripe (`--webhook-url` also creates the webhook) |
-| `npm run vapid`                             | Generate the VAPID key pair for web push                                                                        |
-| `npm run icons`                             | Regenerate every app icon from the logo mark                                                                    |
+| Command                                     | What it does                                                                                                                            |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                               | Next.js dev server                                                                                                                      |
+| `npm run build` / `npm start`               | Production build / serve it                                                                                                             |
+| `npm run check`                             | Typecheck, lint and unit tests (run before every commit)                                                                                |
+| `npm run typecheck`                         | Route type generation + `tsc --noEmit`                                                                                                  |
+| `npm run lint` / `npm run format`           | ESLint / Prettier                                                                                                                       |
+| `npm test`                                  | Vitest unit tests (`src/**/*.test.ts`)                                                                                                  |
+| `npm run test:db`                           | pgTAP database tests (`supabase/tests/database`) against the local stack                                                                |
+| `npm run test:e2e`                          | Playwright end-to-end tests against the local stack and dev server                                                                      |
+| `npm run db:start` / `db:stop` / `db:reset` | Start, stop or rebuild the local Supabase stack (reset re-runs migrations and `seed.sql`)                                               |
+| `npm run db:types`                          | Regenerate `src/lib/supabase/database.types.ts`                                                                                         |
+| `npm run seed`                              | Create 40 demo profiles (`--like you@example.com`, `--allow-remote` for a private preview)                                              |
+| `npm run purge:demo`                        | Delete every demo profile and their photos, and hide demo profiles (`--dry-run` to preview)                                             |
+| `npm run make-admin -- email`               | Grant the admin role (`--revoke` to remove it)                                                                                          |
+| `npm run stripe:setup`                      | Create the Plus and Select products, star and boost packs, and the customer portal in Stripe (`--webhook-url` also creates the webhook) |
+| `npm run vapid`                             | Generate the VAPID key pair for web push                                                                                                |
+| `npm run icons`                             | Regenerate every app icon from the logo mark                                                                                            |
 
 ## Testing
 
@@ -149,24 +153,25 @@ kismet/
 └─ docs/               deploy guide and launch checklist
 ```
 
-| Migration                           | Contents                                                                                          |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `000100_foundation`                 | Extensions, enums, `app_config`, cities table, helpers                                            |
-| `000200_cities_data`                | 28,569 cities (GeoNames, CC BY 4.0)                                                               |
-| `000300_catalog_data`               | Interests and prompts catalog                                                                     |
-| `000400_profiles`                   | Profiles, photos, prompts, interests; private columns; the DOB lock                               |
-| `000500_social`                     | Swipes, matches, blocks, reports, rate limiter                                                    |
-| `000600_onboarding_functions`       | Onboarding RPCs (`save_basics`, `set_birthdate`, `set_intentions`, ...)                           |
-| `000700_discovery_matching`         | Same Page scoring, `discover_profiles`, `swipe`, likes, rewind, boost, entitlements               |
-| `000800_chat_safety`                | Messages, `send_message`, opener filter, reactions, reporting and blocking                        |
-| `000900_realtime_storage`           | Realtime authorization, storage buckets and policies                                              |
-| `001000_admin`                      | Admin metrics, queues and actions                                                                 |
-| `001100_jobs_billing`               | Subscriptions, Stripe event log, email queue, pg_cron jobs                                        |
-| `001200_notifications_feed`         | Notification feed                                                                                 |
-| `20261205000100_push_notifications` | Push subscriptions, preferences, the push queue and its triggers                                  |
-| `20261205000200_discovery_v2`       | Two-sided ranking, exposure caps, cold-start floor, exploration, impressions log, member stats    |
-| `20261205000300_daily_picks`        | Today's picks: six curated matches a day (three free), locked teasers, no repeats within a week   |
-| `20261205000400_verification`       | Selfie verification: poses, private bucket, review queue, Verified badge, filter and ranking lift |
+| Migration                           | Contents                                                                                                          |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `000100_foundation`                 | Extensions, enums, `app_config`, cities table, helpers                                                            |
+| `000200_cities_data`                | 28,569 cities (GeoNames, CC BY 4.0)                                                                               |
+| `000300_catalog_data`               | Interests and prompts catalog                                                                                     |
+| `000400_profiles`                   | Profiles, photos, prompts, interests; private columns; the DOB lock                                               |
+| `000500_social`                     | Swipes, matches, blocks, reports, rate limiter                                                                    |
+| `000600_onboarding_functions`       | Onboarding RPCs (`save_basics`, `set_birthdate`, `set_intentions`, ...)                                           |
+| `000700_discovery_matching`         | Same Page scoring, `discover_profiles`, `swipe`, likes, rewind, boost, entitlements                               |
+| `000800_chat_safety`                | Messages, `send_message`, opener filter, reactions, reporting and blocking                                        |
+| `000900_realtime_storage`           | Realtime authorization, storage buckets and policies                                                              |
+| `001000_admin`                      | Admin metrics, queues and actions                                                                                 |
+| `001100_jobs_billing`               | Subscriptions, Stripe event log, email queue, pg_cron jobs                                                        |
+| `001200_notifications_feed`         | Notification feed                                                                                                 |
+| `20261205000100_push_notifications` | Push subscriptions, preferences, the push queue and its triggers                                                  |
+| `20261205000200_discovery_v2`       | Two-sided ranking, exposure caps, cold-start floor, exploration, impressions log, member stats                    |
+| `20261205000300_daily_picks`        | Today's picks: six curated matches a day (three free), locked teasers, no repeats within a week                   |
+| `20261205000400_verification`       | Selfie verification: poses, private bucket, review queue, Verified badge, filter and ranking lift                 |
+| `20261205000500_pricing`            | Select tier, weekly stars, credits ledger for star and boost packs, priority likes, tiered daily picks and boosts |
 
 **How data access works.** Every table has row-level security. The browser can read only what its policies allow (for example, approved photos of profiles you're allowed to see). Every write that has rules goes through a `security definer` function with a fixed `search_path` that checks the caller, the rules and the rate limits in one transaction: swiping and matching (`swipe`), messaging (`send_message`), onboarding (`set_birthdate`, `set_intentions`, ...), reporting (`report_user`) and admin actions (`admin_*`). Server-only work (Stripe webhooks, the email worker, account deletion) uses the secret key from route handlers and never reaches the browser.
 
@@ -191,7 +196,7 @@ These are the calls a top-tier dating app would make. Each can be changed, and t
   ```
 
 - **Intentions carry the most weight.** Mismatched goals are the top reason dates go nowhere, so the relationship goal is 40% of the score and is free to filter on.
-- **Plus sells convenience and reach, never safety.** Blocking, reporting, chat and the core Same Page score are free for everyone. Plus unlocks seeing who liked you, unlimited likes, more stars, rewind, a weekly boost and dealbreaker filters. That's the proven split in the category.
+- **Plus sells convenience and reach, never safety.** Blocking, reporting, chat and the core Same Page score are free for everyone. Plus unlocks seeing who liked you, unlimited likes, more picks and stars, rewind, a monthly boost and dealbreaker filters; Select adds priority likes, all ten picks and a weekly boost; packs cover the in-between. That's the proven three-step ladder in the category (subscription, premium tier, consumables).
 - **First messages are filtered until there's a reply.** An opener can't contain links, phone numbers, email addresses, profanity or photos. That stops most scams and harassment without blocking real conversation; once the other person replies, normal messaging opens up.
 - **Rate limits everywhere it matters.** Per IP and per email on sign-in codes; 20 messages a minute; 40 photo uploads and 60 chat images an hour; daily caps on reports; a global signups-per-minute circuit breaker (Admin → Settings).
 - **Photos are reviewed before anyone sees them.** New photos wait in **Admin → Photos** until approved. Turn on auto-approve in Admin → Settings once you trust your volume (and ideally add an automated nudity filter).

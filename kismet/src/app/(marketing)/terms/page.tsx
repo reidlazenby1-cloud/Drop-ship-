@@ -86,11 +86,15 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section title={`7. ${brand.premiumName} subscriptions`}>
+      <Section title="7. Subscriptions and purchases">
         <ul>
           <li>
-            {brand.premiumName} is an optional, auto-renewing subscription billed through our payment processor, Stripe.
-            Prices, billing period and taxes are shown before you pay.
+            {brand.premiumName} and {brand.selectName} are optional, auto-renewing subscriptions billed through our
+            payment processor, Stripe. Prices, billing period and taxes are shown before you pay.
+          </li>
+          <li>
+            If you switch between plans or memberships, the change takes effect right away and Stripe shows the prorated
+            charge or credit before you confirm.
           </li>
           <li>
             <strong>Your subscription renews automatically</strong> at the end of each billing period at the
@@ -103,7 +107,12 @@ export default function TermsPage() {
             where that applies, we honor it.
           </li>
           <li>We may change prices with advance notice; changes apply from your next renewal.</li>
-          <li>Daily allowances (likes, stars) and boosts have no cash value and don’t carry over.</li>
+          <li>Daily and weekly allowances (likes, stars, included boosts) have no cash value and don’t carry over.</li>
+          <li>
+            Star and boost packs are one-time purchases of a limited license to use those features. They don’t expire
+            while your account is open, have no cash value, can’t be transferred, and are lost if your account is
+            deleted or terminated. If a pack purchase is refunded, any unused stars or boosts from it are removed.
+          </li>
         </ul>
       </Section>
 

@@ -153,7 +153,7 @@ async function ProfileLoader() {
               </p>
               <p className="font-display relative mt-1 text-3xl leading-none font-semibold">See who likes you</p>
               <p className="text-ink-300 relative mt-1 text-sm">
-                Unlimited likes, weekly boost, rewind, advanced filters.
+                Unlimited likes, more daily picks, stars, rewind and dealbreaker filters.
               </p>
             </Link>
           ) : null}

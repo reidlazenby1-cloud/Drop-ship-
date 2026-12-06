@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: 'Chat', robots: { index: false } }
 
 export default function ChatPage(props: PageProps<'/matches/[matchId]'>) {
   return (
-    <Suspense fallback={<ChatSkeleton />}>
+    <Reveal fallback={<ChatSkeleton />}>
       <ChatLoader params={props.params} />
-    </Suspense>
+    </Reveal>
   )
 }
 

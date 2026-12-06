@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { MessageCircle } from 'lucide-react'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { publicPhotoUrl } from '@/lib/photos'
 import { MATCHES_CHANGED_EVENT } from '@/components/app/realtime-listener'
@@ -14,6 +13,8 @@ import type { MatchListItem } from '@/lib/types'
 import { RelativeTime } from '@/components/ui/relative-time'
 import { PushPrompt } from '@/components/notifications/push-prompt'
 import { VerifiedBadge } from '@/components/cards/verified-badge'
+import { springs } from '@/lib/motion'
+import { VennMark } from '@/components/brand/venn-mark'
 
 export function MatchesList({ initial }: { initial: MatchListItem[] }) {
   const [matches, setMatches] = useState(initial)
@@ -41,8 +42,8 @@ export function MatchesList({ initial }: { initial: MatchListItem[] }) {
 
       {matches.length === 0 ? (
         <div className="border-border mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-12 text-center">
-          <MessageCircle className="text-muted-foreground size-10" />
-          <h2 className="font-display mt-4 text-3xl font-semibold">No matches yet</h2>
+          <VennMark state="waiting" className="w-32" />
+          <h2 className="font-display mt-5 text-3xl font-semibold">No matches yet</h2>
           <p className="text-muted-foreground mt-2 max-w-sm">Every great story starts with one like. Go find yours.</p>
           <Button asChild className="mt-5">
             <Link href="/discover">Start swiping</Link>
@@ -61,7 +62,7 @@ export function MatchesList({ initial }: { initial: MatchListItem[] }) {
                 key={m.match_id}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.04, type: 'spring', stiffness: 400, damping: 25 }}
+                transition={{ ...springs.smooth, delay: i * 0.04 }}
                 className="shrink-0"
               >
                 <Link href={`/matches/${m.match_id}`} className="flex w-20 flex-col items-center gap-1.5">

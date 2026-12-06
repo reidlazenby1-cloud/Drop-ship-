@@ -15,6 +15,7 @@ import { confirmAge } from '@/app/(auth)/actions'
 import { parseDob, type DobParts } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
 import { brand } from '@/config/brand'
+import { springs } from '@/lib/motion'
 
 export function SignupFlow() {
   const router = useRouter()
@@ -53,7 +54,7 @@ export function SignupFlow() {
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -24 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+          transition={springs.sheet}
         >
           {publicEnv.googleSignIn ? (
             <>
@@ -85,7 +86,7 @@ export function SignupFlow() {
           initial={{ opacity: 0, x: -24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -24 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+          transition={springs.sheet}
           className="flex flex-col gap-5"
         >
           <div>

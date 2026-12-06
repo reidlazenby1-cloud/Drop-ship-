@@ -39,7 +39,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { ReportDialog } from '@/components/safety/safety-menu'
 import { FirstDateSafetyTips } from '@/components/safety/first-date-safety'
-import { ScoreRing } from '@/components/cards/score-ring'
+import { SamePageOrb } from '@/components/cards/same-page-orb'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { useBroadcastChannel } from '@/lib/client/realtime'
 import { friendlyError } from '@/lib/errors'
@@ -472,7 +472,7 @@ export function ChatThread(props: Props) {
           </div>
         ) : (
           <div className="flex flex-col items-center px-4 pt-6 pb-4 text-center">
-            <ScoreRing value={other.score?.total ?? 0} label="match" />
+            <SamePageOrb value={other.score?.total ?? 0} label="match" />
             <p className="font-display mt-3 text-3xl leading-none font-semibold">You matched with {other.name}</p>
             <p className="text-muted-foreground mt-1 text-sm">
               <RelativeTime date={props.createdAt} suffix=" ago" />

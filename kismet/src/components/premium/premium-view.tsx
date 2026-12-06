@@ -27,6 +27,7 @@ import { formatMoney, tierOfPlan, type Plan, type Tier } from '@/config/plans'
 import { type Pack } from '@/config/packs'
 import type { Allowances, Entitlements } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { springs } from '@/lib/motion'
 
 function perksFor(tier: Tier, a: Allowances) {
   if (tier === 'select') {
@@ -229,7 +230,7 @@ export function PremiumView({
                           <motion.span
                             layoutId="tier-pill"
                             className={cn('absolute inset-0 rounded-full', t === 'select' ? 'bg-gold' : 'bg-brand-400')}
-                            transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                            transition={springs.snappy}
                           />
                         ) : null}
                         <span className={cn('relative', tier === t ? 'text-ink-950' : 'text-ink-200')}>
@@ -305,7 +306,7 @@ export function PremiumView({
                 key={`${tier}-${title}`}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.04 * i, type: 'spring', stiffness: 260, damping: 26 }}
+                transition={{ ...springs.smooth, delay: 0.04 * i }}
                 className="flex gap-3"
               >
                 <span

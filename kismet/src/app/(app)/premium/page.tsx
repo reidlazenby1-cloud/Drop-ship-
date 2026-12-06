@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
+import { KismetLoader } from '@/components/brand/venn-mark'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getEntitlements } from '@/lib/data/app'
@@ -11,9 +12,15 @@ export const metadata: Metadata = { title: brand.premiumName }
 
 export default function PremiumPage(props: PageProps<'/premium'>) {
   return (
-    <Suspense fallback={<div className="bg-ink-950 min-h-dvh" />}>
+    <Reveal
+      fallback={
+        <div className="dark bg-ink-950 flex min-h-dvh items-center justify-center">
+          <KismetLoader label="Loading plans" />
+        </div>
+      }
+    >
       <PremiumLoader searchParams={props.searchParams} />
-    </Suspense>
+    </Reveal>
   )
 }
 

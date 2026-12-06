@@ -3,12 +3,13 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { Crown, Heart, Lock, MessageSquareQuote, Star } from 'lucide-react'
+import { Crown, Lock, MessageSquareQuote, Star } from 'lucide-react'
 import { toast } from 'sonner'
 import { ProfileViewer } from '@/components/cards/profile-viewer'
-import { ScoreRing } from '@/components/cards/score-ring'
+import { SamePageOrb } from '@/components/cards/same-page-orb'
 import { MatchCelebration } from '@/components/discover/match-celebration'
 import { PaywallSheet } from '@/components/premium/paywall-sheet'
+import { VennMark } from '@/components/brand/venn-mark'
 import { NotificationBell } from '@/components/app/nav'
 import { useCounts } from '@/components/app/counts-provider'
 import { Button } from '@/components/ui/button'
@@ -121,7 +122,7 @@ export function LikesView({
                     </span>
                   ) : null}
                   {item.profile.score ? (
-                    <ScoreRing value={item.profile.score.total} size="sm" className="absolute top-2 right-2" />
+                    <SamePageOrb value={item.profile.score.total} size="sm" className="absolute top-2 right-2" />
                   ) : null}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 pt-14">
                     <p className="font-display text-2xl leading-none font-semibold">
@@ -239,8 +240,8 @@ export function LikesView({
 function EmptyLikes() {
   return (
     <div className="border-border mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-12 text-center">
-      <Heart className="text-muted-foreground size-10" />
-      <h2 className="font-display mt-4 text-3xl font-semibold">No likes yet</h2>
+      <VennMark state="waiting" className="w-32" />
+      <h2 className="font-display mt-5 text-3xl font-semibold">No likes yet</h2>
       <p className="text-muted-foreground mt-2 max-w-sm">
         Profiles with 4+ photos and specific prompt answers get way more likes. Give yours a once-over.
       </p>

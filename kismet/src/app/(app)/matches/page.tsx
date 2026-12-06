@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { MatchesList } from '@/components/chat/matches-list'
@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: 'Matches' }
 
 export default function MatchesPage() {
   return (
-    <Suspense fallback={<MatchesSkeleton />}>
+    <Reveal fallback={<MatchesSkeleton />}>
       <MatchesLoader />
-    </Suspense>
+    </Reveal>
   )
 }
 

@@ -6,6 +6,7 @@ import { AlertCircle, RotateCw } from 'lucide-react'
 import { publicPhotoUrl } from '@/lib/photos'
 import { cn } from '@/lib/utils'
 import { REACTIONS, type ChatMessage } from './types'
+import { springs } from '@/lib/motion'
 
 export function MessageBubble({
   message,
@@ -52,7 +53,7 @@ export function MessageBubble({
               initial={{ opacity: 0, y: 8, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.9 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+              transition={springs.snappy}
               className={cn(
                 'border-border bg-popover absolute -top-14 z-20 flex gap-1 rounded-full border p-1.5 shadow-xl',
                 mine ? 'right-0' : 'left-0',
@@ -93,7 +94,7 @@ export function MessageBubble({
         <motion.div
           initial={message.pending ? { opacity: 0, y: 8, scale: 0.96 } : false}
           animate={{ opacity: message.pending ? 0.75 : 1, y: 0, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 32 }}
+          transition={springs.snappy}
           onPointerDown={startPress}
           onPointerUp={endPress}
           onPointerLeave={endPress}

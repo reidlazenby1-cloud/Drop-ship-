@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
 import { Heart, MessageCircle, ShieldCheck } from 'lucide-react'
@@ -12,8 +12,11 @@ import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { matchReasons } from '@/lib/compat'
 import { FirstDateSafetyTips } from '@/components/safety/first-date-safety'
 import { fire } from '@/lib/client/fire'
+import { haptic, springs } from '@/lib/motion'
 
 const PARTICLES = 30
+/** The overlap of two 80px circles whose centers sit 104px apart (the photos below), centered on 0,0. */
+const LENS = 'M0,-60.8 A80,80 0 0 1 0,60.8 A80,80 0 0 1 0,-60.8Z'
 const COLORS = ['#fb7190', '#f5b70a', '#fbf8f6', '#e11d52']
 
 /**
@@ -55,6 +58,11 @@ export function MatchCelebration({
     card?.score != null
       ? matchReasons(viewer, card, card.score, (id) => interestLabels?.[id]?.label ?? id.replace(/_/g, ' '))[0]
       : undefined
+
+  const matchId = match?.matchId
+  useEffect(() => {
+    if (matchId) haptic([15, 70, 30])
+  }, [matchId])
 
   const ackSafety = () => {
     fire(getSupabaseBrowser().rpc('ack_first_match_safety'))
@@ -135,7 +143,7 @@ export function MatchCelebration({
                     className="bg-ink-800 absolute size-40 overflow-hidden rounded-full border-4 border-white shadow-2xl"
                     initial={{ x: -220, opacity: 0 }}
                     animate={{ x: -52, opacity: 1 }}
-                    transition={{ type: 'spring', stiffness: 170, damping: 20, delay: 0.1 }}
+                    transition={{ ...springs.gentle, delay: 0.1 }}
                   >
                     {viewer.thumb_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -150,7 +158,7 @@ export function MatchCelebration({
                     className="border-brand-500 bg-ink-800 absolute size-40 overflow-hidden rounded-full border-4 shadow-2xl"
                     initial={{ x: 220, opacity: 0 }}
                     animate={{ x: 52, opacity: 1 }}
-                    transition={{ type: 'spring', stiffness: 170, damping: 20, delay: 0.1 }}
+                    transition={{ ...springs.gentle, delay: 0.1 }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -159,24 +167,68 @@ export function MatchCelebration({
                       className="size-full object-cover"
                     />
                   </motion.div>
+                  {/* Where the circles overlap: the Same Page lens, like the logo. */}
                   <motion.span
                     aria-hidden
-                    className="bg-brand-600 absolute flex size-12 items-center justify-center rounded-full text-white shadow-xl ring-4 ring-white"
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: [0, 1.25, 1], opacity: 1 }}
-                    transition={{ duration: 0.5, delay: 0.45 }}
+                    className="border-brand-300/70 absolute size-40 rounded-full border-2"
+                    initial={{ scale: 0.4, opacity: 0 }}
+                    animate={{ scale: [0.4, 2.4], opacity: [0, 0.8, 0] }}
+                    transition={{ duration: 1.3, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                  <motion.svg
+                    aria-hidden
+                    viewBox="-80 -80 160 160"
+                    className="absolute size-40 overflow-visible"
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ ...springs.land, delay: 0.42 }}
                   >
-                    <Heart className="size-6 fill-current" />
+                    <defs>
+                      <radialGradient id="match-lens" cx="50%" cy="38%" r="70%">
+                        <stop offset="0%" stopColor="var(--color-brand-300)" />
+                        <stop offset="60%" stopColor="var(--color-brand-500)" />
+                        <stop offset="100%" stopColor="var(--color-brand-700)" />
+                      </radialGradient>
+                      <filter id="match-glow" x="-100%" y="-50%" width="300%" height="200%">
+                        <feGaussianBlur stdDeviation="9" />
+                      </filter>
+                    </defs>
+                    <path d={LENS} fill="var(--color-brand-500)" filter="url(#match-glow)" opacity={0.9} />
+                    <path d={LENS} fill="url(#match-lens)" opacity={0.92} stroke="white" strokeWidth={3} />
+                  </motion.svg>
+                  <motion.span
+                    className="absolute flex flex-col items-center leading-none text-white drop-shadow"
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ ...springs.land, delay: 0.55 }}
+                  >
+                    {card.score ? (
+                      <>
+                        <span className="font-display text-[1.7rem] font-semibold tabular-nums">
+                          {card.score.total}
+                        </span>
+                        <span className="sr-only">% match</span>
+                      </>
+                    ) : (
+                      <Heart className="size-6 fill-current" aria-hidden />
+                    )}
                   </motion.span>
                 </div>
-                <motion.h2
-                  className="font-display mt-6 text-center text-[3.75rem] leading-none font-semibold"
-                  initial={{ y: 18, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.4 }}
-                >
-                  {actionsCopy.match.title}
-                </motion.h2>
+                <h2 className="font-display mt-6 text-center text-[3.75rem] leading-none font-semibold">
+                  {actionsCopy.match.title.split(' ').map((word, i) => (
+                    <Fragment key={i}>
+                      {i > 0 ? ' ' : null}
+                      <motion.span
+                        className="inline-block"
+                        initial={{ y: 22, opacity: 0, filter: 'blur(6px)' }}
+                        animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+                        transition={{ ...springs.land, delay: 0.45 + i * 0.09 }}
+                      >
+                        {word}
+                      </motion.span>
+                    </Fragment>
+                  ))}
+                </h2>
                 <motion.p
                   className="text-ink-200 mt-3 text-center text-lg"
                   initial={{ opacity: 0, y: 10 }}

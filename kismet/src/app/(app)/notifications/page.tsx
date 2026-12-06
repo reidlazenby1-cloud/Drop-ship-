@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { NotificationCenter, type FeedItem } from '@/components/notifications/notification-center'
@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Notifications' }
 
 export default function NotificationsPage() {
   return (
-    <Suspense
+    <Reveal
       fallback={
         <div className="mx-auto max-w-2xl px-4 pt-4 lg:px-8 lg:pt-6">
           <h1 className="font-display text-4xl leading-none font-semibold">Notifications</h1>
@@ -21,7 +21,7 @@ export default function NotificationsPage() {
       }
     >
       <NotificationsLoader />
-    </Suspense>
+    </Reveal>
   )
 }
 

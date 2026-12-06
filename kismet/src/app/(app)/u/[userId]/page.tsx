@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
@@ -13,9 +13,9 @@ export const metadata: Metadata = { title: 'Profile', robots: { index: false } }
 
 export default function UserProfilePage(props: PageProps<'/u/[userId]'>) {
   return (
-    <Suspense fallback={<div className="skeleton m-4 h-[80dvh] rounded-[2rem]" />}>
+    <Reveal fallback={<div className="skeleton m-4 h-[80dvh] rounded-[2rem]" />}>
       <ProfileLoader params={props.params} />
-    </Suspense>
+    </Reveal>
   )
 }
 

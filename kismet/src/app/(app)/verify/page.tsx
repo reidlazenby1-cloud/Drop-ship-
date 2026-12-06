@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getMyPhotos } from '@/lib/data/me'
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Get verified' }
 
 export default function VerifyPage() {
   return (
-    <Suspense
+    <Reveal
       fallback={
         <div className="mx-auto w-full max-w-xl px-4 pt-8">
           <div className="skeleton h-10 w-56 rounded-2xl" />
@@ -19,7 +19,7 @@ export default function VerifyPage() {
       }
     >
       <VerifyLoader />
-    </Suspense>
+    </Reveal>
   )
 }
 

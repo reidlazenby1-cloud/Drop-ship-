@@ -25,6 +25,7 @@ import type { MyPhoto } from '@/lib/data/me'
 import { closeUnderageAction } from './actions'
 import { brand } from '@/config/brand'
 import { cn } from '@/lib/utils'
+import { springs } from '@/lib/motion'
 
 export type OnboardingInitial = {
   name: string
@@ -247,7 +248,7 @@ export function OnboardingFlow({ initial, catalog }: { initial: OnboardingInitia
             initial={{ opacity: 0, x: direction * 40 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: direction * -40 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+            transition={springs.sheet}
           >
             <h1 className="font-display text-[2.6rem] leading-[1.04] font-semibold text-balance">{current.title}</h1>
             <p className="text-muted-foreground mt-2 text-base">{current.sub}</p>
@@ -409,7 +410,7 @@ function Pledge() {
           key={title}
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.06 * i, type: 'spring', stiffness: 300, damping: 26 }}
+          transition={{ ...springs.smooth, delay: 0.06 * i }}
           className="border-border bg-card flex gap-4 rounded-2xl border p-4"
         >
           <span className="font-display text-link text-3xl leading-none font-semibold">{i + 1}</span>

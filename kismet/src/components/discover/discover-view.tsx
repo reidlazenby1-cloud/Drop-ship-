@@ -14,6 +14,7 @@ import { ProfileSlides, type LikeTarget } from '@/components/cards/profile-slide
 import { ProfileViewer } from '@/components/cards/profile-viewer'
 import { ProfileGrid } from '@/components/cards/profile-grid'
 import { PaywallSheet, type PaywallReason } from '@/components/premium/paywall-sheet'
+import { VennMark } from '@/components/brand/venn-mark'
 import { NotificationBell } from '@/components/app/nav'
 import { LogoMark } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
@@ -480,7 +481,7 @@ function EmptyDeck({
         animate={{ opacity: 1, scale: 1 }}
         className="border-border flex size-full flex-col items-center justify-center rounded-[2rem] border-2 border-dashed px-8 text-center"
       >
-        <EmptyMark />
+        <VennMark state={exhausted ? 'waiting' : 'loading'} />
         <h2 className="font-display mt-6 text-[2.1rem] leading-[1.04] font-semibold">
           {exhausted ? "You've seen everyone" : 'Finding your people…'}
         </h2>
@@ -503,25 +504,6 @@ function EmptyDeck({
 }
 
 /** Two circles drifting toward each other: the logo mark, waiting for its other half. */
-function EmptyMark() {
-  return (
-    <svg viewBox="0 0 160 90" className="w-40" aria-hidden>
-      <circle cx="58" cy="45" r="32" fill="none" stroke="currentColor" strokeWidth="4" className="text-foreground/30" />
-      <circle
-        cx="102"
-        cy="45"
-        r="32"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeDasharray="7 9"
-        strokeLinecap="round"
-        className="text-brand-500"
-      />
-    </svg>
-  )
-}
-
 function useWelcomeToast() {
   const params = useSearchParams()
   const router = useRouter()

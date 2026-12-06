@@ -5,6 +5,7 @@ import { Crown, Gem, Rocket, Star } from 'lucide-react'
 import { requireMember } from '@/lib/auth/viewer'
 import { getStripe, grantPackFromSession, syncSubscription } from '@/lib/server/billing'
 import { Button } from '@/components/ui/button'
+import { KismetLoader } from '@/components/brand/venn-mark'
 import { brand } from '@/config/brand'
 import { tierOfPlan } from '@/config/plans'
 import { isPackKey, packLabel, PACK_DEFAULTS } from '@/config/packs'
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: 'Thank you', robots: { index: false }
 export default function PremiumSuccessPage(props: PageProps<'/premium/success'>) {
   return (
     <div className="grain bg-ink-950 text-ink-50 relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 text-center">
-      <Suspense fallback={<p className="text-ink-300 relative">Setting things up…</p>}>
+      <Suspense fallback={<KismetLoader label="Setting things up" className="dark" />}>
         <Confirm searchParams={props.searchParams} />
       </Suspense>
     </div>

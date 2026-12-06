@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getCatalog } from '@/lib/data/catalog'
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Edit profile' }
 
 export default function EditProfilePage() {
   return (
-    <Suspense
+    <Reveal
       fallback={
         <div className="mx-auto max-w-2xl p-4">
           <div className="skeleton h-10 w-1/2" />
@@ -20,7 +20,7 @@ export default function EditProfilePage() {
       }
     >
       <EditLoader />
-    </Suspense>
+    </Reveal>
   )
 }
 

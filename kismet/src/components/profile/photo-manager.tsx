@@ -37,6 +37,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import type { MyPhoto } from '@/lib/data/me'
+import { springs } from '@/lib/motion'
 
 type Tile = MyPhoto & { uploading?: boolean }
 
@@ -248,7 +249,7 @@ function SortableTile({ photo, index, onDelete }: { photo: Tile; index: number; 
       <motion.div
         initial={{ opacity: 0, scale: 0.85 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+        transition={springs.sheet}
         className={cn(
           'bg-muted relative size-full overflow-hidden rounded-2xl',
           isDragging && 'ring-primary shadow-2xl ring-4',

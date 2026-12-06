@@ -7,6 +7,7 @@ import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { ProfileSlides, type LikeTarget } from './profile-slides'
 import { SafetyMenu } from '@/components/safety/safety-menu'
 import { actionsCopy } from '@/config/brand'
+import { springs } from '@/lib/motion'
 
 /** Full-screen profile: tap through photos and prompts, like any one of them, or report/block. */
 export function ProfileViewer({
@@ -45,7 +46,7 @@ export function ProfileViewer({
             <motion.div
               initial={{ y: 40, opacity: 0, scale: 0.98 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+              transition={springs.sheet}
               className="bg-ink-950 relative flex size-full flex-col overflow-hidden sm:h-[min(92dvh,860px)] sm:w-[min(100%,460px)] sm:rounded-[2rem]"
             >
               <DialogPrimitive.Title className="sr-only">

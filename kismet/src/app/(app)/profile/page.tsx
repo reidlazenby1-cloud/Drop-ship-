@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import Link from 'next/link'
 import { ChevronRight, Crown, Eye, PencilLine, Settings, ShieldCheck, Clock } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: 'Your profile' }
 
 export default function ProfilePage() {
   return (
-    <Suspense
+    <Reveal
       fallback={
         <div className="mx-auto max-w-3xl p-4">
           <div className="skeleton h-40 rounded-3xl" />
@@ -29,7 +29,7 @@ export default function ProfilePage() {
       }
     >
       <ProfileLoader />
-    </Suspense>
+    </Reveal>
   )
 }
 

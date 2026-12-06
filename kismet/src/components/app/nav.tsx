@@ -9,6 +9,7 @@ import { VennIcon } from '@/components/brand/venn-icon'
 import { useCounts } from './counts-provider'
 import { cn } from '@/lib/utils'
 import { brand } from '@/config/brand'
+import { springs } from '@/lib/motion'
 
 const ITEMS = [
   { href: '/discover', label: 'Discover', icon: VennIcon, badge: null },
@@ -58,7 +59,7 @@ function TabBarView({ pathname }: { pathname: string | null }) {
                   <motion.span
                     layoutId="tab-pill"
                     className="bg-primary absolute inset-x-3 top-0 h-[3px] rounded-full"
-                    transition={{ type: 'spring', stiffness: 500, damping: 35 }}
+                    transition={springs.snappy}
                   />
                 ) : null}
                 <span className="relative">

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getCatalog } from '@/lib/data/catalog'
@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: 'Today' }
 
 export default function TodayPage() {
   return (
-    <Suspense fallback={<TodaySkeleton />}>
+    <Reveal fallback={<TodaySkeleton />}>
       <TodayLoader />
-    </Suspense>
+    </Reveal>
   )
 }
 

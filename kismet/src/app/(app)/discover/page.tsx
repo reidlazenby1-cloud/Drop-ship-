@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import { Reveal } from '@/components/app/reveal'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getCatalog } from '@/lib/data/catalog'
@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: 'Discover' }
 
 export default function DiscoverPage() {
   return (
-    <Suspense fallback={<DeckSkeleton />}>
+    <Reveal fallback={<DeckSkeleton />}>
       <DiscoverLoader />
-    </Suspense>
+    </Reveal>
   )
 }
 

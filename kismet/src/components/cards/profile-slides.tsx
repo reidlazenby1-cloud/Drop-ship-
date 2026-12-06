@@ -8,8 +8,9 @@ import { publicPhotoUrl } from '@/lib/photos'
 import { DRINKING, GOALS, KIDS, SMOKING, matchReasons, scoreTier } from '@/lib/compat'
 import { brand } from '@/config/brand'
 import { cn, formatDistance, formatHeight } from '@/lib/utils'
-import { ScoreRing } from './score-ring'
+import { SamePageOrb } from './same-page-orb'
 import { VerifiedBadge } from '@/components/cards/verified-badge'
+import { springs } from '@/lib/motion'
 
 type Slide =
   | { kind: 'photo'; photo: CardPhoto; photoIndex: number }
@@ -185,7 +186,7 @@ export function ProfileSlides({
                 </p>
               ) : null}
             </div>
-            {card.score ? <ScoreRing value={card.score.total} label="match" className="shrink-0" /> : null}
+            {card.score ? <SamePageOrb value={card.score.total} label="match" className="shrink-0" /> : null}
           </div>
         </div>
       ) : null}
@@ -300,7 +301,7 @@ function DetailsSlide({
       )}
     >
       <div className="flex items-center gap-4">
-        {card.score ? <ScoreRing value={card.score.total} label="match" size="lg" /> : null}
+        {card.score ? <SamePageOrb value={card.score.total} label="match" size="lg" /> : null}
         <div>
           <p className="text-brand-300 text-xs font-extrabold tracking-[0.14em] uppercase">{brand.signatureFeature}</p>
           <h3 className="font-display text-[2.1rem] leading-[1.05] font-semibold">{tier?.label ?? card.name}</h3>
@@ -390,7 +391,7 @@ function Bar({ label, value }: { label: string; value: number }) {
           className="bg-brand-400 block h-full rounded-full"
           initial={{ width: 0 }}
           animate={{ width: `${value}%` }}
-          transition={{ type: 'spring', stiffness: 120, damping: 20, delay: 0.1 }}
+          transition={{ ...springs.gentle, delay: 0.1 }}
         />
       </span>
       <span className="text-right font-extrabold tabular-nums">{value}</span>

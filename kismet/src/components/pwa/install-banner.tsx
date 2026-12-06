@@ -9,6 +9,7 @@ import { LogoMark } from '@/components/brand/logo'
 import { brand } from '@/config/brand'
 import { IosInstallSheet } from './ios-install-sheet'
 import { promptInstall, snoozeInstall, useInstallSnoozed, useInstallState } from './install'
+import { springs } from '@/lib/motion'
 
 /**
  * Offered on the screens people come back to (likes, matches, notifications, profile), never on top of the swipe
@@ -32,7 +33,7 @@ export function InstallBanner() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 24 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 32, delay: 0.6 }}
+            transition={{ ...springs.sheet, delay: 0.6 }}
             className="border-border bg-popover text-popover-foreground fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5rem)] z-30 mx-auto flex max-w-md items-center gap-3 rounded-3xl border p-3 pr-2 shadow-2xl lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-96"
           >
             <LogoMark className="size-11 shrink-0" />

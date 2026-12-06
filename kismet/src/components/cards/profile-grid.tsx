@@ -6,8 +6,9 @@ import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { publicPhotoUrl } from '@/lib/photos'
 import { GOALS } from '@/lib/compat'
 import { formatDistance } from '@/lib/utils'
-import { ScoreRing } from './score-ring'
+import { SamePageOrb } from './same-page-orb'
 import { VerifiedBadge } from '@/components/cards/verified-badge'
+import { springs } from '@/lib/motion'
 
 export function ProfileGrid({
   cards,
@@ -30,7 +31,7 @@ export function ProfileGrid({
             key={card.id}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: Math.min(i, 12) * 0.03, type: 'spring', stiffness: 300, damping: 28 }}
+            transition={{ ...springs.smooth, delay: Math.min(i, 12) * 0.03 }}
           >
             <button
               type="button"
@@ -55,7 +56,9 @@ export function ProfileGrid({
                 </p>
                 {subtitle ? <p className="mt-1 truncate text-xs font-semibold text-white/75">{subtitle}</p> : null}
               </div>
-              {card.score ? <ScoreRing value={card.score.total} size="sm" className="absolute top-2 right-2" /> : null}
+              {card.score ? (
+                <SamePageOrb value={card.score.total} size="sm" className="absolute top-2 right-2" />
+              ) : null}
               {card.superliked_you ? (
                 <span className="bg-gold text-ink-950 absolute top-2 left-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold">
                   <Star className="size-3 fill-current" /> Starred you

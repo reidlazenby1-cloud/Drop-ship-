@@ -11,8 +11,9 @@ import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import { poseFor, type VerificationState } from '@/lib/verification'
 import { cn } from '@/lib/utils'
+import { springs } from '@/lib/motion'
 
-const spring = { type: 'spring', visualDuration: 0.5, bounce: 0.25 } as const
+const spring = springs.smooth
 
 type Shot = { blob: Blob; url: string }
 

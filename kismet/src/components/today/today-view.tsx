@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, Check, Heart, Lock, MessageCircle, Sparkles, Star, X } from 'lucide-react'
 import { toast } from 'sonner'
-import { ScoreRing } from '@/components/cards/score-ring'
+import { SamePageOrb } from '@/components/cards/same-page-orb'
 import { MatchCelebration } from '@/components/discover/match-celebration'
 import { PaywallSheet, type PaywallReason } from '@/components/premium/paywall-sheet'
 import { NotificationBell } from '@/components/app/nav'
@@ -16,6 +16,7 @@ import { publicPhotoUrl } from '@/lib/photos'
 import { matchReasons, scoreTier } from '@/lib/compat'
 import { brand } from '@/config/brand'
 import { cn } from '@/lib/utils'
+import { springs } from '@/lib/motion'
 import type { InterestOption } from '@/lib/data/catalog'
 import type {
   DailyPick,
@@ -28,8 +29,9 @@ import type {
   ViewerSummary,
 } from '@/lib/types'
 import { VerifiedBadge } from '@/components/cards/verified-badge'
+import { VennMark } from '@/components/brand/venn-mark'
 
-const spring = { type: 'spring', visualDuration: 0.45, bounce: 0.18 } as const
+const spring = springs.smooth
 
 function useCountdown(target: string) {
   const [now, setNow] = useState<number | null>(null)
@@ -245,7 +247,7 @@ function PickCard({
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4">
         <span className="font-display text-xl font-medium text-white/90 italic drop-shadow">No. {pick.position}</span>
-        {pick.score ? <ScoreRing value={pick.score.total} size="sm" /> : null}
+        {pick.score ? <SamePageOrb value={pick.score.total} size="sm" /> : null}
       </div>
 
       <div className="absolute inset-x-0 bottom-0 p-4">
@@ -414,8 +416,8 @@ function LockedPicks({ locked, tier, onUnlock }: { locked: LockedPick[]; tier: M
 function EmptyToday() {
   return (
     <div className="border-border mt-8 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-14 text-center">
-      <Sparkles className="text-brand-500 size-9" />
-      <h2 className="font-display mt-4 text-3xl font-semibold">No picks yet today</h2>
+      <VennMark state="waiting" className="w-32" />
+      <h2 className="font-display mt-5 text-3xl font-semibold">No picks yet today</h2>
       <p className="text-muted-foreground mt-2 max-w-sm text-pretty">
         We pick from people near you who fit what you&rsquo;re looking for. Widen your distance or age range, or check
         back tomorrow morning.

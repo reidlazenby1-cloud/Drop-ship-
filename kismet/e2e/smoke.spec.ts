@@ -69,6 +69,29 @@ test('public pages render cleanly', async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+/** The phone menu loads its sheet on first use; it must still open, close and navigate like before. */
+test('site menu on phones opens, closes and navigates', async ({ page }) => {
+  await page.goto('/')
+  const menu = page.getByRole('button', { name: 'Menu' })
+  // While the sheet is open the page behind it is hidden from assistive tech, so check the state directly.
+  const menuButton = page.locator('header button[aria-label="Menu"]')
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await menu.click()
+  const sheet = page.getByRole('dialog', { name: 'Menu' })
+  await expect(sheet.getByRole('navigation', { name: 'Site menu' })).toBeVisible()
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await expect(menu).toHaveAttribute('aria-expanded', 'false')
+  await expect(menu).toBeFocused()
+
+  await menu.click()
+  await sheet.getByRole('link', { name: 'Pricing' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page).toHaveURL(/#pricing$/)
+  await expect(page.locator('#pricing')).toBeInViewport()
+})
+
 /** Uptime monitors and deploy checks rely on this: answered live from the database, never cached. */
 test('health check answers live from the database', async ({ request }) => {
   const response = await request.get('/api/health')

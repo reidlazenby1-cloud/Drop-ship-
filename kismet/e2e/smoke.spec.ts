@@ -68,3 +68,12 @@ test('public pages render cleanly', async ({ page }) => {
   }
   expect(problems).toEqual([])
 })
+
+/** Uptime monitors and deploy checks rely on this: answered live from the database, never cached. */
+test('health check answers live from the database', async ({ request }) => {
+  const response = await request.get('/api/health')
+  expect(response.status()).toBe(200)
+  expect(response.headers()['cache-control']).toContain('no-store')
+  expect(await response.json()).toMatchObject({ status: 'ok', database: 'ok' })
+  expect((await request.head('/api/health')).status()).toBe(200)
+})

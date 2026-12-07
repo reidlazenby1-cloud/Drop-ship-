@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ShowcaseAvatar } from '@/components/marketing/landing/same-page-card'
+import { ShowcaseAvatar } from '@/components/marketing/landing/showcase-avatar'
+import { SamePageVenn } from '@/components/marketing/same-page-venn'
+import { brand } from '@/config/brand'
 import {
   DRINKING,
   GOALS,
@@ -24,23 +26,28 @@ import { cn } from '@/lib/utils'
 const INTERESTS = Object.keys(SHOWCASE_INTERESTS).filter((id) => id !== 'cats' && id !== 'baking')
 const MAX_INTERESTS = 6
 
-/** Interactive Same Page preview: change your answers, watch three example scores move. Same math as the app. */
+/**
+ * Interactive Same Page preview: change your answers and watch the two circles slide together or apart for
+ * three example people. Same math as the app. Pick a person to see them up close.
+ */
 export function SamePageDemo() {
   const [goal, setGoal] = useState<RelationshipGoal>(SHOWCASE_YOU.looking_for)
   const [kids, setKids] = useState<KidsPlan | null>(SHOWCASE_YOU.kids)
   const [drinking, setDrinking] = useState<Habit | null>(SHOWCASE_YOU.drinking)
   const [smoking, setSmoking] = useState<Habit | null>(SHOWCASE_YOU.smoking)
   const [interests, setInterests] = useState<string[]>([...SHOWCASE_YOU.interests])
+  const [focus, setFocus] = useState(0)
 
   const results = useMemo(() => {
     const me = { ...SHOWCASE_YOU, looking_for: goal, kids, drinking, smoking, interests }
     return SHOWCASE_PEOPLE.map((person) => ({ person, ...showcaseScore(me, person) }))
   }, [goal, kids, drinking, smoking, interests])
-  const best = results.reduce((a, b) => (b.score.total > a.score.total ? b : a))
+  const focused = results[focus]!
+  const tier = scoreTier(focused.score.total)
 
   return (
-    <div className="bg-card min-w-0 rounded-[2rem] border p-5 shadow-[var(--shadow-card)] sm:p-6">
-      <p className="text-link text-xs font-extrabold tracking-[0.16em] uppercase">Try it</p>
+    <div className="bg-card min-w-0 rounded-[2rem] border p-5 shadow-[var(--shadow-card)] sm:p-7">
+      <p className="text-link text-xs font-extrabold tracking-[0.18em] uppercase">Try it</p>
       <h3 className="font-display mt-1 text-3xl leading-tight font-semibold">Your answers</h3>
 
       <div className="mt-5 grid gap-5">
@@ -91,65 +98,82 @@ export function SamePageDemo() {
         </Group>
       </div>
 
-      <div className="border-border mt-6 border-t pt-5">
+      <div className="border-border mt-7 border-t pt-6">
         <p className="sr-only" aria-live="polite">
-          Best match: {best.person.name}, {best.score.total} out of 100.
+          {focused.person.name}: {focused.score.total} out of 100, {tier.label}.
         </p>
-        <ul className="grid gap-3">
-          {results.map(({ person, score, reasons }) => {
-            const tier = scoreTier(score.total)
+
+        <div className="dark:bg-ink-950/60 bg-muted/60 relative overflow-hidden rounded-[1.75rem] px-4 pt-4 pb-5">
+          <SamePageVenn
+            value={focused.score.total}
+            people={[SHOWCASE_YOU, focused.person]}
+            className="mx-auto max-w-sm"
+          />
+          <p className="font-display -mt-1 text-center text-2xl font-semibold">{tier.label}</p>
+          <ul className="mx-auto mt-3 grid min-h-[3.25rem] max-w-sm content-start gap-1 text-sm">
+            {focused.reasons.length ? (
+              focused.reasons.slice(0, 2).map((reason) => (
+                <li key={reason} className="flex items-start justify-center gap-2 text-center">
+                  <Heart className="text-primary mt-0.5 size-3.5 shrink-0 fill-current" aria-hidden />
+                  {reason}
+                </li>
+              ))
+            ) : (
+              <li className="text-muted-foreground text-center">Not much overlap. Worth knowing up front.</li>
+            )}
+          </ul>
+        </div>
+
+        <div role="group" aria-label="Compare with" className="mt-3 grid grid-cols-1 gap-2">
+          {results.map(({ person, score }, i) => {
+            const t = scoreTier(score.total)
             return (
-              <li key={person.name} className="bg-background rounded-3xl border p-4">
-                <div className="flex items-center gap-3 [--avatar-ring:transparent]">
-                  <ShowcaseAvatar person={person} className="size-12 text-xl" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-extrabold">
-                      {person.name}, {person.age}
-                    </p>
-                    <p className="text-muted-foreground truncate text-sm">
-                      {person.city} · {GOALS[person.looking_for].emoji} {GOALS[person.looking_for].short}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-display text-3xl leading-none font-semibold tabular-nums">{score.total}</p>
-                    <p
-                      className={cn(
-                        'mt-1 text-xs font-bold',
-                        tier.tone === 'brand' ? 'text-link' : 'text-muted-foreground',
-                      )}
-                    >
-                      {tier.label}
-                    </p>
-                  </div>
-                </div>
-                <div className="bg-muted mt-3 h-2 overflow-hidden rounded-full">
+              <button
+                key={person.name}
+                type="button"
+                aria-pressed={focus === i}
+                onClick={() => setFocus(i)}
+                className={cn(
+                  'flex min-w-0 items-center gap-3 rounded-3xl border-2 p-3 text-left transition-colors [--avatar-ring:transparent]',
+                  focus === i ? 'border-primary bg-primary/[0.06]' : 'bg-background hover:border-foreground/25',
+                )}
+              >
+                <ShowcaseAvatar person={person} className="size-11 text-lg" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-extrabold">
+                    {person.name}, {person.age}
+                  </span>
+                  <span className="text-muted-foreground block truncate text-sm">
+                    {person.city} · {GOALS[person.looking_for].emoji} {GOALS[person.looking_for].short}
+                  </span>
+                </span>
+                <SamePageVenn value={score.total} size="sm" className="hidden w-16 shrink-0 sm:block" />
+                <span className="w-[5.5rem] shrink-0 text-right">
+                  <span className="font-display block text-2xl leading-none font-semibold tabular-nums">
+                    {score.total}
+                  </span>
                   <span
-                    className="bg-primary block h-full rounded-full transition-[width] duration-500 ease-out"
-                    style={{ width: `${score.total}%` }}
-                  />
-                </div>
-                <ul className="mt-3 grid gap-1 text-sm">
-                  {reasons.length ? (
-                    reasons.slice(0, 2).map((reason) => (
-                      <li key={reason} className="flex items-start gap-2">
-                        <Heart className="text-primary mt-0.5 size-3.5 shrink-0 fill-current" aria-hidden />
-                        {reason}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="text-muted-foreground">Not much overlap. That&apos;s worth knowing up front.</li>
-                  )}
-                </ul>
-              </li>
+                    className={cn(
+                      'mt-1 block text-[11px] font-bold',
+                      t.tone === 'brand' ? 'text-link' : 'text-muted-foreground',
+                    )}
+                  >
+                    {t.label}
+                  </span>
+                </span>
+              </button>
             )
           })}
-        </ul>
+        </div>
+
         <Button asChild size="lg" className="mt-5 w-full">
           <Link href="/signup">
             See your real matches <ArrowRight />
           </Link>
         </Button>
-        <p className="text-muted-foreground mt-3 text-center text-xs">Example profiles. Same math as the app.</p>
+        <p className="text-muted-foreground mt-3 text-center text-xs">
+          Example profiles. Same math as the app. {brand.signatureFeature} never hides an answer behind the number.
+        </p>
       </div>
     </div>
   )

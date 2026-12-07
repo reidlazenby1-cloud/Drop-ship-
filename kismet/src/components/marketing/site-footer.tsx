@@ -2,12 +2,13 @@ import Link from 'next/link'
 import { cacheLife } from 'next/cache'
 import { Logo } from '@/components/brand/logo'
 import { brand } from '@/config/brand'
+import { INTENTS, METROS } from '@/config/dating'
 
 export function SiteFooter() {
   return (
     <footer className="border-border bg-background border-t">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-1">
           <Logo />
           <p className="text-muted-foreground mt-4 max-w-xs text-sm">
             {brand.tagline} {brand.shortPitch}
@@ -22,6 +23,14 @@ export function SiteFooter() {
             { href: '/#faq', label: 'FAQ' },
             { href: '/guides', label: 'Dating guides' },
             { href: '/signup', label: 'Create a profile' },
+          ]}
+        />
+        <FooterColumn
+          title="Dating"
+          links={[
+            ...METROS.map((m) => ({ href: `/dating/${m.slug}`, label: `Dating in ${m.name}` })),
+            ...INTENTS.map((i) => ({ href: `/dating/${i.slug}`, label: i.name })),
+            { href: '/dating', label: 'All cities' },
           ]}
         />
         <FooterColumn
@@ -44,7 +53,8 @@ export function SiteFooter() {
       <div className="border-border border-t">
         <div className="text-muted-foreground mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © <CopyrightYear /> {brand.legalEntity}. 18+ only. {brand.name} does not conduct criminal background checks.
+            © <CopyrightYear /> {brand.legalEntity.replace(/\.$/, '')}. 18+ only. {brand.name} does not conduct criminal
+            background checks.
           </p>
           <p>
             City data ©{' '}

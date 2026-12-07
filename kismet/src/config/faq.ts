@@ -20,7 +20,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'How do you keep it safe?',
-    a: 'Every photo is reviewed, every profile and chat has report and block, first messages cannot contain links, contact details or photos until the other person replies, and a team reviews every report. Blocking is permanent and works both ways.',
+    a: 'Every photo is reviewed, and you can get a Verified badge by taking a selfie with a random pose that a person checks against your photos (the selfie is deleted after review). Every profile and chat has report and block, first messages cannot contain links, contact details or photos until the other person replies, and a team reviews every report. Blocking is permanent and works both ways.',
   },
   {
     q: 'Who is it for?',

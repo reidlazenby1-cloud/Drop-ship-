@@ -238,6 +238,7 @@ export function SettingsView(props: {
       </Group>
 
       <Group title="Safety & privacy">
+        <LinkRow href="/settings/safety" icon={ShieldCheck} title="Your account standing" />
         <LinkRow href="/safety" icon={ShieldCheck} title="Safety center" />
         <LinkRow href="/guidelines" icon={FileText} title="Community Guidelines" />
         <LinkRow href="/privacy" icon={FileText} title="Privacy Policy" />

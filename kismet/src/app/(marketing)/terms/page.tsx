@@ -7,7 +7,7 @@ import { pageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Terms of Service',
-  description: `The terms that govern your use of ${brand.name}.`,
+  description: `The terms that govern your use of ${brand.name}: who can join, your account, subscriptions and billing, community rules and how disputes work.`,
   path: '/terms',
 })
 

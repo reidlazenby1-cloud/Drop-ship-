@@ -60,13 +60,43 @@ test('public pages render cleanly', async ({ page }) => {
     problems.push(`${page.url()}: ${m.text().slice(0, 300)}`)
   })
   page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`))
-  for (const path of ['/', '/safety', '/guidelines', '/terms', '/privacy', '/login', '/signup', '/age-restricted']) {
+  const indexable = [
+    '/',
+    '/safety',
+    '/guidelines',
+    '/terms',
+    '/privacy',
+    '/guides',
+    '/guides/first-date-ideas',
+    '/dating',
+    '/dating/austin',
+    '/dating/houston',
+    '/dating/san-antonio',
+    '/dating/long-term-relationships',
+    '/dating/over-30',
+  ]
+  for (const path of [...indexable, '/login', '/signup', '/age-restricted']) {
     const response = await page.goto(path)
     expect(response?.status(), path).toBe(200)
     await expect(page.locator('h1').first()).toBeVisible()
+    expect(await page.locator('h1').count(), `${path} has one h1`).toBe(1)
     expect(await horizontalOverflow(page), `${path} scrolls sideways`).toBeLessThanOrEqual(0)
+    if (!indexable.includes(path)) continue
+    // Search basics: a description, a canonical URL for this page, a share image and valid structured data.
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{50,}/)
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
+    expect(new URL(canonical ?? '').pathname.replace(/\/$/, ''), `${path} canonical`).toBe(path.replace(/\/$/, ''))
+    await expect(page.locator('meta[property="og:image"]')).toHaveCount(1)
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
+    for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) {
+      expect(() => JSON.parse(json), `${path} JSON-LD`).not.toThrow()
+    }
   }
-  expect(problems).toEqual([])
+  // Unknown city and guide slugs are real 404s, not a not-found page inside a 200.
+  for (const path of ['/dating/nowhere', '/guides/nowhere']) {
+    expect((await page.goto(path))?.status(), path).toBe(404)
+  }
+  expect(problems.filter((p) => !p.includes('/nowhere'))).toEqual([])
 })
 
 /** The phone menu loads its sheet on first use; it must still open, close and navigate like before. */

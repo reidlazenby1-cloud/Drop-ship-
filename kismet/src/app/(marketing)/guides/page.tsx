@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { DatingLinks } from '@/components/marketing/dating/sections'
 import { GuideCard } from '@/components/marketing/guides/guide-body'
 import { brand, SITE_URL } from '@/config/brand'
 import { GUIDES, readingMinutes } from '@/config/guides'
@@ -44,6 +45,8 @@ export default function GuidesPage() {
           </li>
         ))}
       </ul>
+
+      <DatingLinks className="mt-16" />
 
       <section className="bg-ink-950 text-ink-50 relative mt-16 overflow-hidden rounded-[2rem] px-6 py-12 text-center sm:px-12">
         <div

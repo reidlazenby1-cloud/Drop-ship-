@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { DatingLinks } from '@/components/marketing/dating/sections'
 import { GuideBody, GuideCard } from '@/components/marketing/guides/guide-body'
 import { brand, SITE_URL } from '@/config/brand'
 import { formatGuideDate, getGuide, GUIDES, readingMinutes } from '@/config/guides'
@@ -11,6 +12,11 @@ import { jsonLdScript, pageMetadata } from '@/lib/seo'
 // Guides are fully static. Requiring that also makes an unknown slug render completely before the response
 // starts, so it gets a real 404 status instead of a streamed not-found inside a 200.
 export const ensureStatic = 'navigation'
+
+// The whole page depends on the slug, so there is no URL-independent shell worth showing first. Reading params
+// outside Suspense blocks navigation on the prerendered payload, and keeps the 404 status for unknown slugs that a
+// Suspense boundary here would turn into a streamed not-found inside a 200.
+export const instant = false
 
 export function generateStaticParams() {
   return GUIDES.map((g) => ({ slug: g.slug }))
@@ -114,6 +120,8 @@ export default async function GuidePage({ params }: PageProps<'/guides/[slug]'>)
           ))}
         </ul>
       </section>
+
+      <DatingLinks className="mt-16" />
     </article>
   )
 }

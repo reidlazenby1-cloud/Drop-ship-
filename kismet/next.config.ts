@@ -71,6 +71,10 @@ const nextConfig: NextConfig = {
           { key: 'Service-Worker-Allowed', value: '/' },
         ],
       },
+      // Invite and share links are personal: crawlers may fetch them (for link previews) but never index them.
+      // Belt and braces with the pages' own robots metadata, and it also covers their OG image routes.
+      { source: '/i/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+      { source: '/s/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ]
   },
 }

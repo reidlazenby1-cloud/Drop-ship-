@@ -4,9 +4,10 @@ import { join } from 'node:path'
 import { brand } from '@/config/brand'
 import { SHOWCASE_PEOPLE, SHOWCASE_YOU, showcaseScore } from '@/config/showcase'
 import { GOALS, scoreTier } from '@/lib/compat'
+import { SHARE_IMAGE_ALT } from '@/lib/seo'
 
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 }
-export const SHARE_IMAGE_ALT = `${brand.name}: ${brand.tagline} A ${brand.signatureFeature} card showing a 92% match and the reasons behind it.`
+export { SHARE_IMAGE_ALT }
 
 const ROSE = '#e11d52'
 const ROSE_SOFT = '#fb7190'
@@ -25,7 +26,17 @@ const fonts = Promise.all([
 const HEART =
   'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'
 
-function Mark({ size }: { size: number }) {
+/** The three faces every share card uses, ready for ImageResponse's `fonts` option. */
+export async function shareImageFonts() {
+  const [display, semibold, extrabold] = await fonts
+  return [
+    { name: 'Fraunces', data: display, weight: 600 as const, style: 'normal' as const },
+    { name: 'Manrope', data: semibold, weight: 600 as const, style: 'normal' as const },
+    { name: 'Manrope', data: extrabold, weight: 800 as const, style: 'normal' as const },
+  ]
+}
+
+export function Mark({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32">
       <rect width="32" height="32" rx="9" fill={ROSE} />
@@ -123,7 +134,6 @@ function Bar({ label, value }: { label: string; value: number }) {
 
 /** The 1200×630 card used for Open Graph and X previews of every public page. */
 export async function renderShareImage() {
-  const [display, semibold, extrabold] = await fonts
   const maya = SHOWCASE_PEOPLE[0]!
   const { score, reasons } = showcaseScore(SHOWCASE_YOU, maya)
   const tier = scoreTier(score.total)
@@ -262,11 +272,7 @@ export async function renderShareImage() {
     </div>,
     {
       ...SHARE_IMAGE_SIZE,
-      fonts: [
-        { name: 'Fraunces', data: display, weight: 600, style: 'normal' },
-        { name: 'Manrope', data: semibold, weight: 600, style: 'normal' },
-        { name: 'Manrope', data: extrabold, weight: 800, style: 'normal' },
-      ],
+      fonts: await shareImageFonts(),
     },
   )
 }

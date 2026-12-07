@@ -586,6 +586,45 @@ export type Database = {
           },
         ]
       }
+      onboarding_progress: {
+        Row: {
+          created_at: string
+          draft: NonNullable<Json>
+          furthest: string
+          reached: NonNullable<Json>
+          step: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          draft?: NonNullable<Json>
+          furthest: string
+          reached?: NonNullable<Json>
+          step: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          draft?: NonNullable<Json>
+          furthest?: string
+          reached?: NonNullable<Json>
+          step?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'onboarding_progress_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       photos: {
         Row: {
           blur_data_url: string
@@ -1417,6 +1456,7 @@ export type Database = {
       }
       reverse_credits: { Args: { p_ref: string }; Returns: number }
       rewind_last_swipe: { Args: Record<PropertyKey, never>; Returns: Json }
+      same_page_answer_shares: { Args: { p_min_sample?: number }; Returns: Json }
       save_basics: { Args: { p_birthdate: string; p_display_name: string }; Returns: string }
       save_identity: {
         Args: {
@@ -1426,6 +1466,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_onboarding_progress: { Args: { p_draft?: Json; p_furthest?: string; p_step: string }; Returns: undefined }
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent?: string }
         Returns: undefined

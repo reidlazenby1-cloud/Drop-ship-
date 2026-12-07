@@ -24,6 +24,9 @@ export async function GET() {
     inviteCode,
     invitedBy,
     invitesSent,
+    onboarding,
+    reminders,
+    decisions,
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', userId).single(),
     supabase.from('photos').select('id, status, position, created_at').eq('user_id', userId),
@@ -63,6 +66,24 @@ export async function GET() {
       .from('referrals')
       .select('status, joined_at, qualified_at, inviter_reward_at, boost_reward_at')
       .eq('inviter_id', userId),
+    supabase
+      .from('onboarding_progress')
+      .select('step, furthest, draft, reached, created_at, updated_at')
+      .eq('user_id', userId)
+      .maybeSingle(),
+    supabase
+      .from('lifecycle_preferences')
+      .select('likes_digest, reminders, picks_push, winback_email, updated_at')
+      .eq('user_id', userId)
+      .maybeSingle(),
+    // Statements of reasons for moderation decisions about this account (never who reported it).
+    createAdminClient()
+      .from('moderation_statements')
+      .select(
+        'decision, category, summary, facts, ground, ground_detail, automated_detection, automated_decision, scope, ends_at, created_at',
+      )
+      .eq('user_id', userId)
+      .not('visible_at', 'is', null),
   ])
   const { location: _location, prompt_terms: _terms, ...safeProfile } = profile.data ?? {}
   void _location
@@ -82,6 +103,9 @@ export async function GET() {
     push_devices: devices.data,
     verifications: verifications.data,
     invites: { code: inviteCode.data, joined_with_invite: invitedBy.data, invites_sent: invitesSent.data },
+    onboarding: onboarding.data,
+    reminder_settings: reminders.data,
+    moderation_decisions: decisions.data,
   }
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

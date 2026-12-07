@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
 import {
@@ -28,6 +28,8 @@ import { type Pack } from '@/config/packs'
 import type { Allowances, Entitlements } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { springs } from '@/lib/motion'
+import { track } from '@/lib/analytics/client'
+import { isPaywallReason } from '@/lib/analytics/constants'
 
 function perksFor(tier: Tier, a: Allowances) {
   if (tier === 'select') {
@@ -130,6 +132,17 @@ export function PremiumView({
   const isSelect = tier === 'select'
   const currentTier = tierOfPlan(sub?.plan)
 
+  // A paywall view for direct visits. Arriving from the paywall sheet (?from=<reason>), the sheet
+  // already logged the view, so purchases stay credited to the reason that opened it.
+  const viewLogged = useRef(false)
+  useEffect(() => {
+    if (viewLogged.current) return
+    viewLogged.current = true
+    if (!isPaywallReason(new URLSearchParams(window.location.search).get('from'))) {
+      track('paywall_view', { reason: 'premium', tier: current })
+    }
+  }, [current])
+
   const switchTier = (t: Tier) => {
     setTier(t)
     setSelected(defaultKey(t))
@@ -210,7 +223,12 @@ export function PremiumView({
             ) : null}
 
             {showPicker ? (
-              <form action="/api/stripe/checkout" method="post" className={cn(current !== 'free' && 'mt-6')}>
+              <form
+                action="/api/stripe/checkout"
+                method="post"
+                className={cn(current !== 'free' && 'mt-6')}
+                onSubmit={() => (plan ? track('checkout_start', { plan: plan.key }, { now: true }) : undefined)}
+              >
                 {current === 'free' ? (
                   <div
                     role="radiogroup"
@@ -253,7 +271,10 @@ export function PremiumView({
                         key={p.key}
                         plan={p}
                         active={p.key === plan?.key}
-                        onSelect={() => setSelected(p.key)}
+                        onSelect={() => {
+                          setSelected(p.key)
+                          track('plan_selected', { plan: p.key })
+                        }}
                       />
                     ))}
                   </div>
@@ -525,7 +546,15 @@ function Packs({ packs, live, entitlements }: { packs: Pack[]; live: boolean; en
               {packs
                 .filter((p) => p.kind === kind)
                 .map((pack) => (
-                  <form key={pack.key} action="/api/stripe/checkout" method="post">
+                  <form
+                    key={pack.key}
+                    action="/api/stripe/checkout"
+                    method="post"
+                    onSubmit={() => {
+                      track('pack_click', { pack: pack.key, reason: 'premium' })
+                      track('checkout_start', { pack: pack.key }, { now: true })
+                    }}
+                  >
                     <input type="hidden" name="pack" value={pack.key} />
                     <button
                       type="submit"

@@ -2,13 +2,26 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BadgeCheck, BarChart3, Flag, Gift, Images, Settings2, Users, ArrowLeft } from 'lucide-react'
+import {
+  BadgeCheck,
+  BarChart3,
+  FlaskConical,
+  Flag,
+  Gift,
+  Images,
+  Settings2,
+  TrendingUp,
+  Users,
+  ArrowLeft,
+} from 'lucide-react'
 import { LogoMark } from '@/components/brand/logo'
 import { cn } from '@/lib/utils'
 import { brand } from '@/config/brand'
 
 const ITEMS = [
   { href: '/admin', label: 'Overview', icon: BarChart3 },
+  { href: '/admin/growth', label: 'Growth', icon: TrendingUp },
+  { href: '/admin/experiments', label: 'Experiments', icon: FlaskConical },
   { href: '/admin/reports', label: 'Reports', icon: Flag },
   { href: '/admin/photos', label: 'Photo review', icon: Images },
   { href: '/admin/verifications', label: 'Verification', icon: BadgeCheck },

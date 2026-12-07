@@ -41,17 +41,19 @@ Check it worked in the dashboard's **SQL Editor**:
 ```sql
 select count(*) from public.cities;          -- 28569
 select jobname, schedule from cron.job order by jobname;
+-- email-worker (every minute), maintenance (hourly), lifecycle (every 5 minutes), plus the jobs below
 ```
 
 You should see these jobs:
 
-| Job                 | Schedule           | What it does                                                                         |
-| ------------------- | ------------------ | ------------------------------------------------------------------------------------ |
-| `daily-picks-prune` | daily at 04:41 UTC | Deletes daily picks older than 14 days                                               |
-| `email-worker`      | every minute       | Sends batched notification emails through `/api/cron/notify` (needs step 7)          |
-| `maintenance`       | hourly             | Lifts expired suspensions and boosts, removes abandoned sign-ups, clears old rows    |
-| `member-stats`      | every 10 minutes   | Refreshes the ranking signals and trims the impressions log                          |
-| `push-sweeper`      | every minute       | Retries push notifications a lost request left behind (through `/api/push/dispatch`) |
+| Job                 | Schedule           | What it does                                                                           |
+| ------------------- | ------------------ | -------------------------------------------------------------------------------------- |
+| `daily-picks-prune` | daily at 04:41 UTC | Deletes daily picks older than 14 days                                                 |
+| `email-worker`      | every minute       | Sends batched notification emails through `/api/cron/notify` (needs step 7)            |
+| `lifecycle`         | every 5 minutes    | Likes roundup, your-turn reminders, morning picks push, catch-up emails (needs step 7) |
+| `maintenance`       | hourly             | Lifts expired suspensions and boosts, removes abandoned sign-ups, clears old rows      |
+| `member-stats`      | every 10 minutes   | Refreshes the ranking signals and trims the impressions log                            |
+| `push-sweeper`      | every minute       | Retries push notifications a lost request left behind (through `/api/push/dispatch`)   |
 
 ## 3. Set up Resend (email)
 
@@ -184,6 +186,8 @@ select vault.create_secret('https://yourdomain.com', 'app_url');
 select vault.create_secret('<the same CRON_SECRET you set in Vercel>', 'cron_secret');
 ```
 
+The same two Vault secrets drive the `lifecycle` job (every 5 minutes: the daily likes roundup, your-turn reminders, the morning picks push and catch-up emails; see [LIFECYCLE.md](LIFECYCLE.md)).
+
 To change one later: `select vault.update_secret(id, 'new value') from vault.secrets where name = 'app_url';`
 
 Check it's running a few minutes later:
@@ -252,6 +256,7 @@ Remove them with `npm run purge:demo` (same variables) before real people use th
 | Checkout says "temporarily unavailable"                          | `STRIPE_SECRET_KEY` isn't set, or `npm run stripe:setup` wasn't run for this mode (test vs live).                                                                                                                                                          |
 | Paid, but the profile isn't Plus                                 | Stripe → Developers → Webhooks → your endpoint → recent deliveries. A 400 means `STRIPE_WEBHOOK_SECRET` doesn't match this endpoint (test and live endpoints have different secrets).                                                                      |
 | No push notifications                                            | The VAPID variables are missing or were changed (step 6), the Vault secrets are missing (step 7), or, on iPhone, the site wasn't opened from the Home Screen icon. Check `push_status` as in step 7.                                                       |
+| No likes roundup, reminders or catch-up emails                   | Check the job exists: `select * from cron.job where jobname = 'lifecycle'`, then what it sent: `select kind, status, error, count(*) from public.lifecycle_sends group by 1,2,3`, then the Vault secrets (step 7).                                         |
 | No notification emails                                           | Step 7: check `cron.job_run_details` and `net._http_response`. A 401 means the `CRON_SECRET` values differ; no rows means the Vault secrets are missing.                                                                                                   |
 | Photos never appear on profiles                                  | They're waiting for approval in **Admin → Photos**.                                                                                                                                                                                                        |
 | The site is missing from Google                                  | Only the production deployment is indexable (preview URLs send `noindex`). Submit `https://yourdomain.com/sitemap.xml` in Google Search Console.                                                                                                           |

@@ -54,6 +54,7 @@ You should see these jobs:
 | `maintenance`       | hourly             | Lifts expired suspensions and boosts, removes abandoned sign-ups, clears old rows      |
 | `member-stats`      | every 10 minutes   | Refreshes the ranking signals and trims the impressions log                            |
 | `push-sweeper`      | every minute       | Retries push notifications a lost request left behind (through `/api/push/dispatch`)   |
+| `referral-visits-prune` | daily at 05:23 UTC | Deletes invite-link visit records used for rate limiting                           |
 
 ## 3. Set up Resend (email)
 

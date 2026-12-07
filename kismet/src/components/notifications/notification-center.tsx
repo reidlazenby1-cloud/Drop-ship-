@@ -8,6 +8,7 @@ import {
   BellOff,
   CheckCheck,
   Crown,
+  Gift,
   Heart,
   ImageOff,
   ImagePlus,
@@ -26,6 +27,7 @@ import { tierOfPlan } from '@/config/plans'
 import { cn } from '@/lib/utils'
 import type { MiniCard } from '@/lib/types'
 import { RelativeTime } from '@/components/ui/relative-time'
+import { plural } from '@/config/referrals'
 
 export type FeedItem = {
   id: string
@@ -39,6 +41,7 @@ export type FeedItem = {
     | 'account'
     | 'premium'
     | 'verification'
+    | 'referral'
   count: number
   match_id: string | null
   data: Record<string, unknown>
@@ -105,6 +108,30 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
         body: `${typeof item.data.reason === 'string' ? item.data.reason : 'It didn’t pass review'}. Try again with a new pose.`,
         href: '/verify',
       }
+    case 'referral': {
+      // Rewards from the invite program. The inviter is never told who joined.
+      const amount = typeof item.data.amount === 'number' ? item.data.amount : 0
+      if (item.data.role === 'invitee') {
+        const inviter = typeof item.data.name === 'string' ? item.data.name : null
+        return {
+          title: inviter ? `${plural(amount, 'star')}, on ${inviter}` : `${plural(amount, 'star')} to start you off`,
+          body: `A welcome gift for joining with ${inviter ? `${inviter}’s` : 'a friend’s'} invite. A star puts you first in someone’s likes.`,
+          href: '/discover',
+        }
+      }
+      if (item.data.kind === 'boost') {
+        return {
+          title: amount === 1 ? 'You earned a boost' : `You earned ${plural(amount, 'boost')}`,
+          body: 'Someone you invited just got verified. Use it to go to the front of the line for 30 minutes.',
+          href: '/invite',
+        }
+      }
+      return {
+        title: `You earned ${plural(amount, 'star')}`,
+        body: `Someone you invited just finished their profile. Thanks for bringing good people to ${brand.name}.`,
+        href: '/invite',
+      }
+    }
     case 'premium':
       return tierOfPlan(typeof item.data.plan === 'string' ? item.data.plan : null) === 'select'
         ? {
@@ -130,6 +157,7 @@ const ICONS = {
   account: { icon: ShieldAlert, tone: 'bg-destructive text-white' },
   premium: { icon: Crown, tone: 'bg-ink-950 text-brand-300' },
   verification: { icon: BadgeCheck, tone: 'bg-azure text-white' },
+  referral: { icon: Gift, tone: 'bg-gold text-ink-950' },
 } as const
 
 export function NotificationCenter({ initial }: { initial: FeedItem[] }) {

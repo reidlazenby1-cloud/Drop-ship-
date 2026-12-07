@@ -1,8 +1,9 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { publicEnv } from '@/lib/env'
+import { isProduction, publicEnv } from '@/lib/env'
 import type { Database } from './database.types'
-import { AGE_BLOCK_COOKIE } from '@/lib/cookies'
+import { AGE_BLOCK_COOKIE, INVITE_COOKIE } from '@/lib/cookies'
+import { normalizeInviteCode, REFERRAL_RULES } from '@/config/referrals'
 
 const PROTECTED_PREFIXES = [
   '/today',
@@ -15,10 +16,13 @@ const PROTECTED_PREFIXES = [
   '/notifications',
   '/onboarding',
   '/premium',
+  '/invite',
   '/admin',
   '/u/',
 ]
 const AUTH_PAGES = ['/login', '/signup']
+/** A personal invite link: /i/<code>. */
+const INVITE_PATH = /^\/i\/([^/]+)\/?$/
 
 function isProtected(pathname: string) {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p.endsWith('/') ? p : `${p}/`))
@@ -75,5 +79,22 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (isProtected(pathname)) response.headers.set('Cache-Control', 'private, no-store')
+
+  // Opening an invite link remembers the code for 30 days (the latest link wins). The server attaches it
+  // to the account at sign-in and validates it there; the browser never reads it.
+  const invite = normalizeInviteCode(INVITE_PATH.exec(pathname)?.[1])
+  if (invite) {
+    response.cookies.set(INVITE_COOKIE, invite, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isProduction,
+      maxAge: REFERRAL_RULES.cookie_days * 24 * 60 * 60,
+      path: '/',
+    })
+  }
+  if (pathname.startsWith('/i/')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    response.headers.set('Cache-Control', 'private, no-store')
+  }
   return response
 }

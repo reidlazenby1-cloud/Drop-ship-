@@ -12,6 +12,7 @@ const PRIVATE = [
   '/notifications',
   '/onboarding',
   '/premium',
+  '/invite',
   '/profile',
   '/settings',
   '/u/',

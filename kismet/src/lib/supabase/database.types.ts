@@ -269,70 +269,6 @@ export type Database = {
           },
         ]
       }
-      events: {
-        Row: {
-          created_at: string
-          id: number
-          name: string
-          props: NonNullable<Json>
-          user_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: never
-          name: string
-          props?: NonNullable<Json>
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: never
-          name?: string
-          props?: NonNullable<Json>
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: 'events_user_id_fkey'
-            columns: ['user_id']
-            isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
-          },
-        ]
-      }
-      experiments: {
-        Row: {
-          active: boolean
-          created_at: string
-          created_by: string | null
-          name: string
-          notes: string | null
-          updated_at: string
-          variants: string[]
-        }
-        ComputedFields: never
-        Insert: {
-          active?: boolean
-          created_at?: string
-          created_by?: string | null
-          name: string
-          notes?: string | null
-          updated_at?: string
-          variants: string[]
-        }
-        Update: {
-          active?: boolean
-          created_at?: string
-          created_by?: string | null
-          name?: string
-          notes?: string | null
-          updated_at?: string
-          variants?: string[]
-        }
-        Relationships: []
-      }
       impressions: {
         Row: {
           explore: boolean
@@ -415,93 +351,6 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
-      }
-      lifecycle_preferences: {
-        Row: {
-          likes_digest: boolean
-          picks_push: boolean
-          reminders: boolean
-          updated_at: string
-          user_id: string
-          winback_email: boolean
-        }
-        ComputedFields: never
-        Insert: {
-          likes_digest?: boolean
-          picks_push?: boolean
-          reminders?: boolean
-          updated_at?: string
-          user_id: string
-          winback_email?: boolean
-        }
-        Update: {
-          likes_digest?: boolean
-          picks_push?: boolean
-          reminders?: boolean
-          updated_at?: string
-          user_id?: string
-          winback_email?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: 'lifecycle_preferences_user_id_fkey'
-            columns: ['user_id']
-            isOneToOne: true
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
-          },
-        ]
-      }
-      lifecycle_sends: {
-        Row: {
-          channel: string
-          data: NonNullable<Json>
-          error: string | null
-          finished_at: string | null
-          id: string
-          kind: string
-          local_date: string
-          ref: string
-          sent_at: string
-          status: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          channel: string
-          data?: NonNullable<Json>
-          error?: string | null
-          finished_at?: string | null
-          id?: string
-          kind: string
-          local_date: string
-          ref: string
-          sent_at?: string
-          status?: string
-          user_id: string
-        }
-        Update: {
-          channel?: string
-          data?: NonNullable<Json>
-          error?: string | null
-          finished_at?: string | null
-          id?: string
-          kind?: string
-          local_date?: string
-          ref?: string
-          sent_at?: string
-          status?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: 'lifecycle_sends_user_id_fkey'
-            columns: ['user_id']
-            isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
-          },
-        ]
       }
       matches: {
         Row: {
@@ -732,45 +581,6 @@ export type Database = {
             foreignKeyName: 'notifications_user_id_fkey'
             columns: ['user_id']
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
-          },
-        ]
-      }
-      onboarding_progress: {
-        Row: {
-          created_at: string
-          draft: NonNullable<Json>
-          furthest: string
-          reached: NonNullable<Json>
-          step: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          draft?: NonNullable<Json>
-          furthest: string
-          reached?: NonNullable<Json>
-          step: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          draft?: NonNullable<Json>
-          furthest?: string
-          reached?: NonNullable<Json>
-          step?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: 'onboarding_progress_user_id_fkey'
-            columns: ['user_id']
-            isOneToOne: true
             referencedRelation: 'profiles'
             referencedColumns: ['id']
           },
@@ -1522,18 +1332,9 @@ export type Database = {
     Functions: {
       ack_first_match_safety: { Args: Record<PropertyKey, never>; Returns: undefined }
       activate_boost: { Args: Record<PropertyKey, never>; Returns: Json }
-      admin_delete_experiment: { Args: { p_name: string }; Returns: undefined }
-      admin_experiments: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_get_user: { Args: { p_user: string }; Returns: Json }
       admin_grant_credits: { Args: { p_amount: number; p_kind: string; p_user: string }; Returns: number }
       admin_grant_premium: { Args: { p_days: number; p_user: string }; Returns: string }
-      admin_growth_funnel: { Args: { p_from: string; p_to: string }; Returns: Json }
-      admin_growth_marketplace: { Args: { p_from: string; p_to: string }; Returns: Json }
-      admin_growth_north_star: { Args: { p_from: string; p_to: string }; Returns: Json }
-      admin_growth_paywall: { Args: { p_from: string; p_to: string }; Returns: Json }
-      admin_growth_retention: { Args: { p_from: string; p_to: string }; Returns: Json }
-      admin_growth_revenue: { Args: { p_from: string; p_to: string }; Returns: Json }
-      admin_lifecycle_report: { Args: { p_days?: number }; Returns: Json }
       admin_metrics: { Args: { p_days?: number }; Returns: Json }
       admin_photo_queue: { Args: { p_limit?: number }; Returns: Json }
       admin_referral_summary: { Args: { p_user: string }; Returns: Json }
@@ -1553,10 +1354,6 @@ export type Database = {
       admin_review_photo: { Args: { p_approve: boolean; p_photo_id: string; p_reason?: string }; Returns: Json }
       admin_review_verification: { Args: { p_approve: boolean; p_id: string; p_reason?: string }; Returns: Json }
       admin_revoke_verification: { Args: { p_reason: string; p_user: string }; Returns: undefined }
-      admin_save_experiment: {
-        Args: { p_active?: boolean; p_name: string; p_notes?: string; p_variants: string[] }
-        Returns: Json
-      }
       admin_search_users: {
         Args: {
           p_limit?: number
@@ -1566,7 +1363,6 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_set_experiment_active: { Args: { p_active: boolean; p_name: string }; Returns: undefined }
       admin_set_user_status: {
         Args: { p_action: string; p_days?: number; p_reason: string; p_user: string }
         Returns: Json
@@ -1602,7 +1398,6 @@ export type Database = {
       can_read_review_object: { Args: { p_name: string }; Returns: boolean }
       can_view_profile: { Args: { p_target: string }; Returns: boolean }
       claim_email_notifications: { Args: { p_limit?: number }; Returns: Json }
-      claim_lifecycle_sends: { Args: { p_limit?: number; p_now?: string; p_users?: string[] }; Returns: Json }
       claim_push_notifications: { Args: { p_limit?: number }; Returns: Json }
       compat_breakdown: {
         Args: {
@@ -1629,15 +1424,11 @@ export type Database = {
       delete_photo: { Args: { p_photo_id: string }; Returns: Json }
       delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined }
       discover_profiles: { Args: { p_exclude?: string[]; p_limit?: number }; Returns: Json }
-      experiment_variant: { Args: { p_experiment: string; p_user: string; p_variants: string[] }; Returns: string }
       finish_email_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
-      finish_lifecycle_send: { Args: { p_error?: string; p_id: string; p_status: string }; Returns: undefined }
       finish_push_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
       forget_stripe_event: { Args: { p_event_id: string }; Returns: undefined }
       get_daily_picks: { Args: Record<PropertyKey, never>; Returns: Json }
       get_entitlements: { Args: Record<PropertyKey, never>; Returns: Json }
-      get_experiment_variant: { Args: { p_experiment: string }; Returns: string }
-      get_experiment_variant_for: { Args: { p_experiment: string; p_user: string }; Returns: string }
       get_like_count: { Args: Record<PropertyKey, never>; Returns: number }
       get_likes_received: { Args: { p_limit?: number }; Returns: Json }
       get_match: { Args: { p_match_id: string }; Returns: Json }
@@ -1731,7 +1522,6 @@ export type Database = {
       }
       reverse_credits: { Args: { p_ref: string }; Returns: number }
       rewind_last_swipe: { Args: Record<PropertyKey, never>; Returns: Json }
-      same_page_answer_shares: { Args: { p_min_sample?: number }; Returns: Json }
       save_basics: { Args: { p_birthdate: string; p_display_name: string }; Returns: string }
       save_identity: {
         Args: {
@@ -1741,7 +1531,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      save_onboarding_progress: { Args: { p_draft?: Json; p_furthest?: string; p_step: string }; Returns: undefined }
       save_push_subscription: {
         Args: { p_auth: string; p_endpoint: string; p_p256dh: string; p_user_agent?: string }
         Returns: undefined
@@ -1779,11 +1568,6 @@ export type Database = {
       }
       set_interests: { Args: { p_height_cm?: number; p_interests: string[]; p_job_title?: string }; Returns: undefined }
       set_invite_photo: { Args: { p_show: boolean }; Returns: boolean }
-      set_lifecycle_email_preference: {
-        Args: { p_enabled: boolean; p_kind: string; p_user: string }
-        Returns: undefined
-      }
-      set_lifecycle_preference: { Args: { p_enabled: boolean; p_kind: string }; Returns: undefined }
       set_location: { Args: { p_city_id: number }; Returns: string }
       set_paused: { Args: { p_paused: boolean }; Returns: string }
       set_prompts: { Args: { p_answers: Json }; Returns: undefined }
@@ -1801,8 +1585,6 @@ export type Database = {
         Returns: Json
       }
       touch_activity: { Args: Record<PropertyKey, never>; Returns: undefined }
-      track_client_events: { Args: { p_events: Json; p_user: string }; Returns: number }
-      track_event: { Args: { p_name: string; p_props?: Json; p_user: string }; Returns: undefined }
       try_uuid: { Args: { p_text: string }; Returns: string }
       unmatch: { Args: { p_match_id: string }; Returns: undefined }
       upsert_subscription: {

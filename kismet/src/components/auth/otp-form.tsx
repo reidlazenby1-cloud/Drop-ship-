@@ -89,6 +89,8 @@ export function OtpForm({ intent, birthdate, next }: { intent: Intent; birthdate
       return
     }
     // The browser client has written the session cookies; the proxy and server components read them.
+    // A pending invite (from /i/<code>) is attached to the account by the server; a failure never blocks sign-in.
+    await fetch('/i/claim', { method: 'POST' }).catch(() => undefined)
     router.replace(next)
     router.refresh()
   }

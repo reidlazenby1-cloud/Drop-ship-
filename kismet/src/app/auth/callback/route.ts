@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { homePathFor } from '@/lib/auth/viewer'
 import { safeNext } from '@/lib/auth/request'
 import { closeUnderageAccount } from '@/lib/server/underage'
+import { claimPendingInvite } from '@/lib/server/referrals'
 import { DOB_COOKIE } from '@/lib/cookies'
 
 /** OAuth (PKCE) callback: exchange the code, apply the birthday from the signup gate, route the member. */
@@ -45,6 +46,9 @@ export async function GET(request: NextRequest) {
     await supabase.auth.signOut()
     return NextResponse.redirect(`${origin}/login?error=closed`)
   }
+
+  // A pending invite (from /i/<code>) belongs to the new account; the database ignores it for older ones.
+  if (profile?.status === 'onboarding') await claimPendingInvite(exchanged.user.id)
 
   const destination = profile?.status === 'onboarding' ? '/onboarding' : next || homePathFor(profile)
   return NextResponse.redirect(`${origin}${destination}`)

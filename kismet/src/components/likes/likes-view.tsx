@@ -21,6 +21,7 @@ import type { Allowances, LikeItem, ProfileCard, SwipeResult, ViewerSummary } fr
 import type { InterestOption } from '@/lib/data/catalog'
 import { RelativeTime } from '@/components/ui/relative-time'
 import { VerifiedBadge } from '@/components/cards/verified-badge'
+import { InvitePrompt } from '@/components/invite/invite-prompt'
 
 type Unlocked = Extract<LikeItem, { locked: false }>
 
@@ -238,6 +239,15 @@ export function LikesView({
 }
 
 function EmptyLikes() {
+  return (
+    <>
+      <EmptyLikesCard />
+      <InvitePrompt variant="likes-empty" className="mt-4" />
+    </>
+  )
+}
+
+function EmptyLikesCard() {
   return (
     <div className="border-border mt-10 flex flex-col items-center rounded-[2rem] border-2 border-dashed px-6 py-12 text-center">
       <VennMark state="waiting" className="w-32" />

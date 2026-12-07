@@ -15,6 +15,7 @@ import { PushPrompt } from '@/components/notifications/push-prompt'
 import { VerifiedBadge } from '@/components/cards/verified-badge'
 import { springs } from '@/lib/motion'
 import { VennMark } from '@/components/brand/venn-mark'
+import { InvitePrompt } from '@/components/invite/invite-prompt'
 
 export function MatchesList({ initial }: { initial: MatchListItem[] }) {
   const [matches, setMatches] = useState(initial)
@@ -142,6 +143,9 @@ export function MatchesList({ initial }: { initial: MatchListItem[] }) {
           </ul>
         </section>
       ) : null}
+
+      {/* After the first match: a gentle nudge to bring friends along. */}
+      {matches.length > 0 ? <InvitePrompt variant="first-match" className="mt-8" /> : null}
     </div>
   )
 }

@@ -3,7 +3,8 @@
 **Dating without the guesswork.** Kismet is a mobile-first dating web app that shows people what someone is looking for, what they have in common and how well they fit, _before_ they match. It's an installable PWA with a marketing site, dating guides, realtime chat, a paid tier (Kismet Plus), moderation tools and an admin dashboard.
 
 - **Stack:** Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 + shadcn/ui · Motion · Supabase (Postgres, RLS, Auth, Realtime, Storage, pg_cron, Vault) · Stripe · Resend · Vercel.
-- **Deploying:** [docs/DEPLOY.md](docs/DEPLOY.md). **Before launch:** [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md). **Every setting:** [.env.example](.env.example).
+- **Deploying:** [docs/DEPLOY.md](docs/DEPLOY.md). **Before launch:** [docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md). **Releasing:** [docs/RELEASE.md](docs/RELEASE.md). **Every setting:** [.env.example](.env.example).
+- **How each system works:** [Onboarding](docs/ONBOARDING.md) · [Referrals](docs/REFERRALS.md) · [Lifecycle reminders](docs/LIFECYCLE.md) · [Analytics and experiments](docs/ANALYTICS.md) · [Trust and safety](docs/SAFETY.md) · [Security](docs/SECURITY.md) · [SEO](docs/SEO.md).
 
 ---
 
@@ -24,24 +25,28 @@
 
 ## What's in the product
 
-| Area           | What it does                                                                                                                                                                                                            | Where                                                                             |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Website        | Landing page (hero, how it works, Same Page demo, pricing, FAQ, CTA), safety center, community guidelines, terms, privacy, four long-form dating guides, sitemap, robots, OG images, structured data                    | `src/app/(marketing)`, `src/components/marketing`, `src/config/guides.ts`         |
-| Sign-in        | Email one-time code (6 digits, 15 minutes), no passwords; optional Google sign-in; per-IP and per-email throttles                                                                                                       | `src/app/(auth)`, `src/app/auth`, `supabase/templates`                            |
-| 18+ gate       | Date of birth at onboarding; anyone under 18 is deleted immediately and locked out for 24 hours; DOB can't be edited afterwards                                                                                         | `set_birthdate`, `src/lib/server/underage.ts`, `src/app/(auth)/age-restricted`    |
-| Onboarding     | Name, birthday, gender and who you want to see, intentions (Same Page), city, interests, prompts, photos                                                                                                                | `src/app/onboarding`, `src/components/onboarding`                                 |
-| Profiles       | Up to 6 photos (drag to reorder, cover photo first), 3 prompts, interests, lifestyle, intentions; pause your profile any time                                                                                           | `src/app/(app)/profile`, `src/components/profile`                                 |
-| Discover       | Swipe deck and a grid view, tap-through photo slides, a details slide with the Same Page breakdown, pass / like / star, rewind (Plus)                                                                                   | `src/app/(app)/discover`, `src/components/discover`                               |
-| Today          | Today's Kismet: the day's strongest Same Page matches with the reasons you fit, three free and six with Plus, refreshed at local midnight                                                                               | `src/app/(app)/today`, `src/components/today`                                     |
-| Likes          | Like with an optional comment on a photo or prompt; "Likes you" inbox (revealed with Plus, blurred teaser otherwise; stars are always revealed)                                                                         | `src/app/(app)/likes`, `swipe`, `get_likes_received`                              |
-| Matches + chat | Match celebration ("It's kismet."), realtime chat with read receipts, reactions, photo messages after the first reply, icebreakers, unmatch                                                                             | `src/app/(app)/matches`, `src/components/chat`, `send_message`                    |
-| Notifications  | In-app notification center, unread badges, web push (matches, messages, likes, stars; app-icon badge), email notifications batched by a worker, one-click unsubscribe                                                   | `src/app/(app)/notifications`, `src/app/api/push`, `src/app/api/cron/notify`      |
-| Kismet Plus    | Stripe Checkout (monthly, quarterly, annual), Billing Portal, webhooks, entitlements in Postgres                                                                                                                        | `src/app/(app)/premium`, `src/app/api/stripe`, `scripts/stripe-setup.ts`          |
-| Safety         | Report and block from any profile or chat, first-message filters, photo review queue, safety center, first-match safety tips                                                                                            | `report_user`, `block_user`, `assert_clean_opener`, `src/app/(marketing)/safety`  |
-| Verification   | Selfie check with a random pose on the live camera, reviewed side by side with profile photos, selfie deleted after review; Verified badge on every card and chat, a free Verified-only filter and a small ranking lift | `src/app/(app)/verify`, `src/app/api/verification`, `src/app/admin/verifications` |
-| Admin          | Metrics, report queue, photo review, verification review, member search with suspend/ban/grant Plus, app settings (daily limits, photo auto-approve, signup throttle)                                                   | `src/app/admin`, `admin_*` functions                                              |
-| Account        | Settings, email preferences, data export (JSON), account deletion (cancels Stripe subscriptions first)                                                                                                                  | `src/app/(app)/settings`, `src/app/api/account/export`                            |
-| PWA            | Installable on Android and iOS (an "Add to Home Screen" sheet on iOS), offline page, shortcuts; the service worker only registers in production                                                                         | `src/app/manifest.ts`, `public/sw.js`, `src/components/pwa`                       |
+| Area           | What it does                                                                                                                                                                                                               | Where                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Website        | Landing page (hero, how it works, Same Page demo, pricing, FAQ, CTA), safety center, community guidelines, terms, privacy, four long-form dating guides, sitemap, robots, OG images, structured data                       | `src/app/(marketing)`, `src/components/marketing`, `src/config/guides.ts`         |
+| Sign-in        | Email one-time code (6 digits, 15 minutes), no passwords; optional Google sign-in; per-IP and per-email throttles                                                                                                          | `src/app/(auth)`, `src/app/auth`, `supabase/templates`                            |
+| 18+ gate       | Date of birth at onboarding; anyone under 18 is deleted immediately and locked out for 24 hours; DOB can't be edited afterwards                                                                                            | `set_birthdate`, `src/lib/server/underage.ts`, `src/app/(auth)/age-restricted`    |
+| Onboarding     | Five resumable chapters (you, intentions, photos, prompts, Same Page quiz) with a prompt coach and photo tips, then a reveal of your first real picks                                                                      | `src/app/onboarding`, `src/components/onboarding`                                 |
+| Profiles       | Up to 6 photos (drag to reorder, cover photo first), 3 prompts, interests, lifestyle, intentions; pause your profile any time                                                                                              | `src/app/(app)/profile`, `src/components/profile`                                 |
+| Discover       | Swipe deck and a grid view, tap-through photo slides, a details slide with the Same Page breakdown, pass / like / star, rewind (Plus)                                                                                      | `src/app/(app)/discover`, `src/components/discover`                               |
+| Today          | Today's Kismet: the day's strongest Same Page matches with the reasons you fit, three free and six with Plus, refreshed at local midnight                                                                                  | `src/app/(app)/today`, `src/components/today`                                     |
+| Likes          | Like with an optional comment on a photo or prompt; "Likes you" inbox (revealed with Plus, blurred teaser otherwise; stars are always revealed)                                                                            | `src/app/(app)/likes`, `swipe`, `get_likes_received`                              |
+| Matches + chat | Match celebration ("It's kismet."), realtime chat with read receipts, reactions, photo messages after the first reply, icebreakers, unmatch                                                                                | `src/app/(app)/matches`, `src/components/chat`, `send_message`                    |
+| Notifications  | In-app notification center, unread badges, web push (matches, messages, likes, stars; app-icon badge), email notifications batched by a worker, one-click unsubscribe                                                      | `src/app/(app)/notifications`, `src/app/api/push`, `src/app/api/cron/notify`      |
+| Kismet Plus    | Stripe Checkout (monthly, quarterly, annual), Billing Portal, webhooks, entitlements in Postgres                                                                                                                           | `src/app/(app)/premium`, `src/app/api/stripe`, `scripts/stripe-setup.ts`          |
+| Safety         | Report and block from any profile or chat, first-message filters, photo review queue, safety center, first-match safety tips                                                                                               | `report_user`, `block_user`, `assert_clean_opener`, `src/app/(marketing)/safety`  |
+| Verification   | Selfie check with a random pose on the live camera, reviewed side by side with profile photos, selfie deleted after review; Verified badge on every card and chat, a free Verified-only filter and a small ranking lift    | `src/app/(app)/verify`, `src/app/api/verification`, `src/app/admin/verifications` |
+| Referrals      | Personal invite links (`/i/<code>`): 3 stars each when the friend finishes onboarding, a boost when they verify; capped, fraud-guarded, reversed on early bans; `/invite` progress screen                                  | `src/app/(app)/invite`, `src/app/i`, [REFERRALS.md](docs/REFERRALS.md)            |
+| Reminders      | Daily likes roundup, your-turn nudges, morning picks push, 3/7/14-day catch-up emails; quiet hours, 3-a-day push cap, a 7% holdout to measure lift, a switch for each in Settings                                          | `src/app/api/cron/lifecycle`, [LIFECYCLE.md](docs/LIFECYCLE.md)                   |
+| Trust & safety | Scam-risk flags in chat with a "be careful" note, "Are you sure?" on harsh messages, Share My Date links, risk scoring with silent holds and an admin Risk queue, statements of reasons, fraud-ban notices to past matches | `src/lib/safety`, `src/app/s`, `src/app/admin/risk`, [SAFETY.md](docs/SAFETY.md)  |
+| Analytics      | First-party event log, typed client events, server-side A/B experiments, a Growth dashboard (north star, funnel, retention, revenue, paywall conversion)                                                                   | `src/lib/analytics`, `src/app/admin/growth`, [ANALYTICS.md](docs/ANALYTICS.md)    |
+| Admin          | Metrics, report queue, photo review, verification review, member search with suspend/ban/grant Plus, app settings (daily limits, photo auto-approve, signup throttle)                                                      | `src/app/admin`, `admin_*` functions                                              |
+| Account        | Settings, email preferences, data export (JSON), account deletion (cancels Stripe subscriptions first)                                                                                                                     | `src/app/(app)/settings`, `src/app/api/account/export`                            |
+| PWA            | Installable on Android and iOS (an "Add to Home Screen" sheet on iOS), offline page, shortcuts; the service worker only registers in production                                                                            | `src/app/manifest.ts`, `public/sw.js`, `src/components/pwa`                       |
 
 ## Same Page, the signature feature
 
@@ -118,14 +123,14 @@ npm run dev                        # http://localhost:3000
 ## Testing
 
 - **Unit:** `npm test`, covering the Same Page scoring, plans, dates, push payloads and endpoint checks, and utilities.
-- **Database:** `npm run test:db`. More than 150 pgTAP tests cover RLS, blocking, matching, rate limits, the opener filter, premium gating, moderation, the push queue and the scoring math.
+- **Database:** `npm run test:db`. More than 850 pgTAP tests cover RLS, blocking, matching, rate limits, the opener filter, premium gating, moderation, the push queue and the scoring math.
 - **End to end:** start the local stack and `npm run dev`, then run:
 
   ```bash
   STRIPE_WEBHOOK_SECRET=whsec_test_local_secret npm run test:e2e
   ```
 
-  The dev server must run with the same `STRIPE_WEBHOOK_SECRET` (the premium spec signs its own webhook events), and `STRIPE_SECRET_KEY` can be any placeholder. The specs cover sign-up and onboarding, discovery and matching, chat, notifications, premium and admin. Set `E2E_BASE_URL` to test another host and `PLAYWRIGHT_CHROMIUM_PATH` to use a preinstalled Chromium.
+  The dev server must run with the same `STRIPE_WEBHOOK_SECRET` (the premium spec signs its own webhook events), and `STRIPE_SECRET_KEY` can be any placeholder. The specs cover sign-up and onboarding, discovery and matching, chat, notifications, premium, admin, referrals, reminders, safety, security, analytics and an axe accessibility audit of every main screen in both themes. Set `E2E_BASE_URL` to test another host and `PLAYWRIGHT_CHROMIUM_PATH` to use a preinstalled Chromium.
 
 ## Architecture
 
@@ -150,7 +155,7 @@ kismet/
 │  └─ seed.sql         local-only settings
 ├─ scripts/            seed, purge, make-admin, stripe-setup, vapid, icons
 ├─ e2e/                Playwright specs
-└─ docs/               deploy guide and launch checklist
+└─ docs/               deploy, launch, release and per-system guides
 ```
 
 | Migration                           | Contents                                                                                                          |
@@ -172,6 +177,12 @@ kismet/
 | `20261205000300_daily_picks`        | Today's picks: six curated matches a day (three free), locked teasers, no repeats within a week                   |
 | `20261205000400_verification`       | Selfie verification: poses, private bucket, review queue, Verified badge, filter and ranking lift                 |
 | `20261205000500_pricing`            | Select tier, weekly stars, credits ledger for star and boost packs, priority likes, tiered daily picks and boosts |
+| `20261206000100_security_hardening` | Race-safe like caps, anonymous teasers, ordered Stripe events, scraping limits, column-level grants               |
+| `20261206000200_referrals`          | Invite codes, referrals, rewards trigger, fraud guards, admin stats                                               |
+| `20261206000300_analytics`          | Event log, event triggers, experiments, Growth dashboard functions                                                |
+| `20261206000400_lifecycle`          | Time zones, reminder preferences, send log with holdout, lifecycle worker schedule                                |
+| `20261206000500_safety`             | Message risk flags, risk scores, held messages, statements of reasons, fraud notices, Share My Date               |
+| `20261206000600_onboarding`         | Resumable onboarding progress and Same Page answer shares                                                         |
 
 **How data access works.** Every table has row-level security. The browser can read only what its policies allow (for example, approved photos of profiles you're allowed to see). Every write that has rules goes through a `security definer` function with a fixed `search_path` that checks the caller, the rules and the rate limits in one transaction: swiping and matching (`swipe`), messaging (`send_message`), onboarding (`set_birthdate`, `set_intentions`, ...), reporting (`report_user`) and admin actions (`admin_*`). Server-only work (Stripe webhooks, the email worker, account deletion) uses the secret key from route handlers and never reaches the browser.
 
@@ -179,7 +190,7 @@ kismet/
 
 **Push notifications** are event-driven. When a match, message, like or star creates a notification for someone with a device subscribed, a trigger queues it and calls `/api/push/dispatch` through `pg_net` straight away (asynchronously, so it never slows the write). The route claims the queue with `SKIP LOCKED`, encrypts each payload with the VAPID keys and sends it to the browser's push service (Google, Apple, Mozilla or Microsoft only: other endpoints are refused, so members can't point the server at arbitrary URLs). Messages collapse into one notification per chat, likes buzz at most every 3 hours and never say who, whoever makes a match isn't buzzed about it, and pushes older than an hour are dropped. Dead devices are pruned when the push service says they're gone.
 
-**Background jobs** run in Supabase, not on Vercel. `pg_cron` runs `email-worker` every minute (it calls `/api/cron/notify` through `pg_net`, authorized with the `cron_secret` in Vault), `push-sweeper` every minute (retries pushes a lost request left behind), `member-stats` every 10 minutes (ranking signals, impressions retention) and `maintenance` hourly (it lifts expired suspensions and boosts, deletes sign-ups that never entered their code after 7 days, and clears old notifications and rate-limit rows).
+**Background jobs** run in Supabase, not on Vercel. `pg_cron` runs `email-worker` every minute (it calls `/api/cron/notify` through `pg_net`, authorized with the `cron_secret` in Vault), `push-sweeper` every minute (retries pushes a lost request left behind), `member-stats` every 10 minutes (ranking signals, impressions retention) and `maintenance` hourly (it lifts expired suspensions and boosts, deletes sign-ups that never entered their code after 7 days, and clears old notifications and rate-limit rows). Newer jobs: `lifecycle` every 5 minutes (reminders, see [LIFECYCLE.md](docs/LIFECYCLE.md)) and nightly cleanups (`daily-picks-prune`, `events-retention`, `referral-visits-prune`, `date-shares-prune`). [DEPLOY.md](docs/DEPLOY.md) lists every job, and a unit test fails if a migration schedules one it doesn't.
 
 ## Decisions we made
 

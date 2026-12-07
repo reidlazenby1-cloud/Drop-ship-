@@ -7,14 +7,17 @@ import { getCatalog } from '@/lib/data/catalog'
 import { getMyPhotos, getMyPrompts } from '@/lib/data/me'
 import { OnboardingFlow, type OnboardingInitial } from './onboarding-flow'
 import { Logo } from '@/components/brand/logo'
+import { MotionProvider } from '@/components/providers/motion-provider'
 
 export const metadata: Metadata = { title: 'Build your profile', robots: { index: false } }
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<OnboardingSkeleton />}>
-      <OnboardingLoader />
-    </Suspense>
+    <MotionProvider>
+      <Suspense fallback={<OnboardingSkeleton />}>
+        <OnboardingLoader />
+      </Suspense>
+    </MotionProvider>
   )
 }
 

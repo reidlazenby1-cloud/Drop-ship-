@@ -290,6 +290,7 @@ export function DiscoverView(props: Props) {
                     viewer={viewer}
                     interestLabels={interestLabels}
                     mode="deck"
+                    priority={isTop}
                     index={slideIndex[card.id] ?? 0}
                     onIndexChange={(i) => {
                       if (isTop) setSlideIndex((s) => ({ ...s, [card.id]: i }))

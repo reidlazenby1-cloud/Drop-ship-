@@ -44,6 +44,7 @@ export function ProfileSlides({
   className,
   index: controlledIndex,
   onIndexChange,
+  priority = false,
 }: {
   card: ProfileCard
   viewer: ViewerSummary
@@ -53,6 +54,8 @@ export function ProfileSlides({
   className?: string
   index?: number
   onIndexChange?: (index: number) => void
+  /** The card most likely to be the largest paint (the top of the deck): fetch its first photo first. */
+  priority?: boolean
 }) {
   const slides = useMemo(() => buildSlides(card), [card])
   const [internalIndex, setInternalIndex] = useState(0)
@@ -101,7 +104,12 @@ export function ProfileSlides({
           transition={{ duration: 0.18 }}
         >
           {slide.kind === 'photo' ? (
-            <PhotoSlide photo={slide.photo} alt={`${card.name}, photo ${slide.photoIndex + 1}`} eager={index === 0} />
+            <PhotoSlide
+              photo={slide.photo}
+              alt={`${card.name}, photo ${slide.photoIndex + 1}`}
+              eager={index === 0}
+              priority={priority && index === 0}
+            />
           ) : slide.kind === 'prompt' ? (
             <PromptSlide prompt={slide.prompt} tone={slide.promptIndex % 2 === 0 ? 'rose' : 'cream'} />
           ) : (
@@ -225,7 +233,17 @@ export function ProfileSlides({
   )
 }
 
-function PhotoSlide({ photo, alt, eager }: { photo: CardPhoto; alt: string; eager: boolean }) {
+function PhotoSlide({
+  photo,
+  alt,
+  eager,
+  priority,
+}: {
+  photo: CardPhoto
+  alt: string
+  eager: boolean
+  priority: boolean
+}) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -234,6 +252,7 @@ function PhotoSlide({ photo, alt, eager }: { photo: CardPhoto; alt: string; eage
       width={photo.width}
       height={photo.height}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       decoding="async"
       draggable={false}
       className="size-full object-cover"

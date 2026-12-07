@@ -32,6 +32,7 @@ Work through this before you invite real members. Items marked **(blocker)** mus
 ## Payments
 
 - [ ] **(blocker)** Stripe in live mode: `npm run stripe:setup` run with the live key, and the live `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` set in Vercel.
+- [ ] **(blocker)** The live webhook endpoint is subscribed to the six events listed in DEPLOY.md, step 5 (an endpoint created before packs existed is missing `checkout.session.async_payment_succeeded` and `charge.refunded`).
 - [ ] **(blocker)** One real purchase made and refunded on production, and the webhook delivery shows 200 in Stripe.
 - [ ] **(blocker)** One star pack bought on production: the stars appear on the success page, and a full refund in Stripe takes them back.
 - [ ] A Plus member upgraded to Select through the confirm screen, and the prorated invoice looks right.
@@ -49,17 +50,27 @@ Work through this before you invite real members. Items marked **(blocker)** mus
 
 - [ ] **(blocker)** Supabase on a paid plan (daily backups, no pausing). Consider the point-in-time recovery add-on once you have paying members.
 - [ ] **(blocker)** Vercel on Pro (the Hobby plan is non-commercial).
-- [ ] Uptime monitoring on `https://yourdomain.com` and `https://yourdomain.com/api/cron/notify` (expects 401 without the secret), for example Better Stack or UptimeRobot.
+- [ ] **(blocker)** `https://yourdomain.com/api/health` returns `200` with `"status":"ok"` on the production domain (DEPLOY.md, step 6.7).
+- [ ] Uptime monitoring on `https://yourdomain.com/api/health` (alert on anything but 200; it checks the app and the database on every call and is never cached), for example Better Stack or UptimeRobot.
+- [ ] The scheduled jobs are running: `select jobname, status, start_time from cron.job_run_details order by start_time desc limit 20;` shows recent `succeeded` runs for every job in DEPLOY.md, step 2.
 - [ ] Error tracking. None is wired in; Sentry's Next.js SDK is the usual choice.
 - [ ] Spend alerts set in Supabase, Vercel, Resend and Stripe.
 
 ## Security
 
 - [ ] **(blocker)** Two-factor authentication on every account that can reach production: GitHub, Vercel, Supabase, Stripe, Resend, your domain registrar and your email.
-- [ ] **(blocker)** `npm run check` and `npm run test:db` pass on the commit you deploy.
+- [ ] **(blocker)** On the commit you deploy: `npm run check`, `npm run test:db` and `npm run build` pass, and the end-to-end suite passes against the local stack (`npm run test:e2e`, which includes the accessibility audit in `e2e/a11y.spec.ts`).
 - [ ] Secrets exist only in Vercel and your password manager; `APP_SECRET` and `CRON_SECRET` are unique to production.
 - [ ] Admin access limited to the people who need it (`npm run make-admin -- email --revoke` to remove).
 - [ ] Supabase network restrictions and SSL enforcement reviewed (Project Settings → Database).
+
+## Quality
+
+- [ ] **(blocker)** No serious or critical accessibility issues: `e2e/a11y.spec.ts` passes in dark and light (it runs axe on the landing page, pricing, sign-in and every main app screen).
+- [ ] Keyboard-only pass on a laptop: skip link, sign-in, a like, a match and a chat message without a mouse, with a visible focus ring throughout.
+- [ ] VoiceOver (iPhone) and TalkBack (Android) pass: the deck card, the Like/Pass buttons and the chat composer are announced by name.
+- [ ] With "Reduce motion" on (iOS: Settings → Accessibility → Motion), the app works without slides, springs or looping animations.
+- [ ] Lighthouse (mobile) on the production domain: Performance 90+ and Accessibility 100 on `/`; re-check `/discover` signed in after any change to the deck. Watch real-user Core Web Vitals once you have traffic (LCP under 2.5 s, INP under 200 ms, CLS under 0.1 at the 75th percentile).
 
 ## SEO and marketing
 

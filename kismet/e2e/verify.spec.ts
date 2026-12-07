@@ -11,7 +11,7 @@ test.use({
   },
 })
 
-test('verification: pose selfie on camera, moderator approves, badge appears', async ({ page, browser }) => {
+test('verification: pose selfie on camera, moderator approves, badge appears', async ({ page, browser, baseURL }) => {
   const name = `Quinn ${Array.from({ length: 5 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join('')}`
   const email = uniqueEmail('verify')
   const me = await createMember({ email, name, gender: 'woman', showMe: ['man'] })
@@ -36,8 +36,9 @@ test('verification: pose selfie on camera, moderator approves, badge appears', a
   const modEmail = uniqueEmail('verifymod')
   const mod = await createMember({ email: modEmail, name: 'Morgan', gender: 'man', showMe: ['woman'] })
   await admin.from('profiles').update({ role: 'admin' }).eq('id', mod)
+  // The moderator works on a desktop browser, against the same server as the rest of the suite.
   const modContext = await browser.newContext({
-    baseURL: 'http://localhost:3000',
+    baseURL,
     viewport: { width: 1280, height: 900 },
   })
   const modPage = await modContext.newPage()

@@ -509,8 +509,21 @@ export function hasHook(answer: string): boolean {
 }
 
 /** Picks the idea to show, rotating with `seed` so "another idea" can cycle through them. */
-function ideaFor(promptId: string, seed: number): string {
-  const ideas = promptIdeas(promptId)
+/**
+ * A rewrite idea for this prompt. Ideas too close to what's already written are skipped, and `prefer` narrows
+ * the list (for the hook tip, to ideas that themselves invite a reply) when anything is left.
+ */
+function ideaFor(promptId: string, seed: number, answer = '', prefer?: (idea: string) => boolean): string {
+  const all = promptIdeas(promptId)
+  const key = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, '')
+      .slice(0, 24)
+  const fresh = answer ? all.filter((idea) => key(idea) !== key(answer)) : all
+  const base = fresh.length ? fresh : all
+  const preferred = prefer ? base.filter(prefer) : base
+  const ideas = preferred.length ? preferred : base
   return ideas[Math.abs(seed) % ideas.length]!
 }
 
@@ -531,7 +544,7 @@ export function coachAnswer(promptId: string, rawAnswer: string, seed = 0): Coac
         id: 'generic',
         title: generic.title,
         body: generic.body,
-        idea: seed % 2 === 0 ? generic.idea : ideaFor(promptId, seed),
+        idea: seed % 2 === 0 ? generic.idea : ideaFor(promptId, seed, answer),
       },
     }
   }
@@ -543,7 +556,7 @@ export function coachAnswer(promptId: string, rawAnswer: string, seed = 0): Coac
         id: 'short',
         title: 'Give them a little more',
         body: 'One more detail turns an answer into an opener.',
-        idea: ideaFor(promptId, seed),
+        idea: ideaFor(promptId, seed, answer),
       },
     }
   }
@@ -555,7 +568,7 @@ export function coachAnswer(promptId: string, rawAnswer: string, seed = 0): Coac
         id: 'specific',
         title: 'Add one detail only you would say',
         body: 'A place, a name, a number or a tiny story is what people reply to.',
-        idea: ideaFor(promptId, seed),
+        idea: ideaFor(promptId, seed, answer),
       },
     }
   }
@@ -567,7 +580,7 @@ export function coachAnswer(promptId: string, rawAnswer: string, seed = 0): Coac
         id: 'hook',
         title: 'Leave them an opening',
         body: 'End with a question, a hot take or a dare, so replying is easy.',
-        idea: ideaFor(promptId, seed),
+        idea: ideaFor(promptId, seed, answer, hasHook),
       },
     }
   }

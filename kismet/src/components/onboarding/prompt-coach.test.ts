@@ -90,3 +90,17 @@ describe('prompt coach', () => {
     expect(promptMixTip(['fun', null, 'fun'])).toBeNull()
   })
 })
+
+describe('rewrite ideas', () => {
+  it('suggests a hook-style idea for the hook tip and never echoes the answer back', () => {
+    const answer = 'Farmers market at 9, a nap by 2, and a pot of chili big enough for the whole street'
+    for (const seed of [0, 1, 2, 3]) {
+      const result = coachAnswer('typical_sunday', answer, seed)
+      expect(result.state).toBe('tip')
+      if (result.state !== 'tip') continue
+      expect(result.tip.id).toBe('hook')
+      expect(result.tip.idea).toMatch(/\?/)
+      expect(result.tip.idea.startsWith('Farmers market')).toBe(false)
+    }
+  })
+})

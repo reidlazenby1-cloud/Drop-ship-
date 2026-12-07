@@ -1299,6 +1299,7 @@ export type Database = {
       can_view_profile: { Args: { p_target: string }; Returns: boolean }
       claim_email_notifications: { Args: { p_limit?: number }; Returns: Json }
       claim_push_notifications: { Args: { p_limit?: number }; Returns: Json }
+      claim_subscription_event: { Args: { p_event_at: string; p_subscription: string }; Returns: boolean }
       compat_breakdown: {
         Args: {
           a_drinking: Database['public']['Enums']['habit']

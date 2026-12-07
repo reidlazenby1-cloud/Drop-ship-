@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { processProfilePhoto } from '@/lib/server/images'
 import { getApiUser, jsonError } from '@/lib/server/api'
+import { BODY_TOO_LARGE, readUploadForm } from '@/lib/server/body'
 import { publicPhotoUrl, MAX_PHOTOS } from '@/lib/photos'
 import { friendlyError } from '@/lib/errors'
 
@@ -23,7 +24,8 @@ export async function POST(request: Request) {
   })
   if (allowed === false) return jsonError(429, 'rate_limited', friendlyError('rate_limited'))
 
-  const form = await request.formData().catch(() => null)
+  const form = await readUploadForm(request, MAX_UPLOAD_BYTES)
+  if (form === BODY_TOO_LARGE) return jsonError(413, 'file_too_large', 'That photo is over 12 MB. Try a smaller one.')
   const file = form?.get('file')
   if (!(file instanceof File)) return jsonError(400, 'missing_file', 'Pick a photo to upload.')
   if (file.size > MAX_UPLOAD_BYTES)

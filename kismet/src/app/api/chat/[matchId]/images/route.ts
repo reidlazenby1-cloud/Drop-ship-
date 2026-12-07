@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { processChatImage } from '@/lib/server/images'
 import { getApiUser, jsonError } from '@/lib/server/api'
+import { BODY_TOO_LARGE, readUploadForm } from '@/lib/server/body'
 import { friendlyError } from '@/lib/errors'
 
 const MAX_UPLOAD_BYTES = 12 * 1024 * 1024
@@ -33,7 +34,8 @@ export async function POST(request: Request, ctx: RouteContext<'/api/chat/[match
   })
   if (underLimit === false) return jsonError(429, 'rate_limited', friendlyError('rate_limited'))
 
-  const form = await request.formData().catch(() => null)
+  const form = await readUploadForm(request, MAX_UPLOAD_BYTES)
+  if (form === BODY_TOO_LARGE) return jsonError(413, 'file_too_large', 'That photo is over 12 MB.')
   const file = form?.get('file')
   if (!(file instanceof File)) return jsonError(400, 'missing_file', 'Pick a photo to send.')
   if (file.size > MAX_UPLOAD_BYTES) return jsonError(413, 'file_too_large', 'That photo is over 12 MB.')

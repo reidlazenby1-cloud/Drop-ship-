@@ -4,10 +4,9 @@ import Link from 'next/link'
 import { Heart, ListChecks, MessageCircleHeart } from 'lucide-react'
 import { Logo } from '@/components/brand/logo'
 import { InviteHero, InviteHeroSkeleton } from '@/components/invite/invite-landing'
-import { SamePageCard } from '@/components/marketing/landing/same-page-card'
+import { ScoreBuild } from '@/components/marketing/landing/score-build'
 import { getViewer } from '@/lib/auth/viewer'
 import { lookupInvite } from '@/lib/server/referrals'
-import { SHOWCASE_PEOPLE, SHOWCASE_YOU, showcaseScore } from '@/config/showcase'
 import { brand } from '@/config/brand'
 
 /**
@@ -31,8 +30,6 @@ export async function generateMetadata({ params }: PageProps<'/i/[code]'>): Prom
 }
 
 export default function InvitePage(props: PageProps<'/i/[code]'>) {
-  const example = SHOWCASE_PEOPLE[0]!
-  const { score, reasons } = showcaseScore(SHOWCASE_YOU, example)
   const steps = [
     { icon: ListChecks, title: 'Say what you want', body: 'Long-term or not, kids, drinking, smoking. Ten seconds.' },
     { icon: Heart, title: 'See where you overlap', body: 'A score out of 100 on every profile, with the reasons.' },
@@ -75,7 +72,7 @@ export default function InvitePage(props: PageProps<'/i/[code]'>) {
             Know where you stand before you match.
           </h2>
           <div className="mt-6">
-            <SamePageCard you={SHOWCASE_YOU} them={example} score={score} reasons={reasons} />
+            <ScoreBuild />
           </div>
           <ol className="mt-6 grid gap-3">
             {steps.map(({ icon: Icon, title, body }, i) => (

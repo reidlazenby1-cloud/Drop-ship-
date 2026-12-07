@@ -49,8 +49,9 @@ export function SamePageOrb({
   const mid = width / 2
   const cy = height / 2
 
-  const sep = useSpring(reduce ? target : far, springs.fill)
-  const count = useSpring(reduce ? clamped : 0, springs.fill)
+  // Start from the same values the server renders; the effect jumps to the final state for reduced motion.
+  const sep = useSpring(far, springs.fill)
+  const count = useSpring(0, springs.fill)
   useEffect(() => {
     if (reduce) {
       sep.jump(target)

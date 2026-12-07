@@ -460,6 +460,7 @@ export type Database = {
           kind: string
           match_id: string
           read_at: string | null
+          risk_flags: string[]
           sender_id: string | null
         }
         ComputedFields: never
@@ -474,6 +475,7 @@ export type Database = {
           kind?: string
           match_id: string
           read_at?: string | null
+          risk_flags?: string[]
           sender_id?: string | null
         }
         Update: {
@@ -487,6 +489,7 @@ export type Database = {
           kind?: string
           match_id?: string
           read_at?: string | null
+          risk_flags?: string[]
           sender_id?: string | null
         }
         Relationships: [
@@ -500,6 +503,82 @@ export type Database = {
           {
             foreignKeyName: 'messages_sender_id_fkey'
             columns: ['sender_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      moderation_statements: {
+        Row: {
+          automated_decision: boolean
+          automated_detection: boolean
+          category: string
+          created_at: string
+          created_by: string | null
+          decision: string
+          ends_at: string | null
+          facts: string
+          ground: string
+          ground_detail: string
+          id: string
+          related_id: string | null
+          scope: string
+          source: string
+          summary: string
+          user_id: string
+          visible_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          automated_decision?: boolean
+          automated_detection?: boolean
+          category: string
+          created_at?: string
+          created_by?: string | null
+          decision: string
+          ends_at?: string | null
+          facts: string
+          ground?: string
+          ground_detail: string
+          id?: string
+          related_id?: string | null
+          scope: string
+          source: string
+          summary: string
+          user_id: string
+          visible_at?: string | null
+        }
+        Update: {
+          automated_decision?: boolean
+          automated_detection?: boolean
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          decision?: string
+          ends_at?: string | null
+          facts?: string
+          ground?: string
+          ground_detail?: string
+          id?: string
+          related_id?: string | null
+          scope?: string
+          source?: string
+          summary?: string
+          user_id?: string
+          visible_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'moderation_statements_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'moderation_statements_user_id_fkey'
+            columns: ['user_id']
             isOneToOne: false
             referencedRelation: 'profiles'
             referencedColumns: ['id']
@@ -1256,6 +1335,11 @@ export type Database = {
       admin_review_photo: { Args: { p_approve: boolean; p_photo_id: string; p_reason?: string }; Returns: Json }
       admin_review_verification: { Args: { p_approve: boolean; p_id: string; p_reason?: string }; Returns: Json }
       admin_revoke_verification: { Args: { p_reason: string; p_user: string }; Returns: undefined }
+      admin_risk_decide: {
+        Args: { p_action: string; p_note?: string; p_reason?: string; p_user: string }
+        Returns: Json
+      }
+      admin_risk_queue: { Args: { p_limit?: number; p_view?: string }; Returns: Json }
       admin_search_users: {
         Args: {
           p_limit?: number
@@ -1299,6 +1383,7 @@ export type Database = {
       can_view_profile: { Args: { p_target: string }; Returns: boolean }
       claim_email_notifications: { Args: { p_limit?: number }; Returns: Json }
       claim_push_notifications: { Args: { p_limit?: number }; Returns: Json }
+      claim_safety_emails: { Args: { p_limit?: number }; Returns: Json }
       compat_breakdown: {
         Args: {
           a_drinking: Database['public']['Enums']['habit']
@@ -1321,11 +1406,16 @@ export type Database = {
       complete_onboarding: { Args: Record<PropertyKey, never>; Returns: string }
       contains_contact_info: { Args: { p_text: string }; Returns: boolean }
       contains_link: { Args: { p_text: string }; Returns: boolean }
+      create_date_share: {
+        Args: { p_match_id: string; p_notes?: string; p_place: string; p_starts_at: string; p_time_zone?: string }
+        Returns: Json
+      }
       delete_photo: { Args: { p_photo_id: string }; Returns: Json }
       delete_push_subscription: { Args: { p_endpoint: string }; Returns: undefined }
       discover_profiles: { Args: { p_exclude?: string[]; p_limit?: number }; Returns: Json }
       finish_email_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
       finish_push_notification: { Args: { p_id: string; p_status: string }; Returns: undefined }
+      finish_safety_email: { Args: { p_id: string; p_status: string }; Returns: undefined }
       forget_stripe_event: { Args: { p_event_id: string }; Returns: undefined }
       get_daily_picks: { Args: Record<PropertyKey, never>; Returns: Json }
       get_entitlements: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -1333,6 +1423,8 @@ export type Database = {
       get_likes_received: { Args: { p_limit?: number }; Returns: Json }
       get_match: { Args: { p_match_id: string }; Returns: Json }
       get_matches: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_my_date_shares: { Args: { p_match_id?: string }; Returns: Json }
+      get_my_safety: { Args: Record<PropertyKey, never>; Returns: Json }
       get_notifications: { Args: { p_limit?: number }; Returns: Json }
       get_onboarding_state: { Args: Record<PropertyKey, never>; Returns: Json }
       get_profile: { Args: { p_user: string }; Returns: Json }
@@ -1353,6 +1445,8 @@ export type Database = {
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       mark_read: { Args: { p_match_id: string }; Returns: number }
       member_tier: { Args: { p_user: string }; Returns: string }
+      message_risk_flags: { Args: { p_text: string }; Returns: string[] }
+      message_visible: { Args: { p_message_id: string }; Returns: boolean }
       moderation_text: { Args: { p_text: string }; Returns: string }
       nearest_city: {
         Args: { p_lat: number; p_lng: number }
@@ -1416,7 +1510,9 @@ export type Database = {
         Returns: string
       }
       reverse_credits: { Args: { p_ref: string }; Returns: number }
+      revoke_date_share: { Args: { p_id: string }; Returns: Json }
       rewind_last_swipe: { Args: Record<PropertyKey, never>; Returns: Json }
+      risk_scan_text: { Args: { p_text: string }; Returns: string }
       save_basics: { Args: { p_birthdate: string; p_display_name: string }; Returns: string }
       save_identity: {
         Args: {
@@ -1500,6 +1596,7 @@ export type Database = {
         Returns: undefined
       }
       user_for_stripe_customer: { Args: { p_customer: string }; Returns: string }
+      view_date_share: { Args: { p_token: string }; Returns: Json }
     }
     Enums: {
       app_role: 'user' | 'admin'
@@ -1516,6 +1613,8 @@ export type Database = {
         | 'account'
         | 'premium'
         | 'verification'
+        | 'safety_notice'
+        | 'moderation'
       photo_status: 'pending' | 'approved' | 'rejected'
       profile_status: 'onboarding' | 'active' | 'paused' | 'suspended' | 'banned'
       relationship_goal: 'long_term' | 'long_term_open' | 'figuring_out' | 'short_term_open' | 'short_term'
@@ -1651,6 +1750,8 @@ export const Constants = {
         'account',
         'premium',
         'verification',
+        'safety_notice',
+        'moderation',
       ],
       photo_status: ['pending', 'approved', 'rejected'],
       profile_status: ['onboarding', 'active', 'paused', 'suspended', 'banned'],

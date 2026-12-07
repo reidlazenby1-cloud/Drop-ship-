@@ -5,6 +5,7 @@ import { unsubscribeToken } from '@/lib/server/tokens'
 import { isCronRequest } from '@/lib/server/cron'
 import { publicPhotoUrl } from '@/lib/photos'
 import { SITE_URL } from '@/config/brand'
+import { processSafetyEmails } from '@/lib/safety/emails'
 
 export const maxDuration = 60
 
@@ -31,10 +32,16 @@ type Claimed = {
 async function run(request: NextRequest) {
   if (!isCronRequest(request)) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   const admin = createAdminClient()
+  // Fraud notices and statements of reasons go first: they have their own templates and must not be
+  // left to the generic claimer below.
+  const safety = await processSafetyEmails(admin).catch((err: unknown) => {
+    console.error('[safety-email] run failed', err)
+    return null
+  })
   const { data, error } = await admin.rpc('claim_email_notifications', { p_limit: 50 })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   const items = (data as unknown as Claimed[]) ?? []
-  const summary = { claimed: items.length, sent: 0, skipped: 0, failed: 0 }
+  const summary = { claimed: items.length, sent: 0, skipped: 0, failed: 0, safety }
 
   for (const item of items) {
     const recentlyActive = Date.now() - new Date(item.recipient_last_active_at).getTime() < 3 * 60 * 1000

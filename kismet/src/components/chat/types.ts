@@ -11,6 +11,8 @@ export type ChatMessage = {
     { kind: 'photo'; thumb_path: string; blur?: string } | { kind: 'prompt'; prompt: string; answer: string } | null
   created_at: string
   read_at: string | null
+  /** Set by the database scanner: off_platform, money, crypto, link. */
+  risk_flags?: string[] | null
   // client-only
   pending?: boolean
   failed?: boolean

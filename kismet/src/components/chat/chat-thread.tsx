@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowUp,
   Ban,
+  CalendarHeart,
   Flag,
   ImagePlus,
   MoreVertical,
@@ -18,6 +19,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessageBubble } from './message-bubble'
+import { MessageSafetyNote } from './message-safety-note'
+import { ShareDateDialog } from './share-date-dialog'
 import type { ChatMessage, ReactionMap } from './types'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
@@ -52,6 +55,8 @@ import type { ProfileCard, ViewerSummary } from '@/lib/types'
 import { fire } from '@/lib/client/fire'
 import { RelativeTime } from '@/components/ui/relative-time'
 import { VerifiedBadge } from '@/components/cards/verified-badge'
+import { isRiskFlag } from '@/lib/safety/detectors'
+import { ARE_YOU_SURE_COPY, detectHarassment, type HarassmentKind } from '@/lib/safety/harassment'
 
 const LINK_RE =
   /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|io|co|me|app|ly|gg)\b|@[a-z0-9._%+-]+\.[a-z]{2,}|\d{3}[\s.-]?\d{3}[\s.-]?\d{4})/i
@@ -82,6 +87,10 @@ export function ChatThread(props: Props) {
   const [showSafety, setShowSafety] = useState(props.showSafety)
   const [lightbox, setLightbox] = useState<string | null>(null)
   const [reportOpen, setReportOpen] = useState(false)
+  // Safety: the message a "Does this bother you?" report is about, Share My Date, and "Are you sure?".
+  const [reportMessageId, setReportMessageId] = useState<string | null>(null)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [reconsider, setReconsider] = useState<{ text: string; kind: HarassmentKind } | null>(null)
   const [confirm, setConfirm] = useState<'unmatch' | 'block' | null>(null)
   const [ended, setEnded] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -292,6 +301,18 @@ export function ChatThread(props: Props) {
     })
   }
 
+  /** "Are you sure?": hurtful-sounding messages get one tap to reconsider before they go. */
+  const submit = () => {
+    if (hasLink || !text.trim()) return
+    const kind = detectHarassment(text)
+    if (kind && reconsider?.text !== text) {
+      setReconsider({ text, kind })
+      return
+    }
+    setReconsider(null)
+    void send(text)
+  }
+
   const sendImage = async (file: File) => {
     setUploading(true)
     try {
@@ -443,6 +464,9 @@ export function ChatThread(props: Props) {
             <DropdownMenuItem onSelect={() => setShowSafety(true)}>
               <ShieldCheck /> Safety tips
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setShareOpen(true)}>
+              <CalendarHeart /> Share my date
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => setConfirm('unmatch')}>
               <X /> Unmatch
@@ -538,6 +562,16 @@ export function ChatThread(props: Props) {
                 onRetry={() => void send(message.body ?? '', message.id)}
                 onOpenImage={setLightbox}
               />
+              {!mine && !message.pending ? (
+                <MessageSafetyNote
+                  flags={(message.risk_flags ?? []).filter(isRiskFlag)}
+                  offensive={Boolean(message.body && detectHarassment(message.body))}
+                  onReport={() => {
+                    setReportMessageId(message.id)
+                    setReportOpen(true)
+                  }}
+                />
+              ) : null}
             </Fragment>
           )
         })}
@@ -600,11 +634,40 @@ export function ChatThread(props: Props) {
               Links and contact info unlock once they reply.
             </p>
           ) : null}
+          <AnimatePresence>
+            {reconsider && reconsider.text === text ? (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                role="alert"
+                data-testid="are-you-sure"
+                className="glass mb-2 rounded-3xl px-4 py-3"
+              >
+                <p className="text-sm font-extrabold">Are you sure?</p>
+                <p className="text-muted-foreground mt-0.5 text-sm">{ARE_YOU_SURE_COPY[reconsider.kind]}</p>
+                <div className="mt-2.5 flex gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setReconsider(null)
+                      document.getElementById('chat-composer')?.focus()
+                    }}
+                  >
+                    Edit message
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={submit}>
+                    Send anyway
+                  </Button>
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
           <form
             className="flex items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault()
-              if (!hasLink) void send(text)
+              submit()
             }}
           >
             <button
@@ -629,6 +692,7 @@ export function ChatThread(props: Props) {
               }}
             />
             <textarea
+              id="chat-composer"
               value={text}
               onChange={(e) => {
                 setText(e.target.value)
@@ -642,7 +706,7 @@ export function ChatThread(props: Props) {
                   window.matchMedia('(pointer: fine)').matches
                 ) {
                   e.preventDefault()
-                  if (!hasLink) void send(text)
+                  submit()
                 }
               }}
               rows={1}
@@ -676,12 +740,19 @@ export function ChatThread(props: Props) {
 
       <ReportDialog
         open={reportOpen}
-        onOpenChange={setReportOpen}
         userId={other.id}
         name={other.name}
-        context={{ source: 'chat', matchId }}
+        context={
+          reportMessageId ? { source: 'message', matchId, messageId: reportMessageId } : { source: 'chat', matchId }
+        }
+        onOpenChange={(o) => {
+          setReportOpen(o)
+          if (!o) setReportMessageId(null)
+        }}
         onReported={() => router.replace('/matches')}
       />
+
+      <ShareDateDialog open={shareOpen} onOpenChange={setShareOpen} matchId={matchId} name={other.name} />
 
       <AlertDialog open={Boolean(confirm)} onOpenChange={(o) => (!o ? setConfirm(null) : undefined)}>
         <AlertDialogContent>

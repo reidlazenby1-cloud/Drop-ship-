@@ -6,7 +6,8 @@ import { optionalServerEnv } from '@/lib/env'
 
 /**
  * Stripe webhook. Verifies the signature against the raw body, records each event id once (Stripe
- * retries; we never double-process), and mirrors subscription state into the database. If handling
+ * retries; we never double-process), and mirrors subscription state into the database, newest event
+ * per subscription wins (Stripe doesn't guarantee delivery order). If handling
  * fails, the event id is released and a 500 tells Stripe to retry. Pack purchases are credited to the
  * ledger keyed on the Checkout session, so they are granted once however often Stripe retries.
  *
@@ -59,9 +60,18 @@ export async function POST(request: NextRequest) {
       }
       case 'customer.subscription.created':
       case 'customer.subscription.updated':
-      case 'customer.subscription.deleted':
-        await syncSubscription(event.data.object)
+      case 'customer.subscription.deleted': {
+        // Stripe doesn't deliver in order and retries for days: only apply news at least as fresh as what
+        // this subscription already shows, so a late "active" can't undo a cancellation.
+        const sub = event.data.object
+        const { data: fresh, error } = await admin.rpc('claim_subscription_event', {
+          p_subscription: sub.id,
+          p_event_at: new Date(event.created * 1000).toISOString(),
+        })
+        if (error) throw error
+        if (fresh) await syncSubscription(sub)
         break
+      }
       default:
         break
     }

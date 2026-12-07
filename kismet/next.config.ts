@@ -33,10 +33,14 @@ const securityHeaders = [
   {
     key: 'Permissions-Policy',
     // Camera is for the verification selfie, on our own pages only.
-    value: 'camera=(self), microphone=(), geolocation=(self), payment=(), usb=(), interest-cohort=()',
+    value: 'camera=(self), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()',
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
 ]
+
+// API responses are for this site's own pages: other origins can't embed or read them.
+const apiHeaders = [{ key: 'Cross-Origin-Resource-Policy', value: 'same-origin' }]
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -57,6 +61,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      { source: '/api/:path*', headers: apiHeaders },
       {
         source: '/sw.js',
         headers: [

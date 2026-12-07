@@ -57,6 +57,11 @@ select throws_ok(
   'P0001', 'underage', 'email signup with an under-18 DOB is rejected by the database'
 );
 
+-- Decks are checked against a known set of people: members already in the database (e2e runs leave
+-- hundreds in Austin) are paused for this transaction only, so they can't push the test members out of
+-- the top 50. Rolled back with everything else.
+update public.profiles set status = 'paused' where status = 'active' and not is_demo;
+
 create temp table ids (name text primary key, id uuid);
 grant all on ids to authenticated;
 insert into ids values

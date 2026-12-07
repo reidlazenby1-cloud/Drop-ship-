@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getApiUser, jsonError } from '@/lib/server/api'
+import { BODY_TOO_LARGE, readJsonBody } from '@/lib/server/body'
 import { isAllowedPushEndpoint } from '@/lib/push'
 import { isProduction } from '@/lib/env'
 
@@ -10,13 +11,8 @@ const subscriptionSchema = z.object({
 })
 const removeSchema = z.object({ endpoint: z.string().max(1024) })
 
-async function readJson(request: Request) {
-  try {
-    return await request.json()
-  } catch {
-    return null
-  }
-}
+/** A subscription is an endpoint URL and two short keys: a few hundred bytes. */
+const MAX_BODY_BYTES = 8 * 1024
 
 /**
  * Saves this device's push subscription for the signed-in member. Called by the app when the member
@@ -26,7 +22,9 @@ async function readJson(request: Request) {
 export async function POST(request: Request) {
   const user = await getApiUser()
   if (!user) return jsonError(401, 'not_authenticated')
-  const parsed = subscriptionSchema.safeParse(await readJson(request))
+  const body = await readJsonBody(request, MAX_BODY_BYTES)
+  if (body === BODY_TOO_LARGE) return jsonError(413, 'payload_too_large')
+  const parsed = subscriptionSchema.safeParse(body)
   if (!parsed.success) return jsonError(400, 'invalid_subscription')
   const { endpoint, keys } = parsed.data
   // Local endpoints only pass this check in development; the database only accepts real push services.
@@ -49,7 +47,9 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const user = await getApiUser()
   if (!user) return jsonError(401, 'not_authenticated')
-  const parsed = removeSchema.safeParse(await readJson(request))
+  const body = await readJsonBody(request, MAX_BODY_BYTES)
+  if (body === BODY_TOO_LARGE) return jsonError(413, 'payload_too_large')
+  const parsed = removeSchema.safeParse(body)
   if (!parsed.success) return jsonError(400, 'invalid_subscription')
   const { error } = await user.supabase.rpc('delete_push_subscription', { p_endpoint: parsed.data.endpoint })
   if (error) return jsonError(500, 'server_error')

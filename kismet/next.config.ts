@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', 'motion', 'radix-ui', '@dnd-kit/core', '@dnd-kit/sortable'],
+    // Photo uploads are up to 12 MB; the routes enforce their own limits while streaming.
+    proxyClientMaxBodySize: '13mb',
   },
   async headers() {
     return [

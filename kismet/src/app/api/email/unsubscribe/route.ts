@@ -1,16 +1,28 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { verifyUnsubscribeToken } from '@/lib/server/tokens'
+import { verifyUnsubscribeToken, type EmailKind } from '@/lib/server/tokens'
 
-async function unsubscribe(token: string | null) {
+/** Match and message emails live on the profile; lifecycle emails have their own switches. */
+async function unsubscribe(token: string | null): Promise<EmailKind | null> {
   const parsed = token ? verifyUnsubscribeToken(token) : null
   if (!parsed) return null
-  const { error } = await createAdminClient().rpc('set_email_preference', {
-    p_user: parsed.userId,
-    p_kind: parsed.kind,
-    p_enabled: false,
-  })
-  return error ? null : parsed.kind
+  const admin = createAdminClient()
+  const { userId, kind } = parsed
+  const calls = []
+  if (kind === 'match' || kind === 'message' || kind === 'all') {
+    calls.push(admin.rpc('set_email_preference', { p_user: userId, p_kind: kind, p_enabled: false }))
+  }
+  if (kind === 'likes_digest' || kind === 'reminders' || kind === 'winback' || kind === 'all') {
+    calls.push(
+      admin.rpc('set_lifecycle_email_preference', {
+        p_user: userId,
+        p_kind: kind === 'all' ? 'all_email' : kind,
+        p_enabled: false,
+      }),
+    )
+  }
+  const results = await Promise.all(calls)
+  return results.some((r) => r.error) ? null : kind
 }
 
 /** Link click from an email. */

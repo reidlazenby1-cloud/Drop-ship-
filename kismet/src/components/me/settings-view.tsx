@@ -42,6 +42,9 @@ import type { Database } from '@/lib/supabase/database.types'
 
 type ProfileUpdate = Database['public']['Tables']['profiles']['Update']
 
+/** Lifecycle switches (lifecycle_preferences). Every one defaults to on. */
+export type ReminderPrefs = { likesDigest: boolean; reminders: boolean; picksPush: boolean; winback: boolean }
+
 export function SettingsView(props: {
   userId: string
   email: string | null
@@ -51,6 +54,7 @@ export function SettingsView(props: {
   pushOnMatch: boolean
   pushOnMessage: boolean
   pushOnLike: boolean
+  reminders: ReminderPrefs
   unit: 'mi' | 'km'
   premium: boolean
   tier: Entitlements['tier']
@@ -186,6 +190,8 @@ export function SettingsView(props: {
           />
         </Row>
       </Group>
+
+      <RemindersGroup initial={props.reminders} />
 
       <Group title="Appearance">
         <Row title="Theme">
@@ -388,6 +394,54 @@ function PushGroup({
   )
 }
 
+const REMINDER_KINDS = {
+  likesDigest: 'likes_digest',
+  reminders: 'reminders',
+  picksPush: 'picks_push',
+  winback: 'winback',
+} as const satisfies Record<keyof ReminderPrefs, string>
+
+function RemindersGroup({ initial }: { initial: ReminderPrefs }) {
+  const [prefs, setPrefs] = useState(initial)
+
+  const toggle = (key: keyof ReminderPrefs) => async (value: boolean) => {
+    setPrefs((p) => ({ ...p, [key]: value }))
+    const { error } = await getSupabaseBrowser().rpc('set_lifecycle_preference', {
+      p_kind: REMINDER_KINDS[key],
+      p_enabled: value,
+    })
+    if (error) {
+      setPrefs((p) => ({ ...p, [key]: !value }))
+      toast.error(friendlyError(error))
+    }
+  }
+
+  return (
+    <Group title="Reminders" note="Never between 10pm and 8am your time.">
+      <Row
+        title="Daily likes roundup"
+        hint="One evening note when new people like you. By push if it’s on, otherwise email."
+      >
+        <Switch checked={prefs.likesDigest} aria-label="Daily likes roundup" onCheckedChange={toggle('likesDigest')} />
+      </Row>
+      <Row title="Your turn" hint="A nudge when a match has waited a day for your reply. Once per conversation.">
+        <Switch checked={prefs.reminders} aria-label="Your turn reminders" onCheckedChange={toggle('reminders')} />
+      </Row>
+      {publicEnv.vapidPublicKey ? (
+        <Row title="Today’s picks" hint="A push around 9am when your picks are ready.">
+          <Switch checked={prefs.picksPush} aria-label="Today’s picks push" onCheckedChange={toggle('picksPush')} />
+        </Row>
+      ) : null}
+      <Row
+        title="Catch-up emails"
+        hint="If you’ve been away a few days: who’s new near you and who liked you. Three at most."
+      >
+        <Switch checked={prefs.winback} aria-label="Catch-up emails" onCheckedChange={toggle('winback')} />
+      </Row>
+    </Group>
+  )
+}
+
 function InstallRow() {
   const state = useInstallState()
   const [howTo, setHowTo] = useState(false)
@@ -417,11 +471,12 @@ function InstallRow() {
   )
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section className="mt-7">
       <h2 className="text-muted-foreground mb-2 px-1 text-xs font-black tracking-widest uppercase">{title}</h2>
       <div className="divide-border border-border bg-card divide-y overflow-hidden rounded-3xl border">{children}</div>
+      {note ? <p className="text-muted-foreground mt-2 px-1 text-xs">{note}</p> : null}
     </section>
   )
 }

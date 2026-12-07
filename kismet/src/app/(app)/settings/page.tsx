@@ -25,7 +25,14 @@ export default function SettingsPage() {
 async function SettingsLoader() {
   const viewer = await requireMember('/settings')
   const supabase = await createClient()
-  const entitlements = await getEntitlements(supabase)
+  const [entitlements, { data: lifecycle }] = await Promise.all([
+    getEntitlements(supabase),
+    supabase
+      .from('lifecycle_preferences')
+      .select('likes_digest, reminders, picks_push, winback_email')
+      .eq('user_id', viewer.id)
+      .maybeSingle(),
+  ])
   const p = viewer.profile
   return (
     <SettingsView
@@ -37,6 +44,12 @@ async function SettingsLoader() {
       pushOnMatch={p.push_on_match}
       pushOnMessage={p.push_on_message}
       pushOnLike={p.push_on_like}
+      reminders={{
+        likesDigest: lifecycle?.likes_digest ?? true,
+        reminders: lifecycle?.reminders ?? true,
+        picksPush: lifecycle?.picks_push ?? true,
+        winback: lifecycle?.winback_email ?? true,
+      }}
       unit={p.distance_unit === 'km' ? 'km' : 'mi'}
       premium={entitlements.premium}
       tier={entitlements.tier}

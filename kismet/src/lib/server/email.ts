@@ -63,7 +63,8 @@ export async function sendEmail(
   return { ok: false, error: 'Email is not configured: set RESEND_API_KEY and EMAIL_FROM.' }
 }
 
-function layout({
+/** The shared email shell: brand header, optional photo, heading, one paragraph, button, unsubscribe footer. */
+export function layout({
   preheader,
   heading,
   body,

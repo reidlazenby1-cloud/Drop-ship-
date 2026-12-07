@@ -13,6 +13,18 @@ describe('unsubscribe tokens (RFC 8058 one-click links)', () => {
     expect(verifyUnsubscribeToken(unsubscribeToken(USER, 'all'))).toEqual({ userId: USER, kind: 'all' })
   })
 
+  it('round-trips the lifecycle switches', () => {
+    for (const kind of ['likes_digest', 'reminders', 'winback'] as const) {
+      expect(verifyUnsubscribeToken(unsubscribeToken(USER, kind))).toEqual({ userId: USER, kind })
+    }
+  })
+
+  it('rejects a lifecycle token re-labelled as a different switch', () => {
+    const [, , signature] = Buffer.from(unsubscribeToken(USER, 'winback'), 'base64url').toString('utf8').split(':')
+    expect(verifyUnsubscribeToken(Buffer.from(`${USER}:likes_digest:${signature}`).toString('base64url'))).toBeNull()
+    expect(verifyUnsubscribeToken(Buffer.from(`${USER}:picks_push:${signature}`).toString('base64url'))).toBeNull()
+  })
+
   it('rejects a token whose user or kind was swapped', () => {
     const token = unsubscribeToken(USER, 'match')
     const [, , signature] = Buffer.from(token, 'base64url').toString('utf8').split(':')

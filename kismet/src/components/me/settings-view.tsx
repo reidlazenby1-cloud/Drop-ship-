@@ -9,6 +9,7 @@ import {
   Crown,
   Download,
   FileText,
+  Gift,
   LogOut,
   Monitor,
   Moon,
@@ -31,6 +32,7 @@ import {
 import { getSupabaseBrowser } from '@/lib/supabase/client'
 import { friendlyError } from '@/lib/errors'
 import { brand } from '@/config/brand'
+import { REFERRAL_RULES, rewardSummary } from '@/config/referrals'
 import { deleteAccountAction } from '@/app/(app)/settings/actions'
 import { cn } from '@/lib/utils'
 import { promptInstall, useInstallState } from '@/components/pwa/install'
@@ -113,6 +115,18 @@ export function SettingsView(props: {
             <ChevronRight className="text-muted-foreground size-5" />
           </Link>
         )}
+        <Link href="/invite" className="hover:bg-foreground/5 flex items-center justify-between gap-3 px-4 py-4">
+          <span className="flex items-center gap-3">
+            <Gift className="text-link size-5" />
+            <span>
+              <span className="block font-bold">Invite friends</span>
+              <span className="text-muted-foreground block text-sm first-letter:uppercase">
+                {rewardSummary(REFERRAL_RULES)} once they’re set up
+              </span>
+            </span>
+          </span>
+          <ChevronRight className="text-muted-foreground size-5" />
+        </Link>
       </Group>
 
       <Group title="Discovery">

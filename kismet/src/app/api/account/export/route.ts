@@ -21,6 +21,9 @@ export async function GET() {
     blocks,
     devices,
     verifications,
+    inviteCode,
+    invitedBy,
+    invitesSent,
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', userId).single(),
     supabase.from('photos').select('id, status, position, created_at').eq('user_id', userId),
@@ -45,6 +48,21 @@ export async function GET() {
       .from('verifications')
       .select('pose, status, created_at, submitted_at, reviewed_at, rejection_reason')
       .eq('user_id', userId),
+    supabase
+      .from('referral_codes')
+      .select('code, show_photo, open_count, created_at')
+      .eq('user_id', userId)
+      .maybeSingle(),
+    // Referrals: yours as the person invited, and the outcomes of your invites (never who joined).
+    createAdminClient()
+      .from('referrals')
+      .select('status, joined_at, qualified_at, invitee_reward_at')
+      .eq('invitee_id', userId)
+      .maybeSingle(),
+    createAdminClient()
+      .from('referrals')
+      .select('status, joined_at, qualified_at, inviter_reward_at, boost_reward_at')
+      .eq('inviter_id', userId),
   ])
   const { location: _location, prompt_terms: _terms, ...safeProfile } = profile.data ?? {}
   void _location
@@ -63,6 +81,7 @@ export async function GET() {
     blocks: blocks.data,
     push_devices: devices.data,
     verifications: verifications.data,
+    invites: { code: inviteCode.data, joined_with_invite: invitedBy.data, invites_sent: invitesSent.data },
   }
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

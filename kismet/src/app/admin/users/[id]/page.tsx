@@ -9,6 +9,7 @@ import { publicPhotoUrl } from '@/lib/photos'
 import { Badge } from '@/components/ui/misc'
 import { RelativeTime } from '@/components/ui/relative-time'
 import { UserActions } from '@/components/admin/user-actions'
+import { MemberReferrals } from '@/components/invite/admin-referrals'
 import { REPORT_REASON_LABEL as REASON_LABEL } from '@/config/reports'
 import { brand } from '@/config/brand'
 
@@ -164,6 +165,10 @@ async function Detail({ params }: { params: PageProps<'/admin/users/[id]'>['para
             ))}
           </ul>
         </section>
+
+        <Suspense fallback={<div className="skeleton h-40 rounded-3xl" />}>
+          <MemberReferrals userId={p.id} />
+        </Suspense>
 
         <section>
           <h2 className="text-muted-foreground mb-2 text-xs font-black tracking-widest uppercase">Audit log</h2>

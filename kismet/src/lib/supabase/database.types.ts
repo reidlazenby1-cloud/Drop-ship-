@@ -927,6 +927,103 @@ export type Database = {
           },
         ]
       }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          open_count: number
+          show_photo: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          open_count?: number
+          show_photo?: boolean
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          open_count?: number
+          show_photo?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'referral_codes_user_id_fkey'
+            columns: ['user_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      referrals: {
+        Row: {
+          boost_reward_at: string | null
+          code: string
+          id: string
+          invitee_email_hash: string | null
+          invitee_id: string | null
+          invitee_reward_at: string | null
+          inviter_id: string | null
+          inviter_reward_at: string | null
+          joined_at: string
+          qualified_at: string | null
+          reversed_at: string | null
+          status: string
+          status_reason: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          boost_reward_at?: string | null
+          code: string
+          id?: string
+          invitee_email_hash?: string | null
+          invitee_id?: string | null
+          invitee_reward_at?: string | null
+          inviter_id?: string | null
+          inviter_reward_at?: string | null
+          joined_at?: string
+          qualified_at?: string | null
+          reversed_at?: string | null
+          status?: string
+          status_reason?: string | null
+        }
+        Update: {
+          boost_reward_at?: string | null
+          code?: string
+          id?: string
+          invitee_email_hash?: string | null
+          invitee_id?: string | null
+          invitee_reward_at?: string | null
+          inviter_id?: string | null
+          inviter_reward_at?: string | null
+          joined_at?: string
+          qualified_at?: string | null
+          reversed_at?: string | null
+          status?: string
+          status_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'referrals_invitee_id_fkey'
+            columns: ['invitee_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'referrals_inviter_id_fkey'
+            columns: ['inviter_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       reports: {
         Row: {
           action_taken: string | null
@@ -1240,6 +1337,7 @@ export type Database = {
       admin_grant_premium: { Args: { p_days: number; p_user: string }; Returns: string }
       admin_metrics: { Args: { p_days?: number }; Returns: Json }
       admin_photo_queue: { Args: { p_limit?: number }; Returns: Json }
+      admin_referral_summary: { Args: { p_user: string }; Returns: Json }
       admin_reports: {
         Args: { p_limit?: number; p_status?: Database['public']['Enums']['report_status'] }
         Returns: Json
@@ -1269,6 +1367,7 @@ export type Database = {
         Args: { p_action: string; p_days?: number; p_reason: string; p_user: string }
         Returns: Json
       }
+      admin_top_referrers: { Args: { p_days?: number; p_limit?: number }; Returns: Json }
       admin_update_config: {
         Args: { p_config: Json }
         Returns: {
@@ -1293,6 +1392,7 @@ export type Database = {
       admin_verification_queue: { Args: { p_limit?: number }; Returns: Json }
       assert_clean_opener: { Args: { p_text: string }; Returns: undefined }
       assert_clean_profile_text: { Args: { p_text: string }; Returns: undefined }
+      attach_referral: { Args: { p_code: string; p_invitee: string }; Returns: string }
       block_user: { Args: { p_target: string }; Returns: undefined }
       can_read_chat_object: { Args: { p_name: string }; Returns: boolean }
       can_read_review_object: { Args: { p_name: string }; Returns: boolean }
@@ -1333,6 +1433,7 @@ export type Database = {
       get_likes_received: { Args: { p_limit?: number }; Returns: Json }
       get_match: { Args: { p_match_id: string }; Returns: Json }
       get_matches: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_my_invite: { Args: Record<PropertyKey, never>; Returns: Json }
       get_notifications: { Args: { p_limit?: number }; Returns: Json }
       get_onboarding_state: { Args: Record<PropertyKey, never>; Returns: Json }
       get_profile: { Args: { p_user: string }; Returns: Json }
@@ -1350,6 +1451,10 @@ export type Database = {
       is_match_participant: { Args: { p_match_id: string }; Returns: boolean }
       is_premium: { Args: { p_user: string }; Returns: boolean }
       kids_stance: { Args: { p_kids: Database['public']['Enums']['kids_plan'] }; Returns: number }
+      lookup_invite: {
+        Args: { p_client?: string; p_code: string; p_viewer?: string; p_visitor?: string }
+        Returns: Json
+      }
       mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       mark_read: { Args: { p_match_id: string }; Returns: number }
       member_tier: { Args: { p_user: string }; Returns: string }
@@ -1462,6 +1567,7 @@ export type Database = {
         Returns: undefined
       }
       set_interests: { Args: { p_height_cm?: number; p_interests: string[]; p_job_title?: string }; Returns: undefined }
+      set_invite_photo: { Args: { p_show: boolean }; Returns: boolean }
       set_location: { Args: { p_city_id: number }; Returns: string }
       set_paused: { Args: { p_paused: boolean }; Returns: string }
       set_prompts: { Args: { p_answers: Json }; Returns: undefined }
@@ -1516,6 +1622,7 @@ export type Database = {
         | 'account'
         | 'premium'
         | 'verification'
+        | 'referral'
       photo_status: 'pending' | 'approved' | 'rejected'
       profile_status: 'onboarding' | 'active' | 'paused' | 'suspended' | 'banned'
       relationship_goal: 'long_term' | 'long_term_open' | 'figuring_out' | 'short_term_open' | 'short_term'
@@ -1651,6 +1758,7 @@ export const Constants = {
         'account',
         'premium',
         'verification',
+        'referral',
       ],
       photo_status: ['pending', 'approved', 'rejected'],
       profile_status: ['onboarding', 'active', 'paused', 'suspended', 'banned'],

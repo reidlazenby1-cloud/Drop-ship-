@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Reveal } from '@/components/app/reveal'
 import Link from 'next/link'
-import { ChevronRight, Crown, Eye, PencilLine, Settings, ShieldCheck, Clock } from 'lucide-react'
+import { ChevronRight, Crown, Eye, Gift, PencilLine, Settings, ShieldCheck, Clock } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { requireMember } from '@/lib/auth/viewer'
 import { getCatalog } from '@/lib/data/catalog'
@@ -14,6 +14,7 @@ import { SelfPreview } from '@/components/me/self-preview'
 import { VerifiedBadge } from '@/components/cards/verified-badge'
 import type { VerificationState } from '@/lib/verification'
 import { brand } from '@/config/brand'
+import { REFERRAL_RULES, rewardSummary } from '@/config/referrals'
 import type { ProfileCard } from '@/lib/types'
 
 export const metadata: Metadata = { title: 'Your profile' }
@@ -157,6 +158,22 @@ async function ProfileLoader() {
               </p>
             </Link>
           ) : null}
+
+          <Link
+            href="/invite"
+            className="border-border bg-card hover:bg-foreground/5 flex items-center gap-4 rounded-3xl border p-4 transition"
+          >
+            <span className="from-gold/30 to-brand-500/20 flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br">
+              <Gift className="text-brand-500 size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-extrabold">Invite friends</span>
+              <span className="text-muted-foreground block text-sm first-letter:uppercase">
+                {rewardSummary(REFERRAL_RULES)} once they’re set up.
+              </span>
+            </span>
+            <ChevronRight className="text-muted-foreground size-5" />
+          </Link>
 
           <Link
             href="/safety"

@@ -50,6 +50,7 @@ function TabBarView({ pathname }: { pathname: string | null }) {
             <li key={item.href}>
               <Link
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative flex flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-bold transition-colors',
                   active ? 'text-foreground' : 'text-muted-foreground',
@@ -107,6 +108,7 @@ function SideNavView({ pathname }: { pathname: string | null }) {
             <li key={item.href}>
               <Link
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-bold transition-colors',
                   active

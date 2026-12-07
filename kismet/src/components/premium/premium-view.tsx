@@ -447,7 +447,13 @@ function Compare({ allowances, current }: { allowances: Allowances; current: str
       <h2 id="compare-heading" className="font-display text-3xl font-semibold sm:text-4xl">
         Compare memberships
       </h2>
-      <div className="mt-6 overflow-x-auto rounded-[1.5rem] border border-white/10">
+      {/* Scrolls sideways on small phones, so it takes keyboard focus to be scrollable without a pointer. */}
+      <div
+        role="group"
+        aria-labelledby="compare-heading"
+        tabIndex={0}
+        className="mt-6 overflow-x-auto rounded-[1.5rem] border border-white/10"
+      >
         <table className="w-full min-w-[34rem] text-left">
           <thead>
             <tr className="border-b border-white/10">
@@ -524,24 +530,32 @@ function Packs({ packs, live, entitlements }: { packs: Pack[]; live: boolean; en
                     <button
                       type="submit"
                       disabled={!live || !pack.priceId}
-                      aria-label={`Buy ${pack.quantity} ${kind === 'star' ? 'stars' : 'boosts'} for ${formatMoney(pack.amountCents, pack.currency)}`}
                       className={cn(
                         'relative flex w-full flex-col items-center rounded-2xl border-2 px-2 pt-4 pb-3 transition hover:border-white/40 disabled:cursor-not-allowed disabled:opacity-60',
                         pack.badge === 'Popular' ? 'border-brand-400 bg-brand-400/10' : 'border-white/12',
                       )}
                     >
-                      {pack.badge ? (
-                        <span className="bg-brand-400 text-ink-950 absolute -top-2 rounded-full px-2 text-[9px] font-black tracking-wider uppercase">
-                          {pack.badge}
-                        </span>
-                      ) : null}
+                      {/* The name is built from the visible text, so voice control matches what people see. */}
+                      <span className="sr-only">Buy </span>
                       <span className="font-display text-3xl leading-none font-semibold">{pack.quantity}</span>
+                      <span className="sr-only">
+                        {' '}
+                        {kind === 'star' ? 'star' : 'boost'}
+                        {pack.quantity === 1 ? '' : 's'} for{' '}
+                      </span>
                       <span className="mt-2 text-sm font-extrabold">
                         {formatMoney(pack.amountCents, pack.currency)}
                       </span>
                       <span className="text-ink-400 text-[10px] font-semibold">
+                        <span className="sr-only">, </span>
                         {formatMoney(pack.eachCents, pack.currency)} each
                       </span>
+                      {pack.badge ? (
+                        <span className="bg-brand-400 text-ink-950 absolute -top-2 rounded-full px-2 text-[9px] font-black tracking-wider uppercase">
+                          <span className="sr-only">, </span>
+                          {pack.badge}
+                        </span>
+                      ) : null}
                     </button>
                   </form>
                 ))}

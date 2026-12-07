@@ -215,6 +215,7 @@ function SwipeCard({
       }}
       onDragEnd={onDragEnd}
       aria-hidden={!isTop}
+      role={isTop ? 'group' : undefined}
       aria-label={isTop ? `${card.name}, ${card.age}` : undefined}
       drag={!disabled && !exiting}
     >

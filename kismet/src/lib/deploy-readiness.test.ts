@@ -22,7 +22,7 @@ function sourceFiles(dir: string): string[] {
 /** Set by Node, Next.js or the test runner itself; nobody configures these. */
 const RUNTIME = new Set(['NODE_ENV', 'NEXT_RUNTIME', 'NEXT_PHASE', 'CI'])
 /** Local testing knobs: documented in .env.example, irrelevant to a deployment. */
-const TEST_ONLY = new Set(['E2E_BASE_URL', 'PLAYWRIGHT_CHROMIUM_PATH'])
+const TEST_ONLY = new Set(['E2E_BASE_URL', 'PLAYWRIGHT_CHROMIUM_PATH', 'E2E_SCREENSHOTS_DIR'])
 
 function envVarsReadByCode() {
   const files = [

@@ -13,7 +13,9 @@ import {
   ImageOff,
   ImagePlus,
   MessageCircle,
+  Scale,
   ShieldAlert,
+  ShieldCheck,
   Star,
 } from 'lucide-react'
 import { getSupabaseBrowser } from '@/lib/supabase/client'
@@ -42,6 +44,8 @@ export type FeedItem = {
     | 'premium'
     | 'verification'
     | 'referral'
+    | 'safety_notice'
+    | 'moderation'
   count: number
   match_id: string | null
   data: Record<string, unknown>
@@ -132,6 +136,20 @@ function describe(item: FeedItem): { title: string; body?: string; href: string 
         href: '/invite',
       }
     }
+    case 'safety_notice': {
+      const name = typeof item.data.name === 'string' ? item.data.name : 'Someone you matched with'
+      return {
+        title: `Safety notice: ${name} was removed`,
+        body: `We removed ${name} for fraud. They may have used a false identity. Never send money to anyone you met online.`,
+        href: '/settings/safety#notices',
+      }
+    }
+    case 'moderation':
+      return {
+        title: 'A decision about your account',
+        body: typeof item.data.summary === 'string' ? item.data.summary : 'Read what we decided and why.',
+        href: '/settings/safety#standing',
+      }
     case 'premium':
       return tierOfPlan(typeof item.data.plan === 'string' ? item.data.plan : null) === 'select'
         ? {
@@ -158,6 +176,8 @@ const ICONS = {
   premium: { icon: Crown, tone: 'bg-ink-950 text-brand-300' },
   verification: { icon: BadgeCheck, tone: 'bg-azure text-white' },
   referral: { icon: Gift, tone: 'bg-gold text-ink-950' },
+  safety_notice: { icon: ShieldCheck, tone: 'bg-gold text-ink-950' },
+  moderation: { icon: Scale, tone: 'bg-ink-950 text-cream' },
 } as const
 
 export function NotificationCenter({ initial }: { initial: FeedItem[] }) {

@@ -7,6 +7,8 @@ import { Logo } from '@/components/brand/logo'
 import { Button } from '@/components/ui/button'
 import { getViewer } from '@/lib/auth/viewer'
 import { brand } from '@/config/brand'
+import { createClient } from '@/lib/supabase/server'
+import { automationLine, groundLine, type ModerationStatement } from '@/lib/safety/statements'
 
 export const metadata: Metadata = { title: 'Account status', robots: { index: false } }
 
@@ -29,6 +31,18 @@ async function StatusContent() {
   const { status, suspended_until, status_reason } = viewer.profile
   if (status !== 'banned' && status !== 'suspended') redirect('/discover')
 
+  // The statement of reasons (DSA Art. 17) for this decision, when one was recorded.
+  const supabase = await createClient()
+  const { data: statements } = await supabase
+    .from('moderation_statements')
+    .select(
+      'decision, category, summary, facts, ground, ground_detail, automated_detection, automated_decision, scope, ends_at, created_at',
+    )
+    .in('decision', ['account_suspension', 'account_ban'])
+    .order('created_at', { ascending: false })
+    .limit(1)
+  const statement = (statements?.[0] ?? null) as ModerationStatement | null
+
   const until = suspended_until
     ? new Date(suspended_until).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
     : null
@@ -44,7 +58,22 @@ async function StatusContent() {
           ? `Your account is suspended${until ? ` until ${until}` : ''} for breaking our Community Guidelines.`
           : `Your account was closed for breaking our Community Guidelines. You can no longer use ${brand.name}.`}
       </p>
-      {status_reason && status_reason !== 'underage_self_reported' ? (
+      {statement ? (
+        <dl className="bg-muted mt-3 grid gap-1.5 rounded-2xl p-4 text-sm">
+          <div>
+            <dt className="inline font-bold">Why: </dt>
+            <dd className="inline whitespace-pre-line">{statement.facts}</dd>
+          </div>
+          <div>
+            <dt className="inline font-bold">Rule: </dt>
+            <dd className="inline">{groundLine(statement)}</dd>
+          </div>
+          <div>
+            <dt className="inline font-bold">How: </dt>
+            <dd className="inline">{automationLine(statement)}</dd>
+          </div>
+        </dl>
+      ) : status_reason && status_reason !== 'underage_self_reported' ? (
         <p className="bg-muted mt-3 rounded-2xl p-4 text-sm">Reason: {status_reason}</p>
       ) : null}
       <p className="text-muted-foreground mt-5 text-sm">

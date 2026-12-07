@@ -50,6 +50,7 @@ You should see these jobs:
 | ------------------- | ------------------ | -------------------------------------------------------------------------------------- |
 | `daily-picks-prune` | daily at 04:41 UTC | Deletes daily picks older than 14 days                                                 |
 | `events-retention`  | daily at 03:23 UTC | Deletes analytics events older than 400 days, in batches (see ANALYTICS.md)            |
+| `date-shares-prune` | daily at 04:37 UTC | Deletes expired Share My Date links                                                    |
 | `email-worker`      | every minute       | Sends batched notification emails through `/api/cron/notify` (needs step 7)            |
 | `lifecycle`         | every 5 minutes    | Likes roundup, your-turn reminders, morning picks push, catch-up emails (needs step 7) |
 | `maintenance`       | hourly             | Lifts expired suspensions and boosts, removes abandoned sign-ups, clears old rows      |

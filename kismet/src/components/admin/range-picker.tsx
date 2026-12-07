@@ -1,26 +1,34 @@
 'use client'
 
 import { useTransition } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
-const PRESETS = [7, 30, 90] as const
-
 /** Date range first, presets as one row above everything it scopes. Refetch keeps the frame (dims, no skeleton). */
-export function RangePicker({ children }: { children: React.ReactNode }) {
+export function RangePicker({
+  children,
+  presets = [7, 30, 90],
+  defaultDays = 30,
+}: {
+  children: React.ReactNode
+  presets?: readonly number[]
+  defaultDays?: number
+}) {
   const router = useRouter()
+  const pathname = usePathname()
   const params = useSearchParams()
-  const days = Number(params.get('days') ?? 30)
+  const requested = Number(params.get('days') ?? defaultDays)
+  const days = presets.includes(requested) ? requested : defaultDays
   const [pending, startTransition] = useTransition()
   return (
     <>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Date range">
-        {PRESETS.map((d) => (
+        {presets.map((d) => (
           <button
             key={d}
             type="button"
             aria-pressed={days === d}
-            onClick={() => startTransition(() => router.replace(`/admin?days=${d}`, { scroll: false }))}
+            onClick={() => startTransition(() => router.replace(`${pathname}?days=${d}`, { scroll: false }))}
             className={cn(
               'rounded-full border px-3 py-1.5 text-sm font-bold transition',
               days === d

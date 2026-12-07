@@ -1,5 +1,6 @@
-import { NextResponse, type NextRequest } from 'next/server'
+import { NextResponse, after, type NextRequest } from 'next/server'
 import { getApiUser } from '@/lib/server/api'
+import { trackServerEvent } from '@/lib/analytics/server'
 import { ensureCustomer, getPacks, getPlans, getStripe, isPlanKey } from '@/lib/server/billing'
 import { isPackKey } from '@/config/packs'
 import { SITE_URL } from '@/config/brand'
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest) {
         success_url: `${SITE_URL}/premium/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${SITE_URL}/premium?canceled=1#packs`,
       })
+      after(() => trackServerEvent(auth.userId, 'checkout_start', { pack: pack.key, flow: 'checkout' }))
       return NextResponse.redirect(session.url!, 303)
     }
 
@@ -80,6 +82,7 @@ export async function POST(request: NextRequest) {
           after_completion: { type: 'redirect', redirect: { return_url: `${SITE_URL}/premium?switched=1` } },
         },
       })
+      after(() => trackServerEvent(auth.userId, 'checkout_start', { plan: plan.key, flow: 'switch' }))
       return NextResponse.redirect(portal.url, 303)
     }
 
@@ -98,6 +101,7 @@ export async function POST(request: NextRequest) {
       success_url: `${SITE_URL}/premium/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE_URL}/premium?canceled=1`,
     })
+    after(() => trackServerEvent(auth.userId, 'checkout_start', { plan: plan.key, flow: 'checkout' }))
     return NextResponse.redirect(session.url!, 303)
   } catch (error) {
     console.error('[billing] checkout failed', error)

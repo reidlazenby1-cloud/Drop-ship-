@@ -9,6 +9,7 @@ import { brand } from '@/config/brand'
 import { formatMoney, type Plan } from '@/config/plans'
 import { packLabel, type Pack, type PackKind } from '@/config/packs'
 import { cn, formatCountdown } from '@/lib/utils'
+import { track } from '@/lib/analytics/client'
 import type { Allowances, MemberTier } from '@/lib/types'
 
 export type PaywallReason = 'likes' | 'superlikes' | 'rewind' | 'boost' | 'filters' | 'likes-you' | 'picks' | 'select'
@@ -125,6 +126,9 @@ export function PaywallSheet({
   }, [open])
 
   const r = reason ?? 'likes'
+  useEffect(() => {
+    if (open) track('paywall_view', { reason: r, tier })
+  }, [open, r, tier])
   const copy = copyFor(r, tier, allowances)
   const packKind: PackKind | null = r === 'superlikes' ? 'star' : r === 'boost' ? 'boost' : null
   const upsellTier: 'plus' | 'select' | null =
@@ -169,7 +173,15 @@ export function PaywallSheet({
           <div className="mt-5 grid grid-cols-3 gap-2" aria-label={packKind === 'star' ? 'Star packs' : 'Boost packs'}>
             {(packs.length ? packs : Array.from({ length: 3 }, () => null)).map((pack, i) =>
               pack ? (
-                <form key={pack.key} action="/api/stripe/checkout" method="post">
+                <form
+                  key={pack.key}
+                  action="/api/stripe/checkout"
+                  method="post"
+                  onSubmit={() => {
+                    track('pack_click', { pack: pack.key, reason: r })
+                    track('checkout_start', { pack: pack.key }, { now: true })
+                  }}
+                >
                   <input type="hidden" name="pack" value={pack.key} />
                   <button
                     type="submit"
@@ -227,7 +239,10 @@ export function PaywallSheet({
               className="mt-6 w-full"
               asChild
             >
-              <Link href={`/premium?tier=${upsellTier}`}>
+              <Link
+                href={`/premium?tier=${upsellTier}&from=${r}`}
+                onClick={() => track('paywall_cta', { reason: r, upsell: upsellTier })}
+              >
                 {upsellTier === 'select' ? `See ${brand.selectName}` : 'See plans'}
                 {from ? ` · from ${formatMoney(from.perMonthCents, from.currency)}/mo` : ''}
               </Link>
